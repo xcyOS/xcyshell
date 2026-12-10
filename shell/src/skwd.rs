@@ -99,7 +99,8 @@ pub fn parse_pick(text: &str) -> Option<(PathBuf, String)> {
 /// "#rrggbb" или "#rrggbbaa" → 0xrrggbb
 fn hex(v: &Value, k: &str) -> Option<u32> {
     let s = v.get(k)?.as_str()?.trim();
-    let s = if s.len() == 9 { &s[..7] } else { s };
+    // skwd-wall writes this file; a malformed value with a multi-byte character must not panic the slice
+    let s = if s.len() == 9 { s.get(..7).unwrap_or(s) } else { s };
     crate::theme::parse_hex(s)
 }
 

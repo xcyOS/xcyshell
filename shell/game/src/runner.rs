@@ -36,6 +36,10 @@ pub fn checksum_for(sumfile: &str, name: &str) -> Option<String> {
 }
 
 fn curl(url: &str, out: &Path) -> Result<(), String> {
+    // the address comes from a release listing: only https, so it can never be read by curl as an option
+    if !url.starts_with("https://") {
+        return Err(format!("refusing to download {url}: not an https address"));
+    }
     let st = Command::new("curl").args(["-fsSL", "--retry", "3", "--connect-timeout", "20", "-A", "xcyshell-game", "-C", "-", "-o"]).arg(out).arg(url).stdin(Stdio::null()).status().map_err(|e| format!("curl: {e}"))?;
     st.success().then_some(()).ok_or_else(|| format!("the download of {url} failed"))
 }
