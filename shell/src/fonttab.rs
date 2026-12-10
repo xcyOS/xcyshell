@@ -133,8 +133,10 @@ impl App {
             _ => {
                 let Some(cur) = field(s, key) else { return false };
                 let opts = options(key, cur);
-                let i = opts.iter().position(|x| x == cur).unwrap_or(0);
-                *cur = opts[(i + 1) % opts.len()].clone();
+                if !opts.is_empty() {
+                    let i = opts.iter().position(|x| x == cur).unwrap_or(0);
+                    *cur = opts[(i + 1) % opts.len()].clone();
+                }
             }
         }
         self.settings_changed();

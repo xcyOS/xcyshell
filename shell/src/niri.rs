@@ -230,6 +230,7 @@ impl Niri {
                             }
                         }
                     }
+                    // JUSTIFICATION: request() reads one reply line with a 5 s timeout; EOF reads as an empty line and gives None; this loop waits on the channel, not the socket
                     let r = request(&json!({ "Action": a }));
                     if let Some(Value::Object(m)) = r {
                         if let Some(e) = m.get("Err") {
@@ -237,6 +238,7 @@ impl Niri {
                         }
                     }
                     if let Some(b) = later {
+                        // JUSTIFICATION: request() reads one reply line with a 5 s timeout; EOF reads as an empty line and gives None; this loop waits on the channel, not the socket
                         let _ = request(&json!({ "Action": b }));
                     }
                 }

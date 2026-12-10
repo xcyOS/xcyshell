@@ -90,6 +90,7 @@ pub fn count_lines(family: Family, out: &str) -> usize {
 
 fn run(cmd: &str, args: &[&str]) -> Result<String, String> {
     let o = Command::new(cmd).args(args).stdin(Stdio::null()).output().map_err(|e| format!("{cmd}: {e}"))?;
+    // JUSTIFICATION: the package tools' exit codes carry answers, not failure: dnf check-update 100 = updates, checkupdates 2 = none; the output is what counts
     Ok(String::from_utf8_lossy(&o.stdout).to_string())
 }
 
@@ -104,6 +105,7 @@ pub fn parse_fwupd_json(text: &str) -> Option<usize> {
 pub fn check_firmware() -> Option<usize> {
     let exe = xcyshell_px::paths::find_exe("fwupdmgr")?;
     let out = Command::new(exe).args(["get-updates", "--json", "--no-unreported-check", "--no-metadata-check"]).stdin(Stdio::null()).output().ok()?;
+    // JUSTIFICATION: fwupdmgr get-updates exits 2 when there are no updates; the JSON decides, and unreadable JSON is None
     parse_fwupd_json(&String::from_utf8_lossy(&out.stdout))
 }
 

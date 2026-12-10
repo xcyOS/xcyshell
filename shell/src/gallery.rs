@@ -176,6 +176,7 @@ impl crate::app::App {
     pub fn gallery_scroll(&mut self, d: i32) {
         use std::sync::atomic::Ordering::Relaxed;
         let c = scroll_cell();
+        // JUSTIFICATION: scroll_cell is touched only by the UI thread; the atomic is for a static cell, not for sharing
         c.store((c.load(Relaxed) + d).clamp(0, max_scroll()), Relaxed);
         self.dirty(&crate::app::SKind::Modal);
     }

@@ -599,6 +599,7 @@ fn backup() -> Option<PathBuf> {
     old.sort_by_key(|o| o.1);
     // только что снятая копия — последняя по имени и никогда не удаляется
     for o in old.iter().take(old.len().saturating_sub(5)).filter(|o| o.0 != p) {
+        // JUSTIFICATION: pruning old backups: a delete that fails leaves one extra backup, which the next run prunes
         let _ = std::fs::remove_file(&o.0);
     }
     Some(p)

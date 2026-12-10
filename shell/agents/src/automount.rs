@@ -281,6 +281,7 @@ fn fullscreen_in_front() -> bool {
 }
 
 fn open_path(p: &str) {
+    // JUSTIFICATION: p is an absolute mount path built by automount, never a value that starts with `-`
     let _ = Command::new("xdg-open").arg(p).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map(|mut c| std::thread::spawn(move || c.wait()));
 }
 
@@ -465,6 +466,7 @@ impl App {
         let Some(rest) = what.strip_prefix("unlock:") else { return open_path(&what) };
         let (dev, name) = rest.split_once(' ').unwrap_or((rest, rest));
         let cookie = format!("unlock-{dev}");
+        // JUSTIFICATION: cookies are our own unlock-<dev> ids matched in-process, not secrets an attacker can time
         if self.auth.iter().any(|r| r.cookie == cookie) {
             return;
         }

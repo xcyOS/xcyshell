@@ -195,7 +195,7 @@ pub fn next_value(w: &Widget, key: &str) -> String {
     let (choices, _) = options(&w.kind);
     for o in choices {
         if let Opt::Choice { key: k, values, .. } = o {
-            if k == key {
+            if k == key && !values.is_empty() {
                 let cur = value(w, key);
                 let i = values.iter().position(|v| v.0 == cur).unwrap_or(values.len() - 1);
                 return values[(i + 1) % values.len()].0.to_string();

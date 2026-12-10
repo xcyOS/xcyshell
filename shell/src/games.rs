@@ -204,6 +204,7 @@ pub fn load_list() -> Vec<GameRow> {
 
 /// the settings of one game as `xcyshell-game show` prints them: (key, value)
 pub fn load_items(id: &str) -> Vec<(String, String)> {
+    // JUSTIFICATION: id comes from xcyshell-game's own list (letters, digits, dashes inside), never starting with `-`
     let o = std::process::Command::new("xcyshell-game").args(["show", id]).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).output();
     String::from_utf8_lossy(&o.map(|o| o.stdout).unwrap_or_default())
         .lines()
@@ -230,7 +231,13 @@ pub fn load_async(tx: calloop::channel::Sender<crate::app::Msg>) {
 
 /// the `xcyshell-game` arguments that move a game to its next preset (`card` false) or next card (`card` true)
 pub fn next_setting(g: &GameRow, card: bool) -> Vec<String> {
-    let next = |list: &[&str], cur: &str| list[(list.iter().position(|x| *x == cur).map(|i| i + 1).unwrap_or(0)) % list.len()].to_string();
+    // an empty table would make `% 0` panic: the current value stays
+    let next = |list: &[&str], cur: &str| {
+        if list.is_empty() {
+            return cur.to_string();
+        }
+        list[(list.iter().position(|x| *x == cur).map(|i| i + 1).unwrap_or(0)) % list.len()].to_string()
+    };
     if card {
         vec!["set".into(), g.id.clone(), "gpu".into(), next(&CARDS, if g.gpu.is_empty() { "auto" } else { &g.gpu })]
     } else {

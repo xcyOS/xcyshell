@@ -107,6 +107,7 @@ fn archive_hash(repo: &Path, rev: &str) -> Result<String, String> {
         use std::os::unix::fs::DirBuilderExt;
         std::fs::DirBuilder::new().mode(0o700).create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
     }
+    // JUSTIFICATION: developer tool: repo is a local path and rev a commit id this tool computed
     let ok = Command::new("sh").arg("-c").arg("git -C \"$1\" archive --format=tar \"$2\" | tar -x -C \"$3\"").args(["sh"]).arg(repo).arg(rev).arg(&tmp).status().is_ok_and(|s| s.success());
     let r = if ok { nar_hash(&tmp) } else { Err(format!("git archive {rev} in {}", repo.display())) };
     let _ = std::fs::remove_dir_all(&tmp);

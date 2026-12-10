@@ -76,6 +76,9 @@ fn name_of(list: &[(&str, &'static str)], id: &str) -> &'static str {
 }
 
 fn next_of(list: &[(&'static str, &str)], id: &str) -> &'static str {
+    if list.is_empty() {
+        return "";
+    }
     let i = list.iter().position(|x| x.0 == id).unwrap_or(0);
     list[(i + 1) % list.len()].0
 }
@@ -864,5 +867,16 @@ mod tests {
             let show = |s: &str| super::dominant(&small, s).map(|c| format!("#{c:06x}")).unwrap_or_else(|| "none".into());
             println!("{p}: tonal {} vibrant {} content {} muted {}", show("tonal"), show("vibrant"), show("content"), show("muted"));
         }
+    }
+}
+
+#[cfg(test)]
+mod cycle_tests {
+    // spectra SPEC-000177: `% list.len()` on an empty table panicked
+    #[test]
+    fn an_empty_table_has_no_next() {
+        assert_eq!(super::next_of(&[], "x"), "");
+        assert_eq!(super::next_of(&[("a", "A"), ("b", "B")], "a"), "b");
+        assert_eq!(super::next_of(&[("a", "A"), ("b", "B")], "b"), "a");
     }
 }

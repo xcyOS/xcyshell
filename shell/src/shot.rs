@@ -525,11 +525,11 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) {
             }
             crate::bar::set_notch_frame(None);
             if let Some(i) = arg.find("open") {
-                let tab: usize = arg[i + 4..].chars().take(1).collect::<String>().parse().unwrap_or(0);
+                let tab: usize = arg[i + "open".len()..].chars().take(1).collect::<String>().parse().unwrap_or(0);
                 crate::bar::set_notch_state(true, tab);
             } else if let Some(i) = arg.find("frame") {
                 // кадр анимации: notch-frame25 — на четверти раскрытия
-                let pct: f32 = arg[i + 5..].parse().unwrap_or(50.0);
+                let pct: f32 = arg[i + "frame".len()..].parse().unwrap_or(50.0);
                 crate::bar::set_notch_state(true, 1);
                 crate::bar::set_notch_frame(Some(pct / 100.0));
             } else {

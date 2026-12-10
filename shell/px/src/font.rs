@@ -104,6 +104,7 @@ fn fc_find(pattern: &str, want: Option<&str>) -> Option<(String, u32)> {
 }
 
 fn fc_match(pattern: &str, want: Option<&str>) -> Option<(String, u32)> {
+    // JUSTIFICATION: pattern is a family name from the shell's own font table, never user input that starts with `-`
     let out = Command::new("fc-match").args(["-f", "%{family}|%{file}|%{index}", pattern]).output().ok()?;
     let s = String::from_utf8_lossy(&out.stdout).to_string();
     let mut it = s.split('|');

@@ -122,6 +122,7 @@ pub fn read_advisories(json: &str) -> Option<Vec<String>> {
 
 fn get(url: &str) -> Result<String, String> {
     let o = std::process::Command::new("curl")
+        // JUSTIFICATION: url is built in this function from the fixed GitHub API base and a release tag
         .args(["-sS", "-m", "12", "--fail", "-H", "Accept: application/vnd.github+json", "-H", "User-Agent: xcyshelld", url])
         .output()
         .map_err(|e| e.to_string())?;

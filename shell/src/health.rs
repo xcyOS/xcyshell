@@ -259,6 +259,7 @@ fn crashes_last_day() -> u32 {
         return 0;
     }
     let Ok(o) = std::process::Command::new("coredumpctl").args(["list", "--no-legend", "--since", "-1d", "xcyshelld"]).output() else { return 0 };
+    // JUSTIFICATION: coredumpctl list exits 1 when there are no cores; that is the zero this counts
     String::from_utf8_lossy(&o.stdout).lines().filter(|l| !l.trim().is_empty() && !l.contains("No coredumps")).count() as u32
 }
 

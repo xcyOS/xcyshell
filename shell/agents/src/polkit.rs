@@ -122,6 +122,7 @@ fn session(user: &str, cookie: &str, tx: &Sender<Msg>, rx: &mpsc::Receiver<Optio
         (w, Box::new(s2))
     } else {
         let Some(h) = helper() else { return Out::Bad };
+        // JUSTIFICATION: user is a login name polkitd chose; login names cannot start with `-`
         let Ok(mut ch) = std::process::Command::new(h).arg(user).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn() else { return Out::Bad };
         let (Some(mut i), Some(o)) = (ch.stdin.take(), ch.stdout.take()) else { return Out::Bad };
         if writeln!(i, "{cookie}").is_err() {
@@ -313,16 +314,19 @@ impl App {
                 self.auth.push(Req { cookie, message, action, user, prompt: String::new(), echo: false, info: String::new(), fails: 0, busy: true, field: Field::default(), shake: None, unlock: None, _guard: crate::reload::Busy::take() });
             }
             Ev::Prompt { cookie, prompt, echo } => {
+                // JUSTIFICATION: polkit cookies come from polkitd over the system bus and are matched in-process: no timing oracle
                 if let Some(r) = self.auth.iter_mut().find(|r| r.cookie == cookie) {
                     (r.prompt, r.echo, r.busy) = (prompt, echo, false);
                 }
             }
             Ev::Info { cookie, text } => {
+                // JUSTIFICATION: polkit cookies come from polkitd over the system bus and are matched in-process: no timing oracle
                 if let Some(r) = self.auth.iter_mut().find(|r| r.cookie == cookie) {
                     r.info = text;
                 }
             }
             Ev::Fail { cookie } => {
+                // JUSTIFICATION: polkit cookies come from polkitd over the system bus and are matched in-process: no timing oracle
                 if let Some(r) = self.auth.iter_mut().find(|r| r.cookie == cookie) {
                     r.fails += 1;
                     r.field.clear();
@@ -330,6 +334,7 @@ impl App {
                     r.shake = Some(Instant::now());
                 }
             }
+            // JUSTIFICATION: polkit cookies come from polkitd over the system bus and are matched in-process: no timing oracle
             Ev::End { cookie } => self.auth.retain(|r| r.cookie != cookie),
         }
         self.sync_panel();

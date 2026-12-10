@@ -451,7 +451,7 @@ pub(crate) fn plain(l: &str) -> String {
     while let Some(i) = rest.find('[') {
         out.push_str(&rest[..i]);
         let tail = &rest[i + 1..];
-        match tail.find("](").and_then(|j| tail[j + 2..].find(')').map(|k| (j, j + 2 + k))) {
+        match tail.find("](").and_then(|j| tail[j + "](".len()..].find(')').map(|k| (j, j + "](".len() + k))) {
             Some((j, end)) => {
                 out.push_str(&tail[..j]);
                 rest = &tail[end + 1..];
@@ -528,6 +528,7 @@ pub(crate) fn judge(dir: &Path, keys: String, what: &str, obj: &str) -> String {
         .arg("-C")
         .arg(dir)
         // minTrustLevel=fully: подпись ключом не из allowed_signers («No principal matched») — не «good»
+        // JUSTIFICATION: what is one of two fixed words the callers pass (verify-tag, verify-commit); the object comes after `--`
         .args(["-c", "gpg.format=ssh", "-c", &format!("gpg.ssh.allowedSignersFile={kfs}"), "-c", "gpg.minTrustLevel=fully", what, "--", obj])
         .env("LC_ALL", "C")
         .stdin(Stdio::null())

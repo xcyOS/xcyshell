@@ -585,9 +585,11 @@ impl App {
                         // по кругу: следующее по id после фокусного
                         let mut by_id = it.wins.clone();
                         by_id.sort_by_key(|w| w.id);
-                        let k = by_id.iter().position(|w| w.id == ws[f].id).unwrap_or(0);
-                        let next = by_id[(k + 1) % by_id.len()].id;
-                        self.st.niri.toggle_minimize(next);
+                        if !by_id.is_empty() {
+                            let k = by_id.iter().position(|w| w.id == ws[f].id).unwrap_or(0);
+                            let next = by_id[(k + 1) % by_id.len()].id;
+                            self.st.niri.toggle_minimize(next);
+                        }
                     }
                 } else {
                     self.st.niri.toggle_minimize(ws[0].id);

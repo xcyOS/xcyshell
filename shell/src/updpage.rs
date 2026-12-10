@@ -69,6 +69,7 @@ fn ask(refresh: bool) -> Result<UpdState, String> {
         args.push("--no-refresh");
     }
     let o = std::process::Command::new(e).args(&args).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).output().map_err(|e| e.to_string())?;
+    // JUSTIFICATION: xcyshell-updates check exits 1 when the check failed but still prints its JSON state with the error in it
     serde_json::from_slice(&o.stdout).map_err(|e| e.to_string())
 }
 

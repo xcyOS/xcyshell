@@ -40,6 +40,7 @@ fn curl(url: &str, out: &Path) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err(format!("refusing to download {url}: not an https address"));
     }
+    // JUSTIFICATION: out is an absolute cache path and url was checked to start with https:// above
     let st = Command::new("curl").args(["-fsSL", "--retry", "3", "--connect-timeout", "20", "-A", "xcyshell-game", "-C", "-", "-o"]).arg(out).arg(url).stdin(Stdio::null()).status().map_err(|e| format!("curl: {e}"))?;
     st.success().then_some(()).ok_or_else(|| format!("the download of {url} failed"))
 }
