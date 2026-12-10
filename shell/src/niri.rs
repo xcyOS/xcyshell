@@ -124,6 +124,9 @@ fn socket() -> Option<String> {
 
 pub fn request(req: &Value) -> Option<Value> {
     let mut s = UnixStream::connect(socket()?).ok()?;
+    // a compositor that stopped answering must not freeze the thread that asked
+    s.set_read_timeout(Some(std::time::Duration::from_secs(5))).ok()?;
+    s.set_write_timeout(Some(std::time::Duration::from_secs(5))).ok()?;
     let mut line = req.to_string();
     line.push('\n');
     s.write_all(line.as_bytes()).ok()?;
