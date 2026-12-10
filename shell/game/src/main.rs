@@ -415,7 +415,7 @@ fn record_cmd(rest: &[&str], h: &Path) -> ExitCode {
             let secs: u32 = secs.first().and_then(|s| s.parse().ok()).unwrap_or(60);
             let dir = h.join("Videos/xcyshell-replays");
             let _ = std::fs::create_dir_all(&dir);
-            let stamp = std::process::Command::new("date").arg("+%Y-%m-%d_%H-%M-%S").output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_else(|_| "recording".into());
+            let stamp = std::process::Command::new("date").arg("+%Y-%m-%d_%H-%M-%S").output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_else(|| "recording".into());
             let argv = record::start_argv(b, &dir, if b == record::Backend::GpuScreenRecorder { secs } else { 0 }, "portal", &stamp);
             match std::process::Command::new(&argv[0]).args(&argv[1..]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
                 Ok(c) => {

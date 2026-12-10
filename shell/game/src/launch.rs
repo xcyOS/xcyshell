@@ -102,7 +102,7 @@ pub fn register(home: &Path) -> Result<usize, String> {
     std::fs::write(apps.join("xcyshell-game-exe.desktop"), desktop_file()).map_err(|e| e.to_string())?;
     let mut n = 0;
     for t in EXE_TYPES {
-        let cur = Command::new("xdg-mime").args(["query", "default", t]).stdin(Stdio::null()).stderr(Stdio::null()).output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+        let cur = Command::new("xdg-mime").args(["query", "default", t]).stdin(Stdio::null()).stderr(Stdio::null()).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
         if cur.is_empty() || cur == "xcyshell-game-exe.desktop" {
             let st = Command::new("xdg-mime").args(["default", "xcyshell-game-exe.desktop", t]).stdin(Stdio::null()).status().map_err(|e| format!("xdg-mime: {e}"))?;
             if st.success() {

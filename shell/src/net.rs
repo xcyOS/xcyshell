@@ -45,7 +45,7 @@ fn nm() -> Command {
 }
 
 fn nmcli(args: &[&str]) -> String {
-    nm().args(args).output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default()
+    nm().args(args).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default()
 }
 
 /// разбор `nmcli -t`: двоеточия внутри полей экранированы обратной чертой

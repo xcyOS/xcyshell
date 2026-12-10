@@ -52,7 +52,7 @@ fn niri_src(p: &Path) -> bool {
 
 /// дерево neri-niri с работой над патчами: правки или коммиты не из серии (их делает не xcyshell@localhost)
 fn dev_tree(src: &Path) -> bool {
-    let git = |d: &Path, a: &[&str]| Command::new("git").arg("-C").arg(d).args(a).output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+    let git = |d: &Path, a: &[&str]| Command::new("git").arg("-C").arg(d).args(a).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
     ["neri-niri", "xcyshell-smithay"].iter().map(|n| src.join(n)).filter(|d| d.join(".git").exists()).any(|d| {
         !git(&d, &["status", "--porcelain"]).trim().is_empty() || git(&d, &["log", "--format=%ce", "HEAD", "--not", "--remotes"]).lines().any(|l| l != "xcyshell@localhost")
     })

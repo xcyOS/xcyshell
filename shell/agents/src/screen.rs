@@ -81,7 +81,7 @@ pub fn edit_field(f: &mut Field, e: &KeyEvent, mods: &Modifiers) {
 }
 
 fn niri_json(what: &str) -> serde_json::Value {
-    std::process::Command::new("niri").args(["msg", "-j", what]).output().ok().and_then(|o| serde_json::from_slice(&o.stdout).ok()).unwrap_or(serde_json::Value::Null)
+    std::process::Command::new("niri").args(["msg", "-j", what]).output().ok().filter(|o| o.status.success()).and_then(|o| serde_json::from_slice(&o.stdout).ok()).unwrap_or(serde_json::Value::Null)
 }
 
 pub fn draw(ui: &mut Ui, p: &Pick, w: i32, h: i32) {

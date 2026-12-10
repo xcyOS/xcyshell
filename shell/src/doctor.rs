@@ -461,7 +461,7 @@ pub fn status(y: &Sty) {
         None => line(y, &y.dim("·"), &crate::tf!("портал файлов", "file portal", "portal de arquivos"), &crate::tf!("запустится по запросу", "starts on demand", "inicia sob demanda")),
     }
     let lvl = crate::niri::fork_level();
-    let nv = std::process::Command::new("niri").arg("--version").output().ok().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    let nv = std::process::Command::new("niri").arg("--version").output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     if std::env::var_os("NIRI_SOCKET").is_some() {
         line(y, &y.ok("✓"), "niri", &if lvl > 0 { crate::tf!("{} (neri-niri, уровень {})", "{} (neri-niri, level {})", "{} (neri-niri, nível {})", nv, lvl) } else { nv });
     } else {
@@ -485,7 +485,7 @@ pub fn status(y: &Sty) {
 /// снимки системы: xcyshell сам откатывает только свои бинари (xcyshell update rollback); всю систему
 /// откатывают снимки btrfs (snapper, timeshift) или zfs — показать, есть ли они и как сделать
 fn snapshots(y: &Sty) {
-    let fs = std::process::Command::new("findmnt").args(["-no", "FSTYPE", "/"]).output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    let fs = std::process::Command::new("findmnt").args(["-no", "FSTYPE", "/"]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     if fs != "btrfs" && fs != "zfs" {
         return;
     }

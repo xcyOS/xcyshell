@@ -154,7 +154,7 @@ fn system_snapshot(to: &str) {
     if xcyshell_px::paths::find_exe("snapper").is_none() {
         return;
     }
-    let fs = Command::new("findmnt").args(["-no", "FSTYPE", "/"]).output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    let fs = Command::new("findmnt").args(["-no", "FSTYPE", "/"]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     if fs != "btrfs" {
         return;
     }

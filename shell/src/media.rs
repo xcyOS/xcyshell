@@ -176,6 +176,8 @@ pub fn fetch_art(url: String, net: bool, tx: Sender<Msg>) {
                 .args(["-q", "-sfL", "--max-time", "8", "--max-redirs", "3", "--proto", "=http,https", "--proto-redir", "=https", "--max-filesize", &max, "--", &url])
                 .output()
                 .ok()
+                // a timeout or a cut connection leaves part of the picture on stdout: only a finished download counts
+                .filter(|o| o.status.success())
                 .map(|o| o.stdout)
                 .filter(|d| !d.is_empty() && d.len() as u64 <= crate::icons::MAX_FILE)
         } else {

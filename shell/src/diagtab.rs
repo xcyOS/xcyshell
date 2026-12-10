@@ -57,7 +57,7 @@ pub fn collect() -> Diag {
             missing.push((*cmd, *ru, *required));
         }
     }
-    let niri = std::process::Command::new("niri").arg("--version").output().ok().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    let niri = std::process::Command::new("niri").arg("--version").output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     let (overrides, last_override) = std::fs::read_to_string(crate::upinstall::overrides_path()).map(|t| parse_overrides(&t)).unwrap_or_default();
     let findings = crate::health::evaluate(&crate::health::probe());
     Diag { procs, present, missing, niri, overrides, last_override, findings }

@@ -195,7 +195,7 @@ pub fn query() -> AudioState {
 /// кто сейчас пишет микрофон: записи программ не с мониторов звука (эквалайзер шелла, cava слушают
 /// вывод, а не микрофон), не на паузе и не измерители уровня (pavucontrol); по имени программы
 pub fn recorders() -> Vec<String> {
-    let short = Command::new("pactl").args(["list", "short", "sources"]).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    let short = Command::new("pactl").args(["list", "short", "sources"]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
     let monitors: Vec<u64> = short.lines().filter_map(|l| {
         let mut f = l.split('\t');
         let i = f.next()?.parse().ok()?;
