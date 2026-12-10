@@ -263,7 +263,7 @@ xcyshelld binds list                  # keybindings: id, keys, action
 
 ## Thanks
 
-- [Hamza Akram](https://github.com/HamzaAkramv15) and the [Neri](https://github.com/HamzaAkramv15/neri) contributors: xcyshell is their shell, renamed and carried on for xcyOS.
+- [Hamza Akram](https://github.com/HamzaAkramv15) and the [Neri](https://github.com/HamzaAkramv15/neri) contributors: xcyshell is built on their work, enhanced and carried on for xcyOS (a void linux distro).
 
 - [Trendorin](https://github.com/Trendorin) and everyone who contributed to
   [Yami](https://github.com/Trendorin/yami): xcyshell is built on their work.
