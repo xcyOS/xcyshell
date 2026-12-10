@@ -31,7 +31,10 @@ pub fn owned(cmd: &mut std::process::Command) -> &mut std::process::Command {
     // SAFETY: между fork и exec только prctl
     unsafe {
         cmd.pre_exec(|| {
-            libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM);
+            // a child that cannot be tied to its thread would outlive the shell: no spawn then
+            if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM) != 0 {
+                return Err(std::io::Error::last_os_error());
+            }
             Ok(())
         })
     }
