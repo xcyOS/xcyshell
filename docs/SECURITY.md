@@ -6,13 +6,12 @@ What xcyshell trusts, what it exposes, and what was checked (audits of 2026-11-0
 
 ## Reporting a vulnerability
 
-Please do not post it in public issues: send a [private report on GitHub](https://github.com/HamzaAkramv15/neri/security/advisories/new). Only the maintainer sees it, the answer comes there, and the details are published once the fix is released.
+Please do not post it in public issues: send a [private report on GitHub](https://github.com/xcyOS/xcyshell/security/advisories/new). Only the maintainers see it, the answer comes there, and the details are published once the fix is released. A flaw that is also in Neri or Yami is passed on upstream with your permission.
 
 ## The repository
 
-- `main` and the `stats` branch cannot be rewritten or deleted, release tags `v*` cannot be moved or deleted (repository rules with no exceptions, the owner included): a release's tag keeps pointing at the commit that was signed.
-- CI runs with a read-only token and sees no secrets on pull requests; a first pull request from someone new runs no workflow until the maintainer approves it. Third-party CI steps are pinned to a commit; Dependabot bumps them and reports vulnerable crates.
-- This guards the repository; what you install is still checked by the release signature (see «Updates»).
+- The source lives at [github.com/xcyOS/xcyshell](https://github.com/xcyOS/xcyshell). There is no hosted CI: every check (`tools/check.sh`, the tests, the spectra audit) runs on a maintainer's machine before a push, so no workflow and no secret can be reached from a pull request.
+- What you install is built by xbps-src from a pinned commit and a checksum in [xcyOS/pkgs](https://github.com/xcyOS/pkgs), and signed with the xcyOS repository key (see «Installing and updating»).
 
 ## Surfaces
 
@@ -21,8 +20,8 @@ Please do not post it in public issues: send a [private report on GitHub](https:
 | `$XDG_RUNTIME_DIR/xcyshelld.sock` (IPC) | processes of the same user | socket mode 0600, peer UID checked (`SO_PEERCRED`), one line ≤ 4 KB read with a 2 s timeout; the commands only open panels, lock, take screenshots or quit: none runs a program |
 | polkit agent (`/org/xcyshell/PolkitAgent`, system bus) | polkitd | calls from anyone but the owner of `org.freedesktop.PolicyKit1` are refused, so no other process can raise a password window; the password goes only to `polkit-agent-helper-1` (polkit's socket, else the setuid wrapper `/run/wrappers/bin` on NixOS, the distribution paths, then `PATH`) and is wiped from memory after use |
 | lock screen | the seat | `ext-session-lock`: if the shell dies, niri keeps the screen locked. Password checked by PAM (`pam_unix` only, own service file in `~/.local/state/xcyshell/pam`, so faillock never locks the account over typos; a user not in `/etc/passwd` — LDAP, SSSD, systemd-homed — goes through the system's `system-local-login` or `login` service instead), copies wiped after the check; a monitor plugged in while locked gets its own lock surface |
-| login screen (xcy-login) | the seat; the installing user (its look folder) | greetd (root) runs PAM and the session; xcy-login runs as greetd's unprivileged greeter user inside its own niri, root-owned in `/usr/local/bin`, and hands the password only to greetd (`$GREETD_SOCK`), built into the request by hand and wiped after sending. The look folder `/var/lib/xcy-login/look` is the user's: `look.json` and `wall.png` are parsed as untrusted data (size and image limits), and the niri config of the login screen takes from it only monitor and layout values that pass a character whitelist, never commands or binds. Sessions come only from `wayland-sessions` in the system data dirs. xcy-login is not dumpable, gets no new privileges and writes no core file; the look files are opened only as regular files of bounded size, never through a symlink (a FIFO or a device there cannot stall it, a link cannot make it read a file the user cannot); without a runtime folder from logind it makes a private one (`mktemp`, 0700), never a guessable name. The hand-over to the session ends on a black frame, nothing is printed to the terminal. A niri or xcy-login that cannot start hands one login to greetd's text greeter (`greet-session`); its log `/var/lib/xcy-login/log` holds no passwords or names typed |
-| privacy curtain (Mod+Shift+H) | xdg-desktop-portal screencasts (OBS PipeWire, Discord, browsers) | on neri-niri ≥ `.4` a layer only screencasts draw (`show-only-in`) covers the screen with a frozen frame, blurred (or in 24 px pixels, or the wallpaper); shell panels opened meanwhile get a new curtain above them; from `.5` a single shared window is covered too (its part of the curtain). niri's Alt+Tab switcher draws above every layer and is not covered; wlr-screencopy capture (grim, OBS wlrobs) is not covered. On other niri the windows are blocked out instead |
+| login screen (xcy-login) | the seat; the installing user (its look folder) | greetd (root) runs PAM and the session; xcy-login runs as greetd's unprivileged greeter user inside its own niri, root-owned in `/usr/bin`, and hands the password only to greetd (`$GREETD_SOCK`), built into the request by hand and wiped after sending. The look folder `/var/lib/xcy-login/look` is the user's: `look.json` and `wall.png` are parsed as untrusted data (size and image limits), and the niri config of the login screen takes from it only monitor and layout values that pass a character whitelist, never commands or binds. Sessions come only from `wayland-sessions` in the system data dirs. xcy-login is not dumpable, gets no new privileges and writes no core file; the look files are opened only as regular files of bounded size, never through a symlink (a FIFO or a device there cannot stall it, a link cannot make it read a file the user cannot); without a runtime folder from logind it makes a private one (`mktemp`, 0700), never a guessable name. The hand-over to the session ends on a black frame, nothing is printed to the terminal. A niri or xcy-login that cannot start hands one login to greetd's text greeter (`greet-session`); its log `/var/lib/xcy-login/log` holds no passwords or names typed |
+| privacy curtain (Mod+Shift+H) | xdg-desktop-portal screencasts (OBS PipeWire, Discord, browsers) | with a compositor that has `show-only-in` and `hide-from` window rules (neri-niri ≥ `.4`) a layer only screencasts draw (`show-only-in`) covers the screen with a frozen frame, blurred (or in 24 px pixels, or the wallpaper); shell panels opened meanwhile get a new curtain above them; from neri-niri `.5` a single shared window is covered too (its part of the curtain). niri's Alt+Tab switcher draws above every layer and is not covered; wlr-screencopy capture (grim, OBS wlrobs) is not covered. On other compositors the windows are blocked out instead |
 | portal backends (FileChooser, ScreenCast, FileManager1) | xdg-desktop-portal, same-user apps on the session bus | sandboxed apps only reach them through the portal frontend; the screen picker is the window of xcyshell-agents; file names an app suggests or asks for (`current_name`, «save several files») are reduced to a bare name, so the paths the frontend grants never leave the folder the user chose |
 | notifications, tray | same-user apps | rendered as text and decoded images (pure Rust decoders); raw pictures are size-checked before allocation (≤ 1024², no integer overflow), files named by an app (`image-path`, cover `file://`) are read only if regular and ≤ 16 MB, decoders run with a 64 MB cap; at most 64 tray items; summary, body and actions are capped (512 B, 8 KB, 8); replies, actions and `NotificationClosed` go only to the connection that sent the notification, which alone may replace or close it; nothing is executed except an action the user clicks; each service can be turned off (settings → services) |
 | album covers | the player (MPRIS `artUrl`) | `curl -q` (no user curlrc), http(s) only, https after redirects, ≤ 3 redirects, ≤ 16 MB, 8 s; `mediaArtNet` off keeps the shell offline |
@@ -42,46 +41,12 @@ Please do not post it in public issues: send a [private report on GitHub](https:
 | `xcyshell report` | you, for an issue | nothing is sent; lines with password, token, secret or key names are blanked, the home path, user and host name replaced, where you live (night light, weather), your servers and device names hidden; the archive is meant to be read before it is attached |
 | shell-owned processes | the user's settings | wlsunset (night light) is started with fixed arguments; it and the music, sound and visualizer helpers (playerctl, pactl, parec) carry `PR_SET_PDEATHSIG`, so none outlives the shell or a restart |
 
-## Installer
+## Installing and updating
 
-- Runs as the user; `sudo`/`doas` only for packages, services and the login screen. Nothing else of
-  the system: no driver environment, module
-  options or initramfs, no capability on a binary (neri-niri's realtime priority is the user's
-  call, `neri-niri.sh status` says how).
-- Modules: each one is fetched at the tag named in `modules.lock`, and its signature is checked
-  against `keys/allowed_signers` of the installed version before anything is built. The tag is taken by
-  its full name and the build runs from the commit the checked tag points at, so a branch of the
-  same name cannot stand in for it.
-- Downloads: the repository itself (git over HTTPS), rustup when the distro's Rust is too old
-  (`https` only, TLS 1.2+), Monocraft at a pinned version checked against its SHA-256. niri and
-  smithay are fetched at pinned commits, the patches come from this repository.
-- One root shell for all root steps (one password); its pipes are reachable by the user's own
-  processes through `/proc`, so it lives only through those steps, which all come before the build:
-  it is closed before cargo runs the build scripts of the crates.
-- `bash <(curl …)` runs code from the network: read `install.sh` first if you do not trust the
-  source; `--dry-run` shows the plan.
-
-## Updates
-
-- The updater works in its own clone (`~/.local/share/xcyshell/src`), runs git without prompts
-  (`GIT_TERMINAL_PROMPT=0`, hooks off) and with a stall timeout; tags are fetched without
-  `--force`, so a tag rewritten on the server does not replace one already seen.
-- Signatures: the trusted keys are `keys/allowed_signers` of the version that is already
-  installed, built into the program itself (trust on first install, like the install itself), so
-  they do not depend on what the updater's clone holds. Once that file holds keys, a
-  release whose tag is unsigned or signed by another key is refused (`updateVerify` `auto`), so
-  someone who gains push access to the repository still cannot ship an update. A signature only
-  counts with a matching principal (`gpg.minTrustLevel=fully`, and «No principal matched» is
-  refused even where an old git would exit 0). Releases are cut
-  with `tools/release.sh`, which signs every tag it makes (the shell's, each module's, xcyshell-px's) and
-  the checksums, and stops when one of the signatures does not check out against that file.
-- Ready binaries: a release's archive is used only when `SHA256SUMS.sig` checks out against
-  `keys/allowed_signers` of the tag being installed (namespace `nemo-release`) and the archive
-  matches its own line in `SHA256SUMS`; a missing or foreign signature stops the install before anything changes.
-- Installing: `install.sh --update` from the new tree as the user, no sudo; the previous binaries
-  are kept for `xcyshell update rollback`. A game in focus postpones the shell restart.
-- Private or public repository: the same HTTPS URL. While it is private, git uses the user's
-  credential helper (`gh auth login`); publishing the repository needs no change on clients.
+- xbps installs and updates xcyshell and its apps (`xcyshell`, `xcy-files`, `xcy-view`, `xcy-play`, `xcy-shot`, `xcy-login`). Packages come from the xcyOS repository, signed with its key and checked by xbps before anything is unpacked.
+- The build is *package-managed*: the shell's own updater, installer and release download are off. `xcyshell update` and the updates tab only read what xbps offers (`xbps-install -Mun`, a dry run, no root) and open a terminal for `sudo xbps-install -Su`; the shell itself never fetches code.
+- An unreachable repository is reported as such, never as «up to date».
+- The login screen, the shell's services and the portals are files of the packages; nothing is copied into `/usr/local` or the home folder at install time.
 
 ## Known trade-offs
 
@@ -95,22 +60,3 @@ Please do not post it in public issues: send a [private report on GitHub](https:
   (`x-kde-passwordManagerHint`, wl-clipboard's `CLIPBOARD_STATE=sensitive`); anything else copied
   is stored until deleted (`Mod+V`, `Del`). Pinned entries are copies in `~/.local/share/xcyshell-clip`
   (0700); image previews are decoded in memory only.
-
-## Install count
-
-xcyshell has no telemetry: the shell never reports anything, and updates are a `git fetch` of the
-public repository. The «installs» badge in the README counts one thing: after an install has finished, the
-installer asks GitHub for a one-line file, `xcyshell-installs.txt`, on the fixed `installs` release, **once per machine**,
-and throws the answer away. GitHub counts downloads of release files; `.github/workflows/stats.yml` adds those
-counts up daily and writes the badge to the `stats` branch.
-
-- The request carries nothing about you or the machine: no id, no version, no settings, a fixed
-  User-Agent `xcyshell`. GitHub sees what it sees on any download (your IP address), as with the `git clone`
-  the installer already does.
-- It runs in the background with a short timeout: it cannot delay the install or make it fail.
-- Once means once: a marker `~/.local/state/xcyshell/counted` keeps later updates silent. Machines
-  installed before the counter are counted once, on their next update. A failed install is not counted.
-- Opt out: `install.sh --no-count`, `XCYSHELL_NO_COUNT=1` or the common `DO_NOT_TRACK=1` in the environment: no request is
-  made at all (also skipped in CI and `--dry-run`). Creating the marker file by hand does the same.
-- It counts installs, not people and not active machines: a reinstall after deleting
-  `~/.local/state/xcyshell` counts again, an uninstall does not subtract.

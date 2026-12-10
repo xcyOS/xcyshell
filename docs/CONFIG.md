@@ -30,7 +30,7 @@ of the file is kept), unknown keys are ignored: `xcyshelld config check` lists b
 
 ## The terminal
 
-`xcyshell` is the same binary as `xcyshelld` (a link in `~/.local/bin`): without a command it
+`xcyshell` is the same binary as `xcyshelld` (a link in `/usr/bin`): without a command it
 prints the help instead of starting the shell. `xcyshell help <command>` explains one command.
 
 ```sh
@@ -379,32 +379,23 @@ the screen-share picker and automount belong to [xcyshell-agents](#xcyshell-agen
 
 ### Updates
 
-`xcyshell update` and settings → updates work on their own clone, `~/.local/share/xcyshell/src` (your
-working copy is never touched). A release is the newest `vX.Y.Z` tag; with `updateChannel`
-`main` every commit of the branch is offered. Installing runs `install.sh --update` from the
-new tree: it rebuilds from source, keeps every setting and needs no sudo. Nothing is replaced until every part has
-built, and a module whose source did not change is not rebuilt. Before it starts, a rollback point goes to
-`~/.local/state/xcyshell/snapshots` (the last three are kept, `xcyshell update snapshots` lists them): the programs and every
-file the installer rewrites. A run that fails after it began changing things puts it all back by itself;
-`xcyshell update rollback` goes back to the newest point (your settings, screens and niri config are left as they are now). `xcyshell update list` shows the last
-eight releases with their signatures, `xcyshell update to X.Y.Z` builds and installs one of them (only
-what passes `updateVerify`). Before switching to an older version the settings are copied to
-`~/.local/state/xcyshell/settings-newer.json`; keys the older version dropped come back from it on the
-next switch to a version at least as new. A switch to a whole version also rebuilds neri-niri at
-that version's level (from the next login).
+On xcyOS the shell is *package-managed*: xbps installs and updates it with the rest of the system,
+and the shell's own updater is off. Settings → updates lists what xbps offers (`xbps-install -Mun`,
+a dry run that needs no root) and its **install** button opens a terminal with
+`sudo xbps-install -Su`. A kernel or a C library among the updates asks for a reboot afterwards. A
+repository that cannot be reached is named as such, never reported as «up to date». `xcyshell update`
+prints that the package manager owns updates and exits with 1. Roll back with xbps
+(`xbps-install -f` of an older package from the cache, or a snapshot of the system).
 
-An update runs without sudo. When the components chosen at install time (`shot`, `games`, …)
-want packages the system lacks — a new version brought a feature with a helper program — the
-installer writes them to `~/.local/state/xcyshell/packages-needed`; `xcyshell update need` prints one
-`sudo` command (`--run` runs it), `xcyshell doctor` and settings → updates show it too, the tab with an
-**install** button that opens it in a terminal. Only package names the repositories have go there.
+These keys belong to the upstream updater; a package-managed build reads and keeps them but never
+acts on them:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `updateCheck`, `updateEvery` | `true`, `6` | check by itself at login and every N hours (only a check and a card: installing is your click) |
+| `updateCheck`, `updateEvery` | `true`, `6` | the updater's own release check and its interval in hours (off in package-managed builds) |
 | `updateChannel` | `"release"` | `release` (tags) or `main` (every commit) |
-| `updateVerify` | `"auto"` | `auto`: once the installed version has keys in `keys/allowed_signers`, only tags signed by them install; `require`: never unsigned; `off`: no check |
-| `updateRepo` | `""` | another repository URL; empty: where the install came from |
+| `updateVerify` | `"auto"` | which tag signatures the updater accepts: `auto`, `require` or `off` |
+| `updateRepo` | `""` | another repository URL for the updater |
 
 ### Keys
 

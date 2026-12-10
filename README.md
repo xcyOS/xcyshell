@@ -6,8 +6,6 @@ The desktop shell of [xcyOS](https://github.com/xcyOS), drawn by itself in Rust,
 [xcywm](https://github.com/xcyOS/xcywm) compositor.
 
 [![License](https://img.shields.io/badge/license-MIT-a8a29c)](LICENSE)
-[![Fork of Neri](https://img.shields.io/badge/fork%20of-HamzaAkramv15%2Fneri-a8a29c)](https://github.com/HamzaAkramv15/neri)
-[![Fork of Yami](https://img.shields.io/badge/fork%20of-Trendorin%2Fyami-a8a29c)](https://github.com/Trendorin/yami)
 
 </div>
 
@@ -27,8 +25,13 @@ xcywm and the `xcy` data layer (theme, polkit prompts, system state), and keeps 
 
 - Package: `xcyshell` (shell `xcyshelld`, command `xcyshell`, agents, game and updates helpers).
 - Config: `~/.config/xcyshell`; state: `~/.local/state/xcyshell`.
-- Modules (files, view, play, shot, greet) are separate apps upstream and will follow as `xcy-files`,
-  `xcy-view`, `xcy-play`, `xcy-shot`, `xcy-login`.
+- The apps live in their own repositories: [xcyOS/apps](https://github.com/xcyOS/apps) (`xcy-files`,
+  `xcy-view`, `xcy-play`, `xcy-shot`) and [xcyOS/login](https://github.com/xcyOS/login) (`xcy-login`).
+  The xbps templates for all of them are in [xcyOS/pkgs](https://github.com/xcyOS/pkgs).
+- Install on a system that started with another desktop: `sudo xbps-install xcyos-xcywm` (the whole
+  xcywm + xcyshell desktop) or `xbps-install xcyshell` alone.
+- Runs natively on runit: power through elogind's `loginctl`, health and reports read runit and
+  Turnstile, updates are read from xbps.
 
 ## Building
 
@@ -88,11 +91,7 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
 - **Desk mode.** Toggle niri between tiling and a classic floating desktop with DE-style title
   bars, a resize corner on every window, click to focus and raise, minimize/restore and a task
   list in the bar.
-- **neri-niri.** Our niri: upstream 26.04 plus a short patch series, built for your CPU (fat
-  LTO, `target-cpu=native`): tearing for fullscreen games (async page flips, less input lag), a
-  realtime compositor thread so a game loading every core doesn't make the desktop stutter. The
-  packaged niri stays as an automatic fallback. See [neri-niri](https://github.com/HamzaAkramv15/neri-niri).
-- **Games.** Settings → games: game windows open fullscreen with VRR (and tearing on neri-niri),
+- **Games.** Settings → games: game windows open fullscreen with VRR (and tearing where the compositor supports it),
   a big shader cache; while a game has focus notifications wait quietly and the power profile
   switches to «performance»; the shell stops redrawing what the game covers. It finds and uses what
   the system has on any distro: ntsync for Proton, GameMode for the focused game, MangoHud in the
@@ -113,8 +112,8 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
 - **A curtain for streams.** Mod+Shift+H: viewers of a stream, a Discord demo or an OBS recording
   see the frozen screen blurred (or in big pixels, or just the wallpaper), while you keep your
   desktop and a small «hidden» badge. A single shared window is covered too, and notifications
-  never reach a recording (settings → services). Settings → screenshots. Needs neri-niri
-  (`show-only-in`, `hide-from`); on other niri the windows turn black in the stream instead.
+  never reach a recording (settings → services). Settings → screenshots. Needs a compositor
+  with `show-only-in` and `hide-from` window rules; elsewhere the windows turn black in the stream instead.
 - **Your wallpaper.** Settings → wallpaper: pick an image from a grid of your wallpaper folder's
   thumbnails (or «set as wallpaper» in xcy-files and xcy-view), fill or fit, pixel cells, recolour it into the accent or the palette tones, darken
   it, or let the palette follow the image. The login screen gets the same picture. With
@@ -135,7 +134,7 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
 - **Pixel motion.** Panels and windows dissolve in on a Bayer dither grid, matching niri's custom
   window-open shaders. Settings → look offers four more patterns (scanlines, noise, diagonal,
   blocks), the cell size, an instant close and CRT scanlines over the panels.
-- **Light or dark.** One switch (settings → color, or `install.sh --theme light`) turns the whole
+- **Light or dark.** One switch (settings → color) turns the whole
   rice light: the shell, GTK/Qt/KDE, kitty, the cursor, the lock and login screens.
 - **A launcher that does more.** Type `2+2*3` for an answer, an app or a window title, `vrr` to land
   on that setting, `>cmd` to run a command, `/name` to find a file at home.
@@ -147,8 +146,8 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
   (settings → color → themes), shared as one file or a link (`xcyshell theme export | import`) and the
   whole setup moved to a new system (`xcyshell export | import`).
 - **Eight interface languages.** English, Russian, Brazilian Portuguese, Spanish, German, French, Ukrainian and Polish, switchable live in settings; the modules, the login screen and the installer speak them too. Arabic (العربية) is the ninth, in the shell only so far: letters are joined and ordered right to left, about a quarter of the texts are translated, and the layouts are not mirrored yet.
-- **Portable installer.** One script for Arch, Fedora (including atomic), Debian/Ubuntu,
-  openSUSE, Void, Alpine, Gentoo and NixOS.
+- **Packaged, not installed by script.** On xcyOS and Void, xbps installs and updates the shell
+  and its apps; the upstream installer and self-updater are not part of this fork.
 
 ## Keys
 
@@ -186,7 +185,7 @@ with lyrics, lyrics alone (the sung line lit when the lyrics have timestamps) an
 
 ## The `xcyshell` command
 
-One command for the whole desktop (`~/.local/bin/xcyshell`, the same binary as `xcyshelld`);
+One command for the whole desktop (`/usr/bin/xcyshell`, the same binary as `xcyshelld`);
 `xcyshell help` prints it in the palette's colours, `xcyshell help <command>` explains one.
 
 ```sh
@@ -205,7 +204,7 @@ xcyshell templates                # render your templates, show what came out (f
 xcyshell icons add ~/Downloads/set.tar.xz   # install an icon or cursor set (xcyshell icons NAME, xcyshell cursor NAME)
 xcyshell export ~/all.xcyshell        # every setting as one file for a new system (xcyshell import FILE)
 xcyshell version                  # every part, the installed commit, the update channel
-xcyshell update                   # what is new; apply | list | to X.Y.Z | rollback | status | log | need
+xcyshell update                   # on xcyOS: says that xbps owns updates (settings → updates lists them)
 ```
 
 ## Configuration
@@ -241,8 +240,8 @@ xcyshelld binds list                  # keybindings: id, keys, action
   --pick open|save|dir …` is the dialog the portal runs; `xcy-files --portal` is the portal and
   FileManager1 service, started by D-Bus; `xcy-files --portal-reload` hands it over to a newly
   installed binary without cutting a recording (the installer runs it).
-- **Login screen**: `install-system.sh` of the xcy-login module builds it and installs it on a running
-  system (sudo once), greetd from the next boot; the first-run setup does the same.
+- **Login screen**: the `xcy-login` package (from [xcyOS/login](https://github.com/xcyOS/login));
+  greetd starts it as the login screen.
   `xcyshell login sync` hands it the shell's look at once (the shell does that on every change).
 
 ## Development
@@ -263,7 +262,7 @@ xcyshelld binds list                  # keybindings: id, keys, action
 
 ## Thanks
 
-- [Hamza Akram](https://github.com/HamzaAkramv15) and the [Neri](https://github.com/HamzaAkramv15/neri) contributors: xcyshell is built on their work, enhanced and carried on for xcyOS (a void linux distro).
+- [Hamza Akram](https://github.com/HamzaAkramv15) and the [Neri](https://github.com/HamzaAkramv15/neri) contributors: xcyshell is built on their work, enhanced and carried on for xcyOS, a Void Linux distribution.
 
 - [Trendorin](https://github.com/Trendorin) and everyone who contributed to
   [Yami](https://github.com/Trendorin/yami): xcyshell is built on their work.
@@ -275,4 +274,4 @@ xcyshelld binds list                  # keybindings: id, keys, action
 ## License
 
 MIT, see [LICENSE](LICENSE): copyright Trendorin and the Yami contributors, the Neri contributors, and the xcyOS
-Project for the changes made here. Bundled fonts keep their own licenses (SIL Open Font License, texts in `fonts/`).
+contributors ([github.com/xcyOS](https://github.com/xcyOS)) for the changes made here. Bundled fonts keep their own licenses (SIL Open Font License, texts in `fonts/`).
