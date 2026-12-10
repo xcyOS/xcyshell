@@ -6,7 +6,7 @@ version = "3.3.1"
 edition = "2021"
 description = "Canvas, styles, fonts, theme and immediate-mode UI shared by the xcyshell shell and its modules"
 license = "MIT"
-repository = "https://github.com/xcycx/xcyshell"
+repository = "https://github.com/xcyOS/xcyshell"
 publish = false
 
 [features]

@@ -3,7 +3,7 @@ Copyright (c) 2026 Trendorin and the Yami contributors
 Copyright (c) 2026 the Neri contributors (Hamza Akram)
 Copyright (c) 2026 the xcyOS Project (changes for xcyOS)
 
-xcyshell is the desktop shell of xcyOS (https://github.com/xcycx/xcyOS).
+xcyshell is the desktop shell of xcyOS (https://github.com/xcyOS).
 It is a fork of Neri, which is a fork of Yami:
 
     Neri  https://github.com/HamzaAkramv15/neri   (fork point: v3.4.3+)

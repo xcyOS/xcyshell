@@ -4,7 +4,7 @@ version = "3.4.3"
 edition = "2021"
 description = "The game list, the launch wrapper and the table of why games fail (GX3 of the plan)"
 license = "MIT"
-repository = "https://github.com/xcycx/xcyshell"
+repository = "https://github.com/xcyOS/xcyshell"
 publish = false
 
 [lib]

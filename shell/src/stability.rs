@@ -204,7 +204,7 @@ mod tests {
 
     #[test]
     fn a_github_address_gives_owner_and_name() {
-        assert_eq!(repo_of("https://github.com/xcycx/xcyshell.git"), Some(("xcycx".into(), "xcyshell".into())));
+        assert_eq!(repo_of("https://github.com/xcyOS/xcyshell.git"), Some(("xcyOS".into(), "xcyshell".into())));
         assert_eq!(repo_of("git@github.com:a/b"), Some(("a".into(), "b".into())));
         assert_eq!(repo_of("https://example.org/a/b"), None);
         assert_eq!(repo_of("https://github.com/a"), None);

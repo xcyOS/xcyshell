@@ -2,8 +2,8 @@
 
 # xcyshell
 
-The desktop shell of [xcyOS](https://github.com/xcycx/xcyOS), drawn by itself in Rust, paired with the
-[xcywm](https://github.com/xcycx/xcywm) compositor.
+The desktop shell of [xcyOS](https://github.com/xcyOS), drawn by itself in Rust, paired with the
+[xcywm](https://github.com/xcyOS/xcywm) compositor.
 
 [![License](https://img.shields.io/badge/license-MIT-a8a29c)](LICENSE)
 [![Fork of Neri](https://img.shields.io/badge/fork%20of-HamzaAkramv15%2Fneri-a8a29c)](https://github.com/HamzaAkramv15/neri)

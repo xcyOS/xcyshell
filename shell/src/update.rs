@@ -42,7 +42,7 @@ pub(crate) fn tag_ref(tag: &str) -> String {
     format!("refs/tags/{tag}")
 }
 /// откуда ставит установщик по умолчанию; свой адрес — updateRepo
-pub const REPO: &str = "https://github.com/xcycx/xcyshell.git";
+pub const REPO: &str = "https://github.com/xcyOS/xcyshell.git";
 const NOTE_ID: u32 = 9_400_001;
 
 /// обновлять и ставить модули может сам xcyshell: нет, если его поставил пакетный менеджер. Сборка из
