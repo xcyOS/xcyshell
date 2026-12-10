@@ -209,7 +209,7 @@ pub fn start(modules: Vec<String>, lang: String, mut password: String, tx: callo
 mod tests {
     #[test]
     fn steps_and_lines() {
-        assert_eq!(super::step_of("[3/8] xcyshell-files"), Some((3, 8, "xcyshell-files".into())));
+        assert_eq!(super::step_of("[3/8] xcy-files"), Some((3, 8, "xcy-files".into())));
         assert_eq!(super::step_of("Compiling xcyshell-px"), None);
     }
 

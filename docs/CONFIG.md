@@ -8,8 +8,8 @@ of the file is kept), unknown keys are ignored: `xcyshelld config check` lists b
 
 | File | Owner | Edit by hand |
 |---|---|---|
-| `~/.config/xcyshell/shell.json` | the shell; xcyshell-files, xcyshell-view and `xcyshell recolor` read the look from it | yes, live |
-| `~/.config/xcyshell/files.json` | xcyshell-files | yes (read at start) |
+| `~/.config/xcyshell/shell.json` | the shell; xcy-files, xcy-view and `xcyshell recolor` read the look from it | yes, live |
+| `~/.config/xcyshell/files.json` | xcy-files | yes (read at start) |
 | `~/.config/xcyshell/style.json`, `style.<module>.json` | the look of every module (the shell writes it from settings → look) | yes |
 | `~/.config/xcyshell/scripts/` | **you**: bar modules and widgets from scripts | yes |
 | `~/.config/xcyshell/layouts/` | **you**: widget layouts (`*.json`), saved by settings → widgets → layouts → save the current one | yes |
@@ -21,8 +21,8 @@ of the file is kept), unknown keys are ignored: `xcyshelld config check` lists b
 | `~/.config/xcyshell/niri/rules.kdl` | the shell (windows, look, games) | no, rewritten |
 | `~/.config/xcyshell/niri/colors.kdl`, `cursor.kdl` | `xcyshell recolor` | no, rewritten |
 | `~/.config/xcyshell/niri/outputs.kdl` | the shell (settings → screens) | no, rewritten |
-| `/var/lib/xcyshell-greet/look/` | the shell: what the login screen is drawn from (`look.json`: palette, language, monitors, layouts; `wall.png`: the wallpaper), yours since the install | no, rewritten |
-| `/var/lib/xcyshell-greet/log/` | the login screen: `greet.log` (its starts, niri's messages), `last` (how the last start went) | no, read with `xcyshell login status` / `log` |
+| `/var/lib/xcy-login/look/` | the shell: what the login screen is drawn from (`look.json`: palette, language, monitors, layouts; `wall.png`: the wallpaper), yours since the install | no, rewritten |
+| `/var/lib/xcy-login/log/` | the login screen: `greet.log` (its starts, niri's messages), `last` (how the last start went) | no, read with `xcyshell login status` / `log` |
 | `~/.local/state/xcyshell/palette.json` | the shell: the derived palette other apps are coloured from | no |
 | `~/.config/xdg-desktop-portal/niri-portals.conf` | the shell (settings → services); kept as is once it no longer starts with `# xcyshell:` | through the settings |
 | `~/.local/state/xcyshell/install.json` | the installer and `tools/deploy.sh`: version, commit, source, components | no |
@@ -151,7 +151,7 @@ bar and widget scripts left out, the file untouched.
 | `anims` | `{}` | each group of panels its own animation (settings → animations): keys `windows`, `popups`, `menus`, `notifs`, `widgets`, `dock`, each `{"open": "", "close": "", "speed": 1.0, "motion": true}`; `open`/`close` = a `reveal` pattern or `none`, empty = as everywhere |
 | `scanlines` | `false` | every second line of the shell's panels a little darker, like an old monitor |
 | `wallpaper` | `""` | path to your own image (PNG, JPEG, WebP); empty: the generated pixel wallpaper |
-| `wallDir` | `""` | the folder the wallpaper deck shows as cards (settings → wallpaper → pick, `xcyshell open walls`; set by settings → wallpaper → folder, by a folder typed into the path field or by the picker's «folder…» button); empty: `~/Pictures/Wallpapers` (or `wallpapers`), else the folder of the current wallpaper, else `~/Pictures`. Thumbnails share xcyshell-files' cache `~/.cache/xcyshell/thumbs` |
+| `wallDir` | `""` | the folder the wallpaper deck shows as cards (settings → wallpaper → pick, `xcyshell open walls`; set by settings → wallpaper → folder, by a folder typed into the path field or by the picker's «folder…» button); empty: `~/Pictures/Wallpapers` (or `wallpapers`), else the folder of the current wallpaper, else `~/Pictures`. Thumbnails share xcy-files' cache `~/.cache/xcyshell/thumbs` |
 | `wallFavs` | `[]` | wallpapers marked as favourites in the deck (F, or the heart): a heart on the card and a mark on the colour ribbon |
 | `wallSort` | `""` | the order of the wallpaper deck: `""` by name, `"new"` newest first (S in the deck, or its button) |
 | `wallFit` | `"fill"` | `fill`: cover the screen, crop the rest; `fit`: the whole image, margins in the background colour |
@@ -212,7 +212,7 @@ Settings → look → «pixel look» moves these keys, `iconPixel` and `cursor` 
 | Key | Default | Meaning |
 |---|---|---|
 | `fontShell` | `"sans"` | the shell's font (any fontconfig family); `"sans"` the system sans, empty: Tiny5 (the pixel look). Non-pixel fonts are sized to Tiny5's cap height so layouts hold |
-| `fontFiles`, `fontView` | `"sans"` | xcyshell-files / xcyshell-view; empty: as the shell |
+| `fontFiles`, `fontView` | `"sans"` | xcy-files / xcy-view; empty: as the shell |
 | `fontUi` | `"sans"` | GTK/Qt apps: empty Tiny5 on its grid, `"sans"` the system sans, or a family |
 | `fontPt` | `0` | size of a non-pixel `fontUi`, pt; 0: 11 |
 | `fontSize` | `0` | size of the pixel `fontUi`: 16, 24, 32 px, or 0 by screen height |
@@ -236,7 +236,7 @@ Settings → look → «pixel look» moves these keys, `iconPixel` and `cursor` 
 | `mediaViz` | `"bars"` | the equalizer of the `media` module and the music popup: `bars` `line` `blocks` `wave` `dots`, or `off` (no equalizer, and no audio capture for it) |
 | `mediaView` | `"cover"` | what the music popup shows (the button in its header switches it): `cover` (cover, buttons, equalizer), `both` (cover and lyrics), `lyrics`, `minimal` (title and buttons) |
 | `clockSeconds`, `clockDate` | `false`, `true` | |
-| `clock12` | `false` | 12-hour clock with AM/PM (`3:05 PM`; the hour has no leading zero) in the bar, side bar, control panel, calendar popup, clock widget and lock screen. Settings → bar → clock and calendar. The login screen follows once xcyshell-greet reads it |
+| `clock12` | `false` | 12-hour clock with AM/PM (`3:05 PM`; the hour has no leading zero) in the bar, side bar, control panel, calendar popup, clock widget and lock screen. Settings → bar → clock and calendar. The login screen follows once xcy-login reads it |
 | `dateStyle` | `"dm"` | the short date in the bar: `dm` (`Tu 17.11`), `md` (`Tu 11/17`), `iso` (`2026-11-17`) |
 | `hijri` | `false` | show the Hijri date in the calendar popup (tabular calendar; may differ by a day from the announced one) |
 | `arabicDigits` | `false` | draw all digits as Eastern Arabic (٠١٢٣) |
@@ -317,7 +317,7 @@ Settings → look → «pixel look» moves these keys, `iconPixel` and `cursor` 
 ### Login screen
 
 Settings → system → login screen. The shell publishes these keys with its palette, language and
-monitors to `/var/lib/xcyshell-greet/look`; the login screen reads them at its next start.
+monitors to `/var/lib/xcy-login/look`; the login screen reads them at its next start.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -375,7 +375,7 @@ the screen-share picker and automount belong to [xcyshell-agents](#xcyshell-agen
 | `lyricsNet` | `true` | lyrics from lrclib.net (artist, title and length are sent) when the player has none and there is no `.lrc` or `.txt` file next to the track; asked only while the music popup shows lyrics, answers cached in `~/.cache/xcyshell/lyrics` |
 | `btReconnect` | `true` | when Bluetooth turns on (and once per login), connect the paired and trusted headphones, speakers, keyboards and mice that are not connected yet; phones and computers connect by themselves. Settings → bluetooth |
 | `weatherCity`, `weatherUnits` | `"auto"`, `"c"` | the `weather` bar module and widget: a city (`Berlin`), `latitude, longitude`, or `auto`: the city that the system time zone names (`Africa/Cairo` → Cairo), checked against the geocoder's answer for that time zone so it is the right Cairo; that one city name is all that leaves the machine. Asked from open-meteo.com every 20 minutes while one of them is shown; `f` gives °F and mph. Settings → services → network |
-| `portalFiles` | `true` | file dialogs from xcyshell-files (else GTK) |
+| `portalFiles` | `true` | file dialogs from xcy-files (else GTK) |
 
 ### Updates
 
@@ -524,24 +524,24 @@ Phones, cameras and network shares go through gvfs (`gio mount`): the packages `
 backends; sftp, ftp and WebDAV are in gvfs itself. A password is asked in the window and handed
 to `gio` over a pipe; it is not stored. Kernel mounts (cifs, nfs, sshfs, rclone) show up too.
 A phone shows in the sidebar as soon as file transfer is on (xcyshell-agents mounts it by
-itself). An encrypted drive (LUKS, BitLocker) asks for its password on a click (`xcyshell-files
+itself). An encrypted drive (LUKS, BitLocker) asks for its password on a click (`xcy-files
 --unlock /dev/…` opens that window); udisks opens it, and «eject» locks it again before the
 drive is powered off. A right click on a place or a drive opens it in a new tab or the other pane.
 
 Its shortcuts are the usual ones (Ctrl+C/X/V, F2, Delete, Ctrl+T, Ctrl+L, Ctrl+H …) and match by
 key position, so they work in any keyboard layout.
 
-## xcyshell-play
+## xcy-play
 
-`xcyshell-play [FILE|DIR|URL…]` plays every format ffmpeg knows through libmpv (the `mpv` package,
+`xcy-play [FILE|DIR|URL…]` plays every format ffmpeg knows through libmpv (the `mpv` package,
 loaded at run time). One file opens its folder as a playlist in natural order. The position is
 remembered in `~/.local/state/xcyshell/play/` and frames are saved to the Pictures folder.
 Keys: space pause, ←/→ 5 s (Shift 1 s, Ctrl 30 s), ↑/↓ or the wheel volume, F fullscreen, M mute,
 N/P next/previous, [ ] speed, A audio track, S subtitles, L repeat, X pixel scaling, C save a
-frame, `,` `.` frame step, 1…9 jump to 10…90 %, I details, Q quit. `XCYSHELL_PLAY_OPTS="hwdec=no,…"`
+frame, `,` `.` frame step, 1…9 jump to 10…90 %, I details, Q quit. `XCY_PLAY_OPTS="hwdec=no,…"`
 passes extra mpv options. The look (palette, language, font) is the viewer's (`fontView`).
 
-## xcyshell-shot
+## xcy-shot
 
 `~/.config/xcyshell/shot.json`, also edited by settings → screenshots.
 

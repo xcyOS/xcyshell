@@ -1,2 +1,0 @@
-{ "api": 1, "id": "xcyshell-play", "name": "xcyshell Play", "requires": "xcyshell-play",
-  "actions": [ { "title": "плеер видео и музыки", "keywords": "player video music media audio", "icon": "play", "command": ["xcyshell-play"] } ] }

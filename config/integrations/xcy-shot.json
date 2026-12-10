@@ -1,8 +1,8 @@
 {
   "api": 1,
-  "id": "xcyshell-shot",
+  "id": "xcy-shot",
   "name": "xcyshell Shot",
-  "requires": "xcyshell-shot",
+  "requires": "xcy-shot",
   "actions": [
     { "title": "скриншот области", "keywords": "screenshot capture area crop select", "icon": "camera", "command": ["xcyshelld", "msg", "screenshot", "area"] },
     { "title": "скриншот окна", "keywords": "screenshot capture window", "icon": "camera", "command": ["xcyshelld", "msg", "screenshot", "window"] },

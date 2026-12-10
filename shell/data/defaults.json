@@ -179,7 +179,7 @@
   "dockTrash": true,
   "dockBadges": false,
   "dockZoom": 8,
-  "dockPins": ["xcyshell-files","kitty","librewolf","firefox","chromium","org.telegram.desktop","steam","xcyshell-view"],
+  "dockPins": ["xcy-files","kitty","librewolf","firefox","chromium","org.telegram.desktop","steam","xcy-view"],
   "curtainStyle": "blur",
   "curtainCell": 24,
   "lockAfter": 10,

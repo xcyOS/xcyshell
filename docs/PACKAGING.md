@@ -14,7 +14,7 @@ Inside the archive `stage.sh` puts the programs where a package wants them:
 ./stage.sh --prefix /usr --destdir "$pkgdir" --managed --only xcyshelld
 ```
 
-`--only` takes one program (`xcyshelld`, which brings its services xcyshell-agents, `xcyshell-files` `xcyshell-view` `xcyshell-play` `xcyshell-shot` `xcyshell-greet`), without it all of them; `--managed` leaves the mark `share/xcyshell/package-managed`, which turns the updater off in these same binaries. A package does not carry the `org.freedesktop.FileManager1` service: it belongs to Nautilus on most systems, and «show in folder» for every app is each person's choice (`xcyshell-files install` asks and puts it into the home folder).
+`--only` takes one program (`xcyshelld`, which brings its services xcyshell-agents, `xcy-files` `xcy-view` `xcy-play` `xcy-shot` `xcy-login`), without it all of them; `--managed` leaves the mark `share/xcyshell/package-managed`, which turns the updater off in these same binaries. A package does not carry the `org.freedesktop.FileManager1` service: it belongs to Nautilus on most systems, and «show in folder» for every app is each person's choice (`xcy-files install` asks and puts it into the home folder).
 
 | System | File |
 |---|---|
@@ -27,7 +27,7 @@ Ubuntu 26.04 has no niri package: `install.sh` builds niri there, a `.deb` needs
 
 ## Nix
 
-The flake has the package (the shell with its services xcyshell-agents, xcyshell-files, xcyshell-view, xcyshell-play, xcyshell-shot and the login screen xcyshell-greet, the modules as flake inputs at the versions of `modules.lock`), a NixOS module and a Home Manager module. The NixOS module is the system half of `install.sh`: niri, the services the shell talks to, the portals with xcyshell's file dialog and screen-share picker, fonts, the commands the shell runs and the login screen. The Home Manager module is the home half: niri's config, the shell's settings, kitty, fontconfig and the default apps.
+The flake has the package (the shell with its services xcyshell-agents, xcy-files, xcy-view, xcy-play, xcy-shot and the login screen xcy-login, the modules as flake inputs at the versions of `modules.lock`), a NixOS module and a Home Manager module. The NixOS module is the system half of `install.sh`: niri, the services the shell talks to, the portals with xcyshell's file dialog and screen-share picker, fonts, the commands the shell runs and the login screen. The Home Manager module is the home half: niri's config, the shell's settings, kitty, fontconfig and the default apps.
 
 ```nix
 {
@@ -51,7 +51,7 @@ NixOS options:
 | Option | Default | What |
 |---|---|---|
 | `programs.xcyshell.enable` | `false` | niri, NetworkManager, BlueZ, udisks, gvfs, polkit, power profiles, the keyring, the portals, fonts and the shell's commands |
-| `programs.xcyshell.loginScreen.enable` | `true` | greetd starts xcyshell-greet inside niri; off keeps another display manager |
+| `programs.xcyshell.loginScreen.enable` | `true` | greetd starts xcy-login inside niri; off keeps another display manager |
 | `programs.xcyshell.loginScreen.user` | `null` | the user whose shell writes the login screen's look (palette, wallpaper, language, screens, keyboard layouts) |
 | `programs.xcyshell.apps` | `true` | kitty, fastfetch, pavucontrol, btop, video thumbnails, bsdtar |
 | `programs.xcyshell.tools` | `true` | night light, text and QR codes from screenshots |
@@ -73,7 +73,7 @@ The shell writes its own files at run time (settings, keys, screens, portals), s
 
 The shell finds the polkit helper and the gvfs MTP backend without fixed FHS paths. On NixOS the polkit helper is the setuid wrapper `/run/wrappers/bin/polkit-agent-helper-1`, which comes first: a copy of the helper from `PATH` has no setuid bit and cannot check a password. gvfs is found through `XDG_DATA_DIRS`. The old paths under `/usr` stay as fallbacks.
 
-The login screen: greetd runs `libexec/xcyshell/greet-session` as its greeter user (the installer puts it in `/usr/local/lib/xcyshell`). It finds `bin/xcyshell-greet` from its own folder (`XCYSHELL_GREET` names another), niri in `PATH`, the sessions in the `wayland-sessions` folders of `XDG_DATA_DIRS`, and xcyshell-greet finds its fonts in `share/xcyshell-greet/fonts` next to its binary (`XCYSHELL_GREET_FONTS`). It needs three folders: `/var/lib/xcyshell-greet/look` owned by the user whose shell publishes the look, `/var/lib/xcyshell-greet/state` (0700) and `/var/lib/xcyshell-greet/log` owned by the greeter user.
+The login screen: greetd runs `libexec/xcyshell/greet-session` as its greeter user (the installer puts it in `/usr/local/lib/xcyshell`). It finds `bin/xcy-login` from its own folder (`XCY_LOGIN` names another), niri in `PATH`, the sessions in the `wayland-sessions` folders of `XDG_DATA_DIRS`, and xcy-login finds its fonts in `share/xcy-login/fonts` next to its binary (`XCY_LOGIN_FONTS`). It needs three folders: `/var/lib/xcy-login/look` owned by the user whose shell publishes the look, `/var/lib/xcy-login/state` (0700) and `/var/lib/xcy-login/log` owned by the greeter user.
 
 ## Updates by the package manager
 

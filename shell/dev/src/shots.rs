@@ -89,7 +89,7 @@ pub fn run(args: &[String]) -> i32 {
                 let (ws, wins) = (file_json(ws), file_json(wins));
                 let idx: i64 = idx.parse().map_err(|_| "idx")?;
                 let w = ws.as_array().and_then(|l| l.iter().find(|x| x["idx"] == idx && x["output"] == *out)).ok_or("no workspace")?;
-                let ours = wins.as_array().is_some_and(|l| l.iter().filter(|x| x["workspace_id"] == w["id"]).all(|x| matches!(x["app_id"].as_str(), Some("xcyshell-files" | "xcyshell-view"))));
+                let ours = wins.as_array().is_some_and(|l| l.iter().filter(|x| x["workspace_id"] == w["id"]).all(|x| matches!(x["app_id"].as_str(), Some("xcy-files" | "xcy-view"))));
                 if w["is_focused"] != true || !ours {
                     return Err("the workspace changed".into());
                 }

@@ -30,7 +30,7 @@ pub mod trash;
 pub mod ui;
 pub mod vicon;
 
-/// время «1:05» или «1:02:03» (плееры: шелл, xcyshell-play)
+/// время «1:05» или «1:02:03» (плееры: шелл, xcy-play)
 pub fn clock(secs: f64) -> String {
     let s = secs.max(0.0) as u64;
     if s >= 3600 {

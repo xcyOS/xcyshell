@@ -44,7 +44,7 @@ pub struct Ws {
 }
 
 /// трансляция экрана (события niri Cast*, niri ≥ 25.11): что показывается и кому. Свои снимки
-/// (grim шелла и xcyshell-shot) сюда не попадают — см. `ours`
+/// (grim шелла и xcy-shot) сюда не попадают — см. `ours`
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Cast {
     pub stream: u64,
@@ -518,7 +518,7 @@ impl Niri {
     }
 }
 
-/// трансляция из события; свои (снимки шелла и xcyshell-shot) — None. Имя смотрящего сохраняется из
+/// трансляция из события; свои (снимки шелла и xcy-shot) — None. Имя смотрящего сохраняется из
 /// прошлого состояния того же потока: PipeWire его не повторяет
 fn cast_of(v: &Value, old: &[Cast]) -> Option<Cast> {
     let stream = v["stream_id"].as_u64()?;
@@ -543,7 +543,7 @@ fn cast_of(v: &Value, old: &[Cast]) -> Option<Cast> {
     Some(c)
 }
 
-/// снимок экрана от нас самих: процесс — шелл, xcyshell-shot или их ребёнок (grim) — до трёх колен вверх
+/// снимок экрана от нас самих: процесс — шелл, xcy-shot или их ребёнок (grim) — до трёх колен вверх
 fn ours(pid: u32) -> bool {
     let me = std::process::id();
     let mut p = pid;
@@ -552,7 +552,7 @@ fn ours(pid: u32) -> bool {
             return p == me;
         }
         let comm = std::fs::read_to_string(format!("/proc/{p}/comm")).unwrap_or_default();
-        if matches!(comm.trim(), "xcyshelld" | "xcyshell-shot") {
+        if matches!(comm.trim(), "xcyshelld" | "xcy-shot") {
             return true;
         }
         let stat = std::fs::read_to_string(format!("/proc/{p}/stat")).unwrap_or_default();

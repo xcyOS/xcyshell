@@ -207,7 +207,7 @@ mod tests {
 
     #[test]
     fn module_inputs() {
-        let f = "inputs = {\n  nixpkgs.url = \"github:NixOS/nixpkgs/nixos-unstable\";\n  xcyshell-files = {\n    url = \"github:Trendorin/xcyshell-files/v3.0.0\";\n    flake = false;\n  };\n};";
-        assert_eq!(super::inputs(f), vec![("xcyshell-files".into(), "Trendorin".into(), "xcyshell-files".into(), "v3.0.0".into())]);
+        let f = "inputs = {\n  nixpkgs.url = \"github:NixOS/nixpkgs/nixos-unstable\";\n  xcy-files = {\n    url = \"github:Trendorin/xcy-files/v3.0.0\";\n    flake = false;\n  };\n};";
+        assert_eq!(super::inputs(f), vec![("xcy-files".into(), "Trendorin".into(), "xcy-files".into(), "v3.0.0".into())]);
     }
 }

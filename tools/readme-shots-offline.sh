@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The README pictures (.github/assets), made without touching your desktop: every picture is the real drawing code of the shell and
 # the apps (`shot` in each program) with made-up data, so no window, title or file of yours gets in. The desktop picture is
-# those panels placed on a plain pixel wallpaper. English and Russian. Needs the release builds of xcyshelld, xcyshell-files and
+# those panels placed on a plain pixel wallpaper. English and Russian. Needs the release builds of xcyshelld, xcy-files and
 # the modules next to this tree (XCYSHELL_MODULES_DIR, default ../xcyshell-modules).
 #   tools/readme-shots-offline.sh
 # (tools/readme-shots.sh does the same from a live session and needs the ash palette; this one does not.)
@@ -9,10 +9,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODS="${XCYSHELL_MODULES_DIR:-$ROOT/../xcyshell-modules}"
 SH="$ROOT/shell/target/release/xcyshelld"
-FILES="${XCYSHELL_FILES_BIN:-$ROOT/../xcyshell-files/target/release/xcyshell-files}"
+FILES="${XCY_FILES_BIN:-$ROOT/../xcy-files/target/release/xcy-files}"
 bin() { local m=$1; local p="$MODS/$m/target/release/$m"; [[ -x $p ]] || p="$ROOT/../$m/target/release/$m"; [[ -x $p ]] && printf '%s' "$p" || { echo "readme-shots-offline: no $m binary: build it first" >&2; exit 1; }; }
 for b in "$SH" "$FILES"; do [[ -x $b ]] || { echo "readme-shots-offline: no $b: build it first" >&2; exit 1; }; done
-VIEW="$(bin xcyshell-view)" SHOT="$(bin xcyshell-shot)" GREET="$(bin xcyshell-greet)"
+VIEW="$(bin xcy-view)" SHOT="$(bin xcy-shot)" GREET="$(bin xcy-login)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/home"

@@ -1,5 +1,5 @@
 // Внешние программы: запуск отвязанными (setsid), долгие дети нитей (PDEATHSIG), curl к чужим
-// сайтам, окно выбора xcyshell-files, перекраска с пониженным приоритетом, подбор детей,
+// сайтам, окно выбора xcy-files, перекраска с пониженным приоритетом, подбор детей,
 // доставшихся от образа до перезапуска.
 
 use crate::app::App;
@@ -37,8 +37,8 @@ pub fn owned(cmd: &mut std::process::Command) -> &mut std::process::Command {
     }
 }
 
-/// исполняемый файл bin в PATH или в ~/.local/bin (туда ставит установщик): xcyshell-files, xcyshell-view и
-/// xcyshell-play ставятся по выбору, шелл без них открывает чужими программами
+/// исполняемый файл bin в PATH или в ~/.local/bin (туда ставит установщик): xcy-files, xcy-view и
+/// xcy-play ставятся по выбору, шелл без них открывает чужими программами
 pub fn have(bin: &str) -> bool {
     // pictures (XCYSHELL_FROZEN_NOW) must not depend on the programs installed on the machine they are made on
     if std::env::var_os("XCYSHELL_FROZEN_NOW").is_some() {
@@ -50,10 +50,10 @@ pub fn have(bin: &str) -> bool {
     std::env::split_paths(&path).chain(std::iter::once(local)).any(|d| d.join(bin).metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0))
 }
 
-/// окно выбора xcyshell-files (`--pick MODE`, папка, свои ключи): первая строка ответа или None
+/// окно выбора xcy-files (`--pick MODE`, папка, свои ключи): первая строка ответа или None
 /// (отмена). Ждёт, пока окно открыто, — только из нити; окно закрывается вместе с нитью (owned)
 pub fn files_pick(mode: &str, folder: &std::path::Path, args: &[&str]) -> Option<String> {
-    let mut c = std::process::Command::new("xcyshell-files");
+    let mut c = std::process::Command::new("xcy-files");
     c.args(["--pick", mode]).args(args).arg("--folder").arg(folder);
     owned(&mut c).output().ok().filter(|o| o.status.success()).and_then(|o| String::from_utf8_lossy(&o.stdout).lines().next().map(str::to_string))
 }
@@ -130,9 +130,9 @@ pub fn gentle(cmd: &mut std::process::Command) -> &mut std::process::Command {
 }
 
 impl App {
-    /// папка (или trash:///) — в xcyshell-files, а без него — в файловом менеджере по умолчанию (xdg-open)
+    /// папка (или trash:///) — в xcy-files, а без него — в файловом менеджере по умолчанию (xdg-open)
     pub fn open_dir(what: String) {
-        let app = if have("xcyshell-files") { "xcyshell-files" } else { "xdg-open" };
+        let app = if have("xcy-files") { "xcy-files" } else { "xdg-open" };
         App::spawn(&[app.into(), what]);
     }
 

@@ -439,7 +439,7 @@ fn record_cmd(rest: &[&str], h: &Path) -> ExitCode {
         ["save"] => record::send(&rt, record::Op::Save).map(|_| println!("saving the replay")).map_or_else(fail, |_| ExitCode::SUCCESS),
         ["pause"] => record::send(&rt, record::Op::Pause).map(|_| println!("paused / resumed")).map_or_else(fail, |_| ExitCode::SUCCESS),
         ["stop"] => {
-            // the red-dot file is xcyshell-shot's too: take it away only when it names the recorder we stopped
+            // the red-dot file is xcy-shot's too: take it away only when it names the recorder we stopped
             let ours = std::fs::read_to_string(record::state_file(&rt)).ok().and_then(|t| record::parse_state(&t)).map(|(p, _, _)| p);
             let r = record::send(&rt, record::Op::Stop);
             if let (Some(p), Ok(dot)) = (ours, std::fs::read_to_string(rt.join("xcyshell-record.pid"))) {

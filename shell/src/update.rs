@@ -184,7 +184,7 @@ impl Upd {
         }
         if what == "updates-busy" || what == "updates-main-busy" {
             u.busy = Some("[3/8] shell: build from source".into());
-            u.log = ["▪ checking what is new", "▪ switching to v2.1.0", "▪ build and install (a few minutes)", "▪ [1/8] update from ~/.local/share/xcyshell/src", "✓ update from ~/.local/share/xcyshell/src 0s", "▪ [2/8] packages", "✓ packages 3s", "▪ [3/8] shell: build from source", "Compiling xcyshell-px v2.1.0", "Compiling xcyshell-files v2.1.0", "Compiling xcyshelld v2.1.0"]
+            u.log = ["▪ checking what is new", "▪ switching to v2.1.0", "▪ build and install (a few minutes)", "▪ [1/8] update from ~/.local/share/xcyshell/src", "✓ update from ~/.local/share/xcyshell/src 0s", "▪ [2/8] packages", "✓ packages 3s", "▪ [3/8] shell: build from source", "Compiling xcyshell-px v2.1.0", "Compiling xcy-files v2.1.0", "Compiling xcyshelld v2.1.0"]
                 .iter()
                 .map(|s| s.to_string())
                 .collect();

@@ -67,7 +67,7 @@ nested_start() {
   chmod 700 "$t/run"
   # only the shell on the PATH: it must not find xcyshell-agents (polkit agent, automount) or a second launcher to start
   ln -s "$NESTED_ROOT/shell/target/release/xcyshelld" "$t/bin/xcyshelld"
-  # NESTED_EXTRA_BINS="xcyshell-shot ...": programs a test needs and that are safe in a nested session (tools/e2e.sh record)
+  # NESTED_EXTRA_BINS="xcy-shot ...": programs a test needs and that are safe in a nested session (tools/e2e.sh record)
   for b in ${NESTED_EXTRA_BINS:-}; do p="$(command -v "$b")" && ln -s "$p" "$t/bin/$b"; done
   nested_fixture_settings "$fixture" >"$t/home/.config/xcyshell/shell.json" || return 1
   cp "$NESTED_ROOT/config/wallpapers/xcyshell-reef.png" "$t/home/.local/share/xcyshell/wallpapers/" 2>/dev/null
@@ -75,8 +75,8 @@ nested_start() {
   printf '%s\nhotkey-overlay { skip-at-startup; }\n' "${NESTED_SPAWN:-spawn-at-startup \"xcyshelld\"}" >"$t/niri.kdl"
   # GIO_USE_VFS=local: no gvfs daemon (it leaves a FUSE mount inside the folder); GSETTINGS_BACKEND=memory: nothing reaches dconf
   mkdir -p "$t/greet-look"
-  # свой каталог вида экрана входа: иначе вложенный шелл пишет в настоящий /var/lib/xcyshell-greet/look и подменяет обои на экране входа
-  setsid env -i XCYSHELL_GREET_LOOK="$t/greet-look" HOME="$t/home" XDG_CONFIG_HOME="$t/home/.config" XDG_STATE_HOME="$t/home/.local/state" XDG_DATA_HOME="$t/home/.local/share" \
+  # свой каталог вида экрана входа: иначе вложенный шелл пишет в настоящий /var/lib/xcy-login/look и подменяет обои на экране входа
+  setsid env -i XCY_LOGIN_LOOK="$t/greet-look" HOME="$t/home" XDG_CONFIG_HOME="$t/home/.config" XDG_STATE_HOME="$t/home/.local/state" XDG_DATA_HOME="$t/home/.local/share" \
     XDG_CACHE_HOME="$t/home/.cache" XDG_RUNTIME_DIR="$t/run" WAYLAND_DISPLAY="$host" PATH="$t/bin:/usr/bin:/bin" LANG=C.UTF-8 \
     GIO_USE_VFS=local GSETTINGS_BACKEND=memory XCYSHELL_NO_KBD=1 XCYSHELL_TEST_IPC=1 dbus-run-session -- "$niri" -c "$t/niri.kdl" >"$t/niri.log" 2>&1 &
   NESTED_NIRI_PID=$!

@@ -417,7 +417,7 @@ pub struct Settings {
     /// край экрана с баром: "top" или "bottom"
     pub bar_pos: String,
 
-    // экран входа (xcyshell-greet: login.rs выкладывает их в look.json)
+    // экран входа (xcy-login: login.rs выкладывает их в look.json)
     /// "list" — пользователи списком, "name" — имя вводят сами (список не показывается)
     pub greet_users: String,
     /// обои экрана входа: "desktop" — как на столе, "pixel" — пиксельные из палитры, "plain" — цвет темы
@@ -519,7 +519,7 @@ pub struct Settings {
     // шрифты (вкладка «шрифты»): семейства fontconfig, "" — по умолчанию
     /// шелл: "" — Tiny5 (пиксельный)
     pub font_shell: String,
-    /// xcyshell-files и xcyshell-view: "" — как у шелла
+    /// xcy-files и xcy-view: "" — как у шелла
     pub font_files: String,
     pub font_view: String,
     /// программы (GTK, Qt): "" — Tiny5, "sans" — системный, иначе семейство
@@ -629,7 +629,7 @@ pub struct Settings {
     pub media_view: String,
     /// свои имена звуковых устройств: имя PipeWire (`pactl list sinks`) → как показывать
     pub audio_names: std::collections::BTreeMap<String, String>,
-    /// портал: диалог файлов xcyshell-files (иначе GTK)
+    /// портал: диалог файлов xcy-files (иначе GTK)
     pub portal_files: bool,
 
     // обновления (update.rs)
@@ -1063,7 +1063,7 @@ impl Default for Settings {
             font_pt: 0,
             browser_menus: true,
             browser_font: false,
-            dock_pins: ["xcyshell-files", "kitty", "librewolf", "firefox", "chromium", "org.telegram.desktop", "steam", "xcyshell-view"].iter().map(|s| s.to_string()).collect(),
+            dock_pins: ["xcy-files", "kitty", "librewolf", "firefox", "chromium", "org.telegram.desktop", "steam", "xcy-view"].iter().map(|s| s.to_string()).collect(),
             widgets: vec![
                 Widget { id: 1, x: 48, y: 72, frame: false, ..Widget::new(1, "clock") },
             ],
@@ -1641,7 +1641,7 @@ impl Settings {
             l.push("// photo and video viewers open as a floating window, not as a new column".into());
             l.push("window-rule {".into());
             l.push("    match app-id=r#\"(?i)(telegram|ayugram|64gram|kotatogram)\"# title=r#\"^(Media viewer|Просмотр медиа|Медиапросмотрщик)$\"#".into()); // i18n-ok
-            for id in ["xcyshell-view", "xcyshell-play", "imv", "feh", "nsxiv", "sxiv", "org\\.gnome\\.Loupe", "org\\.gnome\\.eog", "org\\.kde\\.gwenview", "qimgv", "swayimg", "mpv", "vlc", "org\\.gnome\\.Showtime"] {
+            for id in ["xcy-view", "xcy-play", "imv", "feh", "nsxiv", "sxiv", "org\\.gnome\\.Loupe", "org\\.gnome\\.eog", "org\\.kde\\.gwenview", "qimgv", "swayimg", "mpv", "vlc", "org\\.gnome\\.Showtime"] {
                 l.push(format!("    match app-id=r#\"^{id}$\"#"));
             }
             l.push("    open-floating true".into());

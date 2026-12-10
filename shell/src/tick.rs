@@ -60,7 +60,7 @@ impl App {
             self.dirty(&SKind::Bar);
             self.dirty(&SKind::Popup);
         }
-        // запись экрана началась или кончилась (xcyshell-shot record): точка в баре
+        // запись экрана началась или кончилась (xcy-shot record): точка в баре
         let rec = crate::recording::running().is_some();
         if rec != self.st.recording {
             self.st.recording = rec;
@@ -133,7 +133,7 @@ impl App {
             if self.st.modal == Some(Modal::Settings) || self.st.rss == 0.0 {
                 self.st.rss = crate::sys::self_mem_mb();
             }
-            // вкладка скриншотов показывает файл xcyshell-shot: он мог поменять его сам
+            // вкладка скриншотов показывает файл xcy-shot: он мог поменять его сам
             if self.st.modal == Some(Modal::Settings) && self.st.shot_cfg.fresh() {
                 self.dirty(&SKind::Modal);
             }

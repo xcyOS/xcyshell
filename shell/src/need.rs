@@ -1,7 +1,7 @@
 // Пакеты, которых не хватает выбранным частям установки (ночной свет, текст со скриншота,
 // GameMode…). Установщик (installer/packages.sh, do_need_pkgs) пишет
 // ~/.local/state/xcyshell/packages-needed: «pm pacman» и «pkgs a b c» — только то, что есть в
-// репозиториях и не стоит; «login ПУТЬ» — экран входа (install-system.sh модуля xcyshell-greet, из которого
+// репозиториях и не стоит; «login ПУТЬ» — экран входа (install-system.sh модуля xcy-login, из которого
 // шло обновление): нового нет или он старее сборки. Обновление идёт без sudo и само их не поставит: `xcyshell update need`
 // печатает одну команду, `--run` выполняет её здесь же, вкладка «обновления» открывает её в
 // терминале (пароль sudo спрашивает там). Команду собирает шелл по своей таблице: из файла
@@ -14,7 +14,7 @@ use std::path::PathBuf;
 pub struct Need {
     pub pm: String,
     pub pkgs: Vec<String>,
-    /// xcyshell-greet/install-system.sh, который поставит экран входа (вместо SDDM или новее)
+    /// xcy-login/install-system.sh, который поставит экран входа (вместо SDDM или новее)
     pub login: Option<PathBuf>,
 }
 
@@ -51,7 +51,7 @@ pub fn parse(t: &str) -> Option<Need> {
         } else if let Some(v) = l.strip_prefix("login ") {
             // только настоящий install-system.sh модуля по абсолютному пути: другое имя файл не подсунет
             let p = PathBuf::from(v.trim());
-            if p.is_absolute() && p.ends_with("xcyshell-greet/install-system.sh") && p.is_file() && !v.chars().any(char::is_control) {
+            if p.is_absolute() && p.ends_with("xcy-login/install-system.sh") && p.is_file() && !v.chars().any(char::is_control) {
                 n.login = Some(p);
             }
         }
@@ -180,8 +180,8 @@ mod tests {
     #[test]
     fn login_line() {
         let d = std::env::temp_dir().join(format!("xcyshell-need-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(d.join("xcyshell-greet"));
-        let g = d.join("xcyshell-greet/install-system.sh");
+        let _ = std::fs::create_dir_all(d.join("xcy-login"));
+        let g = d.join("xcy-login/install-system.sh");
         let _ = std::fs::write(&g, "#!/bin/sh\n");
         // только экран входа: менеджер пакетов не нужен
         let n = super::parse(&format!("login {}\n", g.display())).unwrap();
@@ -191,8 +191,8 @@ mod tests {
         assert!(n.line().ends_with(&format!("pacman -S --needed zbar && '{}'", g.display())));
         // чужой файл, относительный путь, нет файла — мимо
         assert!(super::parse("login /bin/sh\n").is_none());
-        assert!(super::parse("login xcyshell-greet/install-system.sh\n").is_none());
-        assert!(super::parse("login /nowhere/xcyshell-greet/install-system.sh\n").is_none());
+        assert!(super::parse("login xcy-login/install-system.sh\n").is_none());
+        assert!(super::parse("login /nowhere/xcy-login/install-system.sh\n").is_none());
         let _ = std::fs::remove_dir_all(&d);
     }
 }

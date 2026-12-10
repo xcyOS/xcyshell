@@ -227,7 +227,7 @@ pub enum Msg {
     WallsListed(u64, std::path::PathBuf, Vec<std::path::PathBuf>, usize),
     /// миниатюра для выбора обоев (walls.rs): номер открытия, клетка, картинка
     WallThumb(u64, usize, Option<crate::gfx::Img>),
-    /// ответ окна выбора xcyshell-files из выбора обоев: папка ли, что выбрано, вернуться ли в настройки
+    /// ответ окна выбора xcy-files из выбора обоев: папка ли, что выбрано, вернуться ли в настройки
     WallsAsked(bool, Option<String>, bool),
     /// папка обоев из окна выбора, открытого из настроек (None — отменили)
     WallDir(Option<String>),
@@ -455,7 +455,7 @@ pub struct State {
     pub search_scroll: i32,
     /// «сбросить страницу» нажата один раз: вкладка и когда (второй щелчок в течение пяти секунд сбрасывает)
     pub reset_armed: Option<(&'static str, Instant)>,
-    /// настройки xcyshell-shot (вкладка «скриншоты»)
+    /// настройки xcy-shot (вкладка «скриншоты»)
     pub shot_cfg: crate::shotcfg::ShotCfg,
     pub shot_field: Field,
     pub rec_field: Field,

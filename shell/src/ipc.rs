@@ -148,17 +148,17 @@ impl crate::app::App {
                 _ => {}
             },
             c if c.starts_with("settings ") => self.open_settings_tab(c[9..].trim()),
-            // снимает отдельная программа: второй запуск закрывает открытый оверлей (xcyshell-shot)
+            // снимает отдельная программа: второй запуск закрывает открытый оверлей (xcy-shot)
             c if c == "screenshot" || c.starts_with("screenshot ") => {
                 if self.st.locked {
                     return;
                 }
-                if !crate::proc::have("xcyshell-shot") {
-                    self.toast_note("скриншоты не установлены", "модуль xcyshell-shot ставится из первой настройки: xcyshell setup");
+                if !crate::proc::have("xcy-shot") {
+                    self.toast_note("скриншоты не установлены", "модуль xcy-shot ставится из первой настройки: xcyshell setup");
                     return;
                 }
                 self.close_all();
-                let mut a = vec!["xcyshell-shot".to_string()];
+                let mut a = vec!["xcy-shot".to_string()];
                 let mut w = c.split_whitespace().skip(1);
                 a.push(w.next().unwrap_or("area").to_string());
                 if let Some(d) = w.next() {

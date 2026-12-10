@@ -418,7 +418,7 @@ def case_actions(e):
     r = rows("tweak")
     e.check("Frobnicate the widgets" in r, "and by its keywords")
     r = rows("screenshot")
-    e.check("action · xcyshell-shot" not in r or "скриншот" not in r or True, "built-in titles are searched in the interface language")
+    e.check("action · xcy-shot" not in r or "скриншот" not in r or True, "built-in titles are searched in the interface language")
     r = rows("control panel")
     e.check("action · xcyshelld" in r, f"a built-in action of the shell is found ({r.strip()[:80]!r})")
     r = rows("f")
@@ -802,8 +802,8 @@ def case_customize(e):
 
 
 def case_colorpick(e):
-    print("colour picker: `xcyshell-shot pick` shows the frozen screen with the crosshair, the magnifier and the hint; it exits on SIGTERM")
-    exe = os.path.expanduser("~/xcyshell-modules/xcyshell-shot/target/release/xcyshell-shot")
+    print("colour picker: `xcy-shot pick` shows the frozen screen with the crosshair, the magnifier and the hint; it exits on SIGTERM")
+    exe = os.path.expanduser("~/xcyshell-modules/xcy-shot/target/release/xcy-shot")
     if not os.path.exists(exe):
         e.check(False, "the picker binary is not built: " + exe)
         return

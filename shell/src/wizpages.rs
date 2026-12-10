@@ -535,11 +535,11 @@ pub fn modules(ui: &mut Ui, st: &State, b: R) {
 fn install_row(ui: &mut Ui, st: &State, w: &Welcome, b: R, mut y: i32, half: i32, packaged: bool) {
     let t = ui.t;
     if packaged {
-        ui.wrap(PX, R::new(b.x, y, b.w, 60), "xcyshell поставлен пакетом: модули ставит менеджер пакетов — пакеты xcyshell-files, xcyshell-view, xcyshell-play, xcyshell-shot, xcyshell-greet", t.text_dim, 3);
+        ui.wrap(PX, R::new(b.x, y, b.w, 60), "xcyshell поставлен пакетом: модули ставит менеджер пакетов — пакеты xcy-files, xcy-view, xcy-play, xcy-shot, xcy-login", t.text_dim, 3);
         return;
     }
     if !crate::wizinst::can_install() {
-        ui.wrap(PX, R::new(b.x, y, b.w, 60), "ставить нечем: нет ни исходников xcyshell, ни git. Каждый модуль ставится и сам: xcyshell-files install", t.warn, 3);
+        ui.wrap(PX, R::new(b.x, y, b.w, 60), "ставить нечем: нет ни исходников xcyshell, ни git. Каждый модуль ставится и сам: xcy-files install", t.warn, 3);
         return;
     }
     let inst = &w.inst;

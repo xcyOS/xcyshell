@@ -290,7 +290,7 @@ fn is_old_cursor(n: &str) -> bool {
 }
 
 // ── значки программ и 闇 ─────────────────────────────────────────────────────
-/// значки xcyshell-files, xcyshell-view и xcyshell-play в цветах палитры (SVG клетками, crispEdges)
+/// значки xcy-files, xcy-view и xcy-play в цветах палитры (SVG клетками, crispEdges)
 pub fn app_icons(cx: &Cx, p: &P) -> Res {
     let shade = mix(p.g("bg"), "#000000", 0.55);
     let pal = [('o', shade.as_str()), ('d', p.g("deep")), ('a', p.g("accent")), ('b', p.g("bright")), ('w', p.g("onAccent"))];

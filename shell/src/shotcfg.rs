@@ -1,4 +1,4 @@
-// Настройки скриншотов: файл ~/.config/xcyshell/shot.json принадлежит xcyshell-shot, вкладка шелла правит его же.
+// Настройки скриншотов: файл ~/.config/xcyshell/shot.json принадлежит xcy-shot, вкладка шелла правит его же.
 // До 2.8 они лежали в настройках шелла: при первой загрузке переезжают оттуда.
 
 use serde::{Deserialize, Serialize};
@@ -22,7 +22,7 @@ pub struct ShotCfg {
     pub record_dir: String,
     /// кадров в секунду записи: 0 — как у экрана, иначе 30 или 60
     pub record_fps: u32,
-    /// когда файл прочитан: xcyshell-shot правит его и сам (кнопка таймера), шелл перечитывает перед правкой
+    /// когда файл прочитан: xcy-shot правит его и сам (кнопка таймера), шелл перечитывает перед правкой
     #[serde(skip)]
     mtime: Option<std::time::SystemTime>,
 }
@@ -70,7 +70,7 @@ impl ShotCfg {
         c
     }
 
-    /// файл изменился с прошлого чтения (xcyshell-shot, руками): прочитать заново; true — изменился
+    /// файл изменился с прошлого чтения (xcy-shot, руками): прочитать заново; true — изменился
     pub fn fresh(&mut self) -> bool {
         if mtime() == self.mtime {
             return false;

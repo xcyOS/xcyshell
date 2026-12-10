@@ -1,10 +1,10 @@
-// Экран входа (xcyshell-greet) в виде шелла: шелл выкладывает в /var/lib/xcyshell-greet/look то, из
+// Экран входа (xcy-login) в виде шелла: шелл выкладывает в /var/lib/xcy-login/look то, из
 // чего тот рисуется, — look.json (палитра и тона, язык, проявление, 闇, шрифт, раскладки,
 // мониторы из ~/.config/xcyshell/niri/outputs.kdl, настройки экрана входа greet*) и wall.png (обои: как на столе,
 // пиксельные из палитры или никаких — greetWall). Папку отдаёт пользователю установщик; нет её или
 // она не наша — ничего не пишется. Экран входа проверяет всё сам: для него это чужие данные.
 // Здесь же вкладка «экран входа» и `xcyshell login` (sync, status, log, preview). Как прошёл его
-// последний запуск, greet-session пишет в /var/lib/xcyshell-greet/log (читать может каждый).
+// последний запуск, greet-session пишет в /var/lib/xcy-login/log (читать может каждый).
 
 use crate::app::{App, State};
 use crate::config::Settings;
@@ -23,14 +23,14 @@ const KEYS: [&str; 26] = [
 ];
 
 /// куда ставит модуль (install-system.sh)
-const GREET: &str = "/usr/local/bin/xcyshell-greet";
-const LOG_DIR: &str = "/var/lib/xcyshell-greet/log";
+const GREET: &str = "/usr/local/bin/xcy-login";
+const LOG_DIR: &str = "/var/lib/xcy-login/log";
 
-/// папка вида экрана входа; XCYSHELL_GREET_LOOK — для проверок без root
+/// папка вида экрана входа; XCY_LOGIN_LOOK — для проверок без root
 pub fn dir() -> PathBuf {
     // до переименования каталог звался yami-greet: пока установщик его не переименовал, пишем в старый
-    let dir = if std::path::Path::new("/var/lib/xcyshell-greet").exists() || !std::path::Path::new("/var/lib/yami-greet").exists() { "/var/lib/xcyshell-greet/look" } else { "/var/lib/yami-greet/look" };
-    xcyshell_px::paths::env_os("XCYSHELL_GREET_LOOK").map(PathBuf::from).unwrap_or_else(|| dir.into())
+    let dir = if std::path::Path::new("/var/lib/xcy-login").exists() || !std::path::Path::new("/var/lib/yami-greet").exists() { "/var/lib/xcy-login/look" } else { "/var/lib/yami-greet/look" };
+    xcyshell_px::paths::env_os("XCY_LOGIN_LOOK").map(PathBuf::from).unwrap_or_else(|| dir.into())
 }
 
 /// экран входа установлен и папка вида — наша
@@ -39,12 +39,12 @@ pub fn writable() -> bool {
     unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 }
 }
 
-/// xcyshell-greet: установленный установщиком, а у сборки пакетного менеджера (Nix) — рядом с шеллом
+/// xcy-login: установленный установщиком, а у сборки пакетного менеджера (Nix) — рядом с шеллом
 pub fn greet_bin() -> Option<PathBuf> {
     if Path::new(GREET).exists() {
         return Some(GREET.into());
     }
-    let near = xcyshell_px::paths::self_exe().with_file_name("xcyshell-greet");
+    let near = xcyshell_px::paths::self_exe().with_file_name("xcy-login");
     (!crate::update::enabled() && near.is_file()).then_some(near)
 }
 
@@ -55,7 +55,7 @@ pub fn installed() -> bool {
 pub fn look(set: &Settings) -> String {
     let v = serde_json::to_value(set).unwrap_or_default();
     let mut o = serde_json::Map::new();
-    o.insert("_".into(), "written by xcyshelld for the login screen (xcyshell-greet)".into());
+    o.insert("_".into(), "written by xcyshelld for the login screen (xcy-login)".into());
     for k in KEYS {
         if let Some(x) = v.get(k) {
             o.insert(k.into(), x.clone());
@@ -242,9 +242,9 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let p = &st.login_probe;
     let half = (b.w - 20) / 2;
     let (lx, rx) = (b.x, b.x + half + 20);
-    let mut y = title(ui, b.x, b.y, b.w, "экран входа: greetd + xcyshell-greet");
+    let mut y = title(ui, b.x, b.y, b.w, "экран входа: greetd + xcy-login");
     if !p.installed {
-        ui.text_in(PX, R::new(b.x, y, b.w, 20), "не установлен: модуль xcyshell-greet ставится из xcyshell setup", t.warn);
+        ui.text_in(PX, R::new(b.x, y, b.w, 20), "не установлен: модуль xcy-login ставится из xcyshell setup", t.warn);
         y += 22;
         ui.text_in(PX, R::new(b.x, y, b.w, 20), "настройки ниже применятся, когда он появится", t.text_faint);
         y += 30;
@@ -388,7 +388,7 @@ pub fn cli(a: &[&str]) -> i32 {
 fn status() -> i32 {
     let p = probe();
     let yes = |b: bool| if b { "✓" } else { "·" };
-    println!("{} xcyshell-greet   {}", yes(p.installed), greet_bin().map(|p| p.display().to_string()).unwrap_or_else(|| "—".into()));
+    println!("{} xcy-login   {}", yes(p.installed), greet_bin().map(|p| p.display().to_string()).unwrap_or_else(|| "—".into()));
     let dm = match p.dm {
         Some(true) => crate::tf!("greetd — менеджер входа", "greetd is the login manager", "o greetd é o gerenciador de login"),
         Some(false) => crate::tf!("greetd не включён", "greetd is not enabled", "o greetd não está ativado"),
@@ -452,8 +452,8 @@ mod wall_key_tests {
     fn a_wallpaper_written_by_someone_else_is_noticed_and_replaced() {
         let d = std::env::temp_dir().join(format!("xcyshell-login-key-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
-        // SAFETY: единственный тест, что меняет XCYSHELL_GREET_LOOK
-        unsafe { std::env::set_var("XCYSHELL_GREET_LOOK", &d) };
+        // SAFETY: единственный тест, что меняет XCY_LOGIN_LOOK
+        unsafe { std::env::set_var("XCY_LOGIN_LOOK", &d) };
         assert!(wanted("mine"), "nothing is there yet");
         wall(&img(0xff112233), "mine");
         assert!(!wanted("mine"), "the same picture is not written again");

@@ -310,7 +310,7 @@ fn version(y: &Sty) -> i32 {
     row("xcyshell", xcyshell_px::brand::VERSION.into());
     row("xcyshell base", format!("{}{}", if st.version.is_empty() { env!("CARGO_PKG_VERSION") } else { &st.version }, if commit.is_empty() { String::new() } else { format!("  {}", y.dim(&commit)) }));
     row("xcyshelld", env!("CARGO_PKG_VERSION").into());
-    for b in ["xcyshell-files", "xcyshell-view", "xcyshell-play", "xcyshell-shot", "xcyshell-agents", "xcyshell-greet"] {
+    for b in ["xcy-files", "xcy-view", "xcy-play", "xcy-shot", "xcyshell-agents", "xcy-login"] {
         // каждое из них ставится по выбору (компоненты установщика): нет — не беда
         let found = out(b).map(|v| v.split_whitespace().last().unwrap_or("").to_string());
         row(b, match found {
@@ -623,11 +623,11 @@ pub fn run(args: &[String], me: &str) -> i32 {
         Some("report") => crate::report::run(&y, &a[1..]),
         // первая настройка — окно самого шелла: язык, вид, бар, клавиши, niri, модули
         Some("setup") => send(&y, &a.get(1).map_or("welcome".to_string(), |s| format!("welcome {s}"))),
-        // распознавание живёт в модуле xcyshell-shot
-        Some("ocr") => match std::process::Command::new("xcyshell-shot").arg("ocr").args(&a[1..]).status() {
+        // распознавание живёт в модуле xcy-shot
+        Some("ocr") => match std::process::Command::new("xcy-shot").arg("ocr").args(&a[1..]).status() {
             Ok(s) => s.code().unwrap_or(1),
             Err(_) => {
-                eprintln!(" {} {}", y.bad("✕"), crate::tf!("нужен модуль xcyshell-shot", "the xcyshell-shot module is needed", "o módulo xcyshell-shot é necessário"));
+                eprintln!(" {} {}", y.bad("✕"), crate::tf!("нужен модуль xcy-shot", "the xcy-shot module is needed", "o módulo xcy-shot é necessário"));
                 1
             }
         },

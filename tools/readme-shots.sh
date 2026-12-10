@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Real screenshots of a running xcyshell session for the README (.github/assets): the plain desktop
-# (clean.png), the desktop with the launcher, settings tabs, xcyshell-files on a demo folder (闇 as in fastfetch on each palette's
-# wallpaper), xcyshell-view on one of them, the screenshot overlay (`xcyshell-shot shot --frame`: the same drawing code
-# with a selection and marks, over a real frame of the screen), the login screen (`xcyshell-greet shot
+# (clean.png), the desktop with the launcher, settings tabs, xcy-files on a demo folder (闇 as in fastfetch on each palette's
+# wallpaper), xcy-view on one of them, the screenshot overlay (`xcy-shot shot --frame`: the same drawing code
+# with a selection and marks, over a real frame of the screen), the login screen (`xcy-login shot
 # --size`: its own drawing code at the screen's size, with a made-up user and host, on the look the
-# shell published); in English and Russian. xcyshell-greet comes from this tree's build. Runs on an empty workspace with do-not-disturb on (no live notification or
+# shell published); in English and Russian. xcy-login comes from this tree's build. Runs on an empty workspace with do-not-disturb on (no live notification or
 # window gets into a picture), the generated pixel wallpaper instead of your own picture, sound
-# devices under plain names (audioNames), drives hidden in xcyshell-files, the network widget shown as
+# devices under plain names (audioNames), drives hidden in xcy-files, the network widget shown as
 # a temperature graph (it names the interface: a VPN's, a Wi-Fi card's), no old update log in
 # the updates tab, a plain bar (no tray, night light or Bluetooth: they show your programs and
 # devices) and the apps listed in ~/.config/xcyshell/shots-hide (desktop ids, one per line; a local
@@ -43,8 +43,8 @@ DEV="$ROOT/shell/target/release/xcyshell-dev"
 dev() { "$DEV" shots "$@"; }
 out="$(niri msg --json focused-output | dev out-name)"
 size="$(niri msg --json focused-output | dev out-size)"
-GREET="$ROOT/../xcyshell-modules/xcyshell-greet/target/release/xcyshell-greet"
-[[ -x $GREET ]] || die "$(t "нет $GREET — собери модуль xcyshell-greet" "no $GREET: build the xcyshell-greet module")"
+GREET="$ROOT/../xcyshell-modules/xcy-login/target/release/xcy-login"
+[[ -x $GREET ]] || die "$(t "нет $GREET — собери модуль xcy-login" "no $GREET: build the xcy-login module")"
 back="$(niri msg --json workspaces | dev ws-focused)"
 empty="$(niri msg --json workspaces | dev ws-empty "$out")"
 lang0="$(xcyshell config get lang)"
@@ -102,8 +102,8 @@ names() { # lang
   pactl -f json list sinks 2>/dev/null | dev audio-names "$1"
 }
 
-# перед каждым кадром: мы всё ещё на пустом столе и на нём только наши окна (xcyshell-files,
-# xcyshell-view) — иначе в кадр попадёт чужое (ты переключил стол, открылось окно), бросаем всё
+# перед каждым кадром: мы всё ещё на пустом столе и на нём только наши окна (xcy-files,
+# xcy-view) — иначе в кадр попадёт чужое (ты переключил стол, открылось окно), бросаем всё
 guard() {
   niri msg --json workspaces >"$TMP/ws.json" && niri msg --json windows >"$TMP/win.json" || die "niri"
   dev guard "$TMP/ws.json" "$TMP/win.json" "$empty" "$out" || die "$(t "на пустом столе что-то изменилось — съёмка прервана, картинки не тронуты" "the empty workspace changed: shooting stopped, pictures untouched")"
@@ -166,19 +166,19 @@ for lang in en ru; do
   dev crop-top-right "$TMP/sound.png" 560 300 "$OUT/popup-sound-$lang.png"
   xcyshell msg "popup sound"
   # свой XDG_CONFIG_HOME: вид и папки XDG те же, а закладок GTK нет
-  XDG_CONFIG_HOME="$cfg" xcyshell-files "$demo" >/dev/null 2>&1 &
+  XDG_CONFIG_HOME="$cfg" xcy-files "$demo" >/dev/null 2>&1 &
   pids+=($!)
   sleep 1.5
   niri msg action maximize-column
   shoot "files" 2
   full files "$OUT/files-$lang.png"
   # оверлей скриншота: выделение и метки (код снимка шелла) поверх настоящего кадра с файлами
-  xcyshell-shot shot --lang "$lang" --frame "$TMP/files.png" -o "$TMP/snap" >/dev/null
+  xcy-shot shot --lang "$lang" --frame "$TMP/files.png" -o "$TMP/snap" >/dev/null
   full snap/edit "$OUT/screenshot-$lang.png"
   kill "${pids[@]}" 2>/dev/null || true
   pids=()
   # просмотрщик — на обоях «сакуры»
-  xcyshell-view "$demo/sakura.png" >/dev/null 2>&1 &
+  xcy-view "$demo/sakura.png" >/dev/null 2>&1 &
   pids+=($!)
   shoot "view" 2
   full view "$OUT/view-$lang.png"

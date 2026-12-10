@@ -101,7 +101,7 @@ impl App {
                 self.dirty(&SKind::Modal);
             }
             Act::SBool(k) if k.starts_with("shot_") => {
-                // настройки скриншотов — файл xcyshell-shot, а не настройки шелла
+                // настройки скриншотов — файл xcy-shot, а не настройки шелла
                 self.st.shot_cfg.fresh();
                 let c = &mut self.st.shot_cfg;
                 match *k {

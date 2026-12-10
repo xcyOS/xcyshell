@@ -74,7 +74,7 @@ is not part of this table yet.
 | Permission errors | Not tested in this pass | | manual: copy into a read-only folder |
 | Network disconnect during a transfer | Not tested | | manual: copy to a mounted network share and cut the link |
 | Folder with 30,300 entries | Tested here | opened in the real window, measured | about a second, 0.2 s of CPU, 17-23 MB, no CPU when idle |
-| Batch rename: patterns, conflicts, swapping two names, rollback on a failure in the middle | Unit-tested on real files | `xcyshell-files/src/batch.rs` | all names put back, no content lost; not tried by hand in the window |
+| Batch rename: patterns, conflicts, swapping two names, rollback on a failure in the middle | Unit-tested on real files | `xcy-files/src/batch.rs` | all names put back, no content lost; not tried by hand in the window |
 | Type filter, archive contents, storage view | Unit-tested; the pictures were rendered and looked at | `kinds.rs`, `archive.rs` (a real tar through `bsdtar`), `storage.rs` | not tried by hand with the keyboard |
 | Pause and resume, cancel while paused | Unit-tested | a 200 MB copy stood still while paused and finished after resuming; cancel removed the half file | not tried by hand with the button |
 | Idle memory of an empty window | Tested here | `/proc` | 7.7 MB (was 15.1 MB) |
@@ -137,7 +137,7 @@ is not part of this table yet.
 | Installer dry runs | Tested here | part of `tools/check.sh` |
 | Fresh install on an empty home | Not tested | manual in a VM |
 | Uninstall and leftover detection | Not tested | dangerous on the host. Manual in a VM: `./install.sh --uninstall`, then `find ~ -name '*xcyshell*'` |
-| Login screen (greetd, xcyshell-greet) | Installed, not seen running | takes over at the next boot; the start script falls back to the text login if the pixel one fails |
+| Login screen (greetd, xcy-login) | Installed, not seen running | takes over at the next boot; the start script falls back to the text login if the pixel one fails |
 
 ## Bar popups (S2, 2026-12-09)
 
@@ -195,7 +195,7 @@ Text fields everywhere (shell, Files, the login screen) use one editing code, `x
 | 10 | P2 | README pictures were Yami's author's desktop | fixed: `tools/readme-shots-offline.sh` renders xcyshell's own from the real drawing code |
 | 11 | P2 | Opening the launcher re-read every `.desktop` file; animated surfaces redrew at the display's full rate (144 Hz) | fixed: cached by folder time, capped near 70 fps; 88 to 50 ms CPU per open/close, measured |
 | 12 | P2 | No comparison of rendered pictures | fixed: `tools/golden.sh` in the gate, 134 pictures |
-| 13 | note | Files has an editable path, filter and search already; an old audit note said they did not | corrected in `xcyshell-files/AUDIT.md` |
+| 13 | note | Files has an editable path, filter and search already; an old audit note said they did not | corrected in `xcy-files/AUDIT.md` |
 | 14 | P2 | Settings had no place for health and no short description per tab; deep tabs mixed with everyday ones | fixed: five groups, descriptions, «essentials only», a status tab |
 | 15 | P2 | Files lacked batch rename, a type filter, archive contents, pause and a storage view | added with tests |
 | 16 | P2 | The idle budget measured the live desktop, so it failed or passed for reasons unrelated to the code (a bigger wallpaper, more widgets, a build running) | fixed 2026-11-22: `tools/budget.sh` measures a fresh shell in a nested niri with a throwaway home (fixtures `minimal` and `realistic`); `--live` reports the live shell without failing |
@@ -226,7 +226,7 @@ twice) and a few empty parent directories. Caches of other programs (fontconfig,
 Fixed by this proof: the starting `config.kdl` the installer wrote (comment only, no backup to restore) and the empty directories xcyshell made are
 removed now, and `wallpaper.png`, `niri-off` and `missing-packages` no longer outlive the uninstall.
 
-Not covered, needs a root shell or a VM: the login screen (`xcyshell-greet`, removed with the `sudo` line the uninstaller prints; do not run it on a
+Not covered, needs a root shell or a VM: the login screen (`xcy-login`, removed with the `sudo` line the uninstaller prints; do not run it on a
 machine whose login screen you use), system packages, a full-system image diff. A clean-VM run stays on the list of hardware sessions.
 
 ## Clean-system install and uninstall (T3b, container) — 2026-12-01

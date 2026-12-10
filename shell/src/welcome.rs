@@ -74,11 +74,11 @@ const fn m(id: &'static str, name: &'static str, what: &'static str) -> Module {
 
 fn modules() -> Vec<Module> {
     vec![
-        m("files", "xcyshell-files", "файлы, диалоги, флешки"),
-        m("view", "xcyshell-view", "картинки с быстрыми правками"),
-        m("play", "xcyshell-play", "видео и музыка (libmpv)"),
-        m("shot", "xcyshell-shot", "скриншоты, текст и QR"),
-        m("login", "xcyshell-greet", "свой экран входа"),
+        m("files", "xcy-files", "файлы, диалоги, флешки"),
+        m("view", "xcy-view", "картинки с быстрыми правками"),
+        m("play", "xcy-play", "видео и музыка (libmpv)"),
+        m("shot", "xcy-shot", "скриншоты, текст и QR"),
+        m("login", "xcy-login", "свой экран входа"),
         m("games", "games", "GameMode и MangoHud"),
         m("fork", "neri-niri", "наш niri, сборка 5–25 минут"),
     ]
@@ -99,7 +99,7 @@ pub struct Here {
 impl Here {
     pub fn probe() -> Here {
         let h = crate::proc::have;
-        Here { files: h("xcyshell-files"), view: h("xcyshell-view"), play: h("xcyshell-play"), shot: h("xcyshell-shot"), agents: h("xcyshell-agents"), greet: crate::login::installed() }
+        Here { files: h("xcy-files"), view: h("xcy-view"), play: h("xcy-play"), shot: h("xcy-shot"), agents: h("xcyshell-agents"), greet: crate::login::installed() }
     }
 
     /// всё стоит: снимки панелей (`shot`) одинаковы на любой машине
@@ -678,8 +678,8 @@ pub fn mock(st: &mut State, arg: &str) {
     match state {
         "busy" => {
             inst.running = true;
-            inst.step = Some((42, 100, "xcyshell-view: build from source".into()));
-            inst.lines = vec!["Compiling xcyshell-px v3.0.0".into(), "Compiling image v0.25.6".into(), "Compiling xcyshell-view v3.0.0".into()];
+            inst.step = Some((42, 100, "xcy-view: build from source".into()));
+            inst.lines = vec!["Compiling xcyshell-px v3.0.0".into(), "Compiling image v0.25.6".into(), "Compiling xcy-view v3.0.0".into()];
         }
         "failed" => inst.failed = Some("the disk is full: free a few gigabytes and run again · ~/.cache/xcyshell/install.log".into()),
         _ => {}

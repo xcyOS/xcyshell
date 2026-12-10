@@ -9,7 +9,7 @@ runtime and their own idea of accessibility and right-to-left text.
 
 ## Decision
 `xcyshell-px` is a small drawing library (canvas, fonts, icons, an immediate-mode `Ui`, themes, text shaping, wheel handling). The shell, the
-login screen and the apps (`xcyshell-files`, `xcyshell-view`, `xcyshell-play`, `xcyshell-shot`, `xcyshell-minnow`) are layer-shell or xdg windows that draw
+login screen and the apps (`xcy-files`, `xcy-view`, `xcy-play`, `xcy-shot`, `xcyshell-minnow`) are layer-shell or xdg windows that draw
 into a buffer with it. No GUI toolkit is linked.
 
 ## Consequences

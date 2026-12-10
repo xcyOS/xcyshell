@@ -1,4 +1,4 @@
-// Запись экрана, которую начал `xcyshell-shot record` (его wf-recorder): шелл только смотрит, идёт ли она, показывает красную точку в баре
+// Запись экрана, которую начал `xcy-shot record` (его wf-recorder): шелл только смотрит, идёт ли она, показывает красную точку в баре
 // (privacy.rs) и останавливает запись при блокировке. Состояние — файл $XDG_RUNTIME_DIR/xcyshell-record.pid «pid путь»; проверка — раз в тик.
 
 use std::path::PathBuf;
@@ -19,6 +19,6 @@ pub fn running() -> Option<String> {
 /// остановить запись тем же вызовом, что и кнопка в оверлее (он дописывает файл и говорит «сохранена»)
 pub fn stop() {
     if running().is_some() {
-        crate::app::App::spawn(&["xcyshell-shot".to_string(), "record".to_string(), "stop".to_string()]);
+        crate::app::App::spawn(&["xcy-shot".to_string(), "record".to_string(), "stop".to_string()]);
     }
 }

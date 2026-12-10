@@ -14,7 +14,7 @@
 ./stage.sh --prefix /usr --destdir "$pkgdir" --managed --only xcyshelld
 ```
 
-`--only` берёт одну программу (`xcyshelld`, с ним его службы xcyshell-agents, `xcyshell-files` `xcyshell-view` `xcyshell-play` `xcyshell-shot` `xcyshell-greet`), без него — все; `--managed` оставляет метку `share/xcyshell/package-managed`, которая выключает обновления в этих же бинарниках. Службы `org.freedesktop.FileManager1` в пакете нет: в большинстве систем ею владеет Nautilus, а «показать в папке» для всех программ — личный выбор каждого (`xcyshell-files install` спросит и положит её в домашнюю папку).
+`--only` берёт одну программу (`xcyshelld`, с ним его службы xcyshell-agents, `xcy-files` `xcy-view` `xcy-play` `xcy-shot` `xcy-login`), без него — все; `--managed` оставляет метку `share/xcyshell/package-managed`, которая выключает обновления в этих же бинарниках. Службы `org.freedesktop.FileManager1` в пакете нет: в большинстве систем ею владеет Nautilus, а «показать в папке» для всех программ — личный выбор каждого (`xcy-files install` спросит и положит её в домашнюю папку).
 
 | Система | Файл |
 |---|---|
@@ -27,7 +27,7 @@
 
 ## Nix
 
-Во flake есть пакет (шелл с его службами xcyshell-agents, xcyshell-files, xcyshell-view, xcyshell-play, xcyshell-shot и экран входа xcyshell-greet; модули — входы flake в версиях из `modules.lock`), модуль NixOS и модуль Home Manager. Модуль NixOS — системная половина `install.sh`: niri, службы, с которыми говорит шелл, порталы с диалогом файлов и выбором показа экрана от xcyshell, шрифты, команды, которые запускает шелл, и экран входа. Модуль Home Manager — домашняя половина: конфиг niri, настройки шелла, kitty, fontconfig и программы по умолчанию.
+Во flake есть пакет (шелл с его службами xcyshell-agents, xcy-files, xcy-view, xcy-play, xcy-shot и экран входа xcy-login; модули — входы flake в версиях из `modules.lock`), модуль NixOS и модуль Home Manager. Модуль NixOS — системная половина `install.sh`: niri, службы, с которыми говорит шелл, порталы с диалогом файлов и выбором показа экрана от xcyshell, шрифты, команды, которые запускает шелл, и экран входа. Модуль Home Manager — домашняя половина: конфиг niri, настройки шелла, kitty, fontconfig и программы по умолчанию.
 
 ```nix
 {
@@ -51,7 +51,7 @@
 | Параметр | По умолчанию | Что |
 |---|---|---|
 | `programs.xcyshell.enable` | `false` | niri, NetworkManager, BlueZ, udisks, gvfs, polkit, профили питания, связка ключей, порталы, шрифты и команды шелла |
-| `programs.xcyshell.loginScreen.enable` | `true` | greetd запускает xcyshell-greet внутри niri; выключенный оставляет другой менеджер входа |
+| `programs.xcyshell.loginScreen.enable` | `true` | greetd запускает xcy-login внутри niri; выключенный оставляет другой менеджер входа |
 | `programs.xcyshell.loginScreen.user` | `null` | пользователь, чей шелл пишет вид экрана входа (палитра, обои, язык, экраны, раскладки) |
 | `programs.xcyshell.apps` | `true` | kitty, fastfetch, pavucontrol, btop, миниатюры видео, bsdtar |
 | `programs.xcyshell.tools` | `true` | ночной свет, текст и QR-коды со скриншотов |
@@ -73,7 +73,7 @@
 
 Шелл находит помощника polkit и бэкенд MTP из gvfs без жёстких путей FHS. На NixOS помощник polkit — setuid-обёртка `/run/wrappers/bin/polkit-agent-helper-1`, она идёт первой: копия помощника из `PATH` без бита setuid пароль не проверит. gvfs находится через `XDG_DATA_DIRS`. Старые пути в `/usr` остаются запасными.
 
-Экран входа: greetd запускает `libexec/xcyshell/greet-session` от своего пользователя greeter (установщик кладёт его в `/usr/local/lib/xcyshell`). Он находит `bin/xcyshell-greet` от своей папки (`XCYSHELL_GREET` задаёт другой), niri — в `PATH`, сеансы — в папках `wayland-sessions` из `XDG_DATA_DIRS`, а xcyshell-greet находит свои шрифты в `share/xcyshell-greet/fonts` рядом со своим бинарником (`XCYSHELL_GREET_FONTS`). Нужны три папки: `/var/lib/xcyshell-greet/look` пользователя, чей шелл выкладывает вид, `/var/lib/xcyshell-greet/state` (0700) и `/var/lib/xcyshell-greet/log` пользователя greeter.
+Экран входа: greetd запускает `libexec/xcyshell/greet-session` от своего пользователя greeter (установщик кладёт его в `/usr/local/lib/xcyshell`). Он находит `bin/xcy-login` от своей папки (`XCY_LOGIN` задаёт другой), niri — в `PATH`, сеансы — в папках `wayland-sessions` из `XDG_DATA_DIRS`, а xcy-login находит свои шрифты в `share/xcy-login/fonts` рядом со своим бинарником (`XCY_LOGIN_FONTS`). Нужны три папки: `/var/lib/xcy-login/look` пользователя, чей шелл выкладывает вид, `/var/lib/xcy-login/state` (0700) и `/var/lib/xcy-login/log` пользователя greeter.
 
 ## Обновления через пакетный менеджер
 

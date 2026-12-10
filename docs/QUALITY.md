@@ -40,20 +40,20 @@
 ## Screen reader in the apps
 `xcyshell-px` 3.3.0 carries the AT-SPI bridge (`a11y_bridge::Reader`: three calls in an app) and `Ui::note` for hand-drawn rows.
 Verified against a real AT-SPI client (`pyatspi`) in a headless sway: the tree has the right roles and names, a press through AT-SPI acts like a click
-(in `xcyshell-files` it selects the file and the new state reaches the reader), and every change of state is republished.
+(in `xcy-files` it selects the file and the new state reaches the reader), and every change of state is republished.
 
 | App | State |
 |---|---|
 | xcyshelld (settings window) | done, with keyboard walk and focus ring |
-| xcyshell-files | merged to main: toolbar and side buttons, every file row (name, selected); verified with a reader |
+| xcy-files | merged to main: toolbar and side buttons, every file row (name, selected); verified with a reader |
 | xcyshell-minnow | merged to main; verified with a reader (tree, roles, names, selected state, press delivered) |
-| xcyshell-view, xcyshell-play, xcyshell-shot | merged to main; build and pass their tests against `px-v3.3.0`, not run against a reader (view hides its toolbar when idle, so its tree is empty then; shot has its toolbar on one output only) |
+| xcy-view, xcy-play, xcy-shot | merged to main; build and pass their tests against `px-v3.3.0`, not run against a reader (view hides its toolbar when idle, so its tree is empty then; shot has its toolbar on one output only) |
 | xcyshell-monitor | already has it: it is built on egui, whose AccessKit support is on in its build (not checked with a reader) |
-| xcyshell-greet | left alone on purpose (the login screen) |
+| xcy-login | left alone on purpose (the login screen) |
 
 The apps build against `xcyshell-px` 3.3.0 (signed tag `px-v3.3.0`, `Cargo.lock` updated in each app). `tools/release.sh` meets an existing tag at the next release.
 Known weakness: icon-only buttons are named by their icon (`left`, `menu`); real labels come with the tooltips.
 
 ## Not done yet
-- A check of `xcyshell-view`, `xcyshell-play`, `xcyshell-shot` and `xcyshell-monitor` with a real reader.
+- A check of `xcy-view`, `xcy-play`, `xcy-shot` and `xcyshell-monitor` with a real reader.
 - niri itself in CI (no headless mode); `tools/smoke.sh` runs the shell on sway instead.

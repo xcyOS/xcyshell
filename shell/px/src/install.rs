@@ -376,7 +376,7 @@ mod tests {
 
     #[test]
     fn removal_keeps_every_other_default() {
-        let t = "[Default Applications]\nimage/png=xcyshell-view.desktop\nimage/gif=gimp.desktop;xcyshell-view.desktop;\ntext/plain=kate.desktop\n# xcyshell-view.desktop=x\n";
-        assert_eq!(mime_without(t, "xcyshell-view.desktop"), "[Default Applications]\nimage/gif=gimp.desktop;\ntext/plain=kate.desktop\n# xcyshell-view.desktop=x\n");
+        let t = "[Default Applications]\nimage/png=xcy-view.desktop\nimage/gif=gimp.desktop;xcy-view.desktop;\ntext/plain=kate.desktop\n# xcy-view.desktop=x\n";
+        assert_eq!(mime_without(t, "xcy-view.desktop"), "[Default Applications]\nimage/gif=gimp.desktop;\ntext/plain=kate.desktop\n# xcy-view.desktop=x\n");
     }
 }

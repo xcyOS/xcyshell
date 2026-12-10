@@ -1,7 +1,7 @@
 // Обои: своя картинка или пиксельные из палитры (xcyshelld recolor пишет wallpaper.png). Своя
 // готовится в нити — декод, обрезка или вписывание под экран, клетки, окраска в палитру,
 // затемнение — и приходит в Msg::Wall уже готовой: экран рисует её без пересчёта. Тот же
-// результат идёт и экрану входа (login.rs → /var/lib/xcyshell-greet/look/wall.png). Здесь же вкладка «обои».
+// результат идёт и экрану входа (login.rs → /var/lib/xcy-login/look/wall.png). Здесь же вкладка «обои».
 
 use crate::app::{App, Msg, SKind, State};
 use crate::config::{self, Settings};
@@ -515,7 +515,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     ui.button(R::new(b.right() - 120, y + 2, 120, 26), "применить", "check", Tone::Primary, false, true, Act::SCycle("wall_apply"));
     y += 40;
     // папка обоев (wallDir): из неё сетка выбора; пусто — находится сама (walls.rs dir). Путь — как
-    // есть, без перевода; выбрать — окно xcyshell-files, без него папку вписывают в поле выше
+    // есть, без перевода; выбрать — окно xcy-files, без него папку вписывают в поле выше
     let auto = s.wall_dir.trim().is_empty();
     ui.cv.icon("folder", b.x + 2, y + 9, 2, t.text_faint);
     let lw = ui.text_in(PX, R::new(b.x + 22, y, 160, 30), "папка", t.text_faint);
@@ -716,7 +716,7 @@ impl App {
         let Act::SWall(k) = a else { return false };
         let s = &mut self.st.set;
         match *k {
-            // сетка картинок папки обоев (walls.rs); другой файл и папка — оттуда через xcyshell-files
+            // сетка картинок папки обоев (walls.rs); другой файл и папка — оттуда через xcy-files
             "pick" => {
                 self.walls_open(true);
                 return true;
@@ -746,7 +746,7 @@ impl App {
                 self.set_wall("");
                 return true;
             }
-            // папка обоев: выбрать в окне xcyshell-files или вернуть «авто»; сохранится само (flush)
+            // папка обоев: выбрать в окне xcy-files или вернуть «авто»; сохранится само (flush)
             "dir" => {
                 self.wall_dir_ask();
                 return true;

@@ -818,7 +818,7 @@ pub(crate) fn tab_windows(ui: &mut Ui, st: &State, b: R) {
     ui.text_in(PX, R::new(col(1) + 4, y + 64, cw * 2 + 8, 26), corners, t.text_faint);
     y += 100;
     y = title(ui, b.x, y, b.w, "плавающие окна");
-    ui.toggle(R::new(b.x, y, half, 40), "фото и видео", "Telegram, xcyshell-view, mpv…", s.float_media, Act::SBool("float_media"));
+    ui.toggle(R::new(b.x, y, half, 40), "фото и видео", "Telegram, xcy-view, mpv…", s.float_media, Act::SBool("float_media"));
     ui.toggle(R::new(b.x + half + 20, y, half, 40), "картинка в картинке", "в правом нижнем углу", s.float_pip, Act::SBool("float_pip"));
     y += 46;
     ui.slider(R::new(b.x, y, half, 40), "ширина", (s.float_w - 0.3) / 0.65, &format!("{:.0}%", s.float_w * 100.0), 13, Act::SSlider("float_w", 0.3, 0.95, 13));
@@ -868,7 +868,7 @@ pub(crate) fn tab_shots(ui: &mut Ui, st: &State, b: R) {
     let conf = if c.confirm == "instant" { "сразу, как отпустил мышь" } else { "пробелом или enter" };
     opt_btn(ui, R::new(b.x, y, b.w, 26), "снимок", conf, Act::SCycle("shot_confirm"));
     y += 40;
-    // запись экрана (xcyshell-shot record, Shift+Print): звук
+    // запись экрана (xcy-shot record, Shift+Print): звук
     y = title(ui, b.x, y, b.w, "запись экрана");
     let audio = match c.record_audio.as_str() {
         "mic" => "микрофон",

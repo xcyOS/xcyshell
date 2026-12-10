@@ -1,6 +1,6 @@
 // Выбор обоев (Modal::Walls, #11): сетка миниатюр папки обоев (wallDir; пусто — ~/Pictures/Wallpapers,
 // папка текущих обоев или ~/Pictures), первая клетка — пиксельные из палитры. Папку читает одна
-// нить, миниатюры — другая, через общий с xcyshell-files кеш (xcyshell-px icons::thumb): сперва видимые
+// нить, миниатюры — другая, через общий с xcy-files кеш (xcyshell-px icons::thumb): сперва видимые
 // строки, потом по две соседних, в памяти — не больше нескольких десятков. Щелчок ставит обои и
 // возвращает в настройки, если выбор открыли оттуда; закрылся — миниатюры отпущены.
 
@@ -92,7 +92,7 @@ pub struct Walls {
     pub back: bool,
     /// сколько картинок не поместилось в MAX
     pub more: usize,
-    /// есть xcyshell-files: «папка…» и «другой файл…» спрашивают его окно выбора
+    /// есть xcy-files: «папка…» и «другой файл…» спрашивают его окно выбора
     pub pick: bool,
     worker: Option<Worker>,
 }
@@ -632,13 +632,13 @@ impl App {
             }
         }
         let gen = self.st.walls.gen + 1;
-        self.st.walls = Walls { gen, back, target: self.st.walls.target, pick: crate::proc::have("xcyshell-files"), ..Default::default() };
+        self.st.walls = Walls { gen, back, target: self.st.walls.target, pick: crate::proc::have("xcy-files"), ..Default::default() };
         let (wd, cur, tx, sort) = (self.st.set.wall_dir.clone(), crate::wall::own(&self.st.set), self.tx.clone(), self.st.set.wall_sort.clone());
         let _ = std::thread::Builder::new().name("walls-list".into()).spawn(move || {
             let d = dir(&wd, cur.as_deref());
             let (files, more) = list(&d, &sort);
             let _ = tx.send(Msg::WallsListed(gen, d, files, more));
-            // кеш миниатюр общий с xcyshell-files: убрать старое (раз в сутки), уже после списка
+            // кеш миниатюр общий с xcy-files: убрать старое (раз в сутки), уже после списка
             crate::icons::thumbs_tidy();
         });
         self.dirty(&SKind::Modal);
@@ -880,7 +880,7 @@ impl App {
     }
 
 
-    /// другая папка или файл — через окно выбора xcyshell-files. Выбор обоев на это время закрыт
+    /// другая папка или файл — через окно выбора xcy-files. Выбор обоев на это время закрыт
     /// (он слой поверх окон, окно выбора открылось бы под ним), потом открывается снова
     pub fn walls_ask(&mut self, folder: bool) {
         let back = self.st.walls.back;
@@ -900,7 +900,7 @@ impl App {
         });
     }
 
-    /// папка обоев из настроек: окно выбора xcyshell-files (настройки на это время закрыты: они слой
+    /// папка обоев из настроек: окно выбора xcy-files (настройки на это время закрыты: они слой
     /// поверх окон), потом выбор обоев на новой папке и назад в настройки; отмена — сразу назад
     pub fn wall_dir_ask(&mut self) {
         let s = &self.st.set;
@@ -1003,8 +1003,8 @@ impl App {
 
 /// для `shot walls`: папка-образец с картинками в тонах палитры, без нити и диска
 pub fn mock(st: &mut State) {
-    // показ на своих обоях (offscreen, не снимок экрана): XCYSHELL_SHOT_WALLDIR — папка с картинками
-    if let Some(d) = std::env::var_os("XCYSHELL_SHOT_WALLDIR") {
+    // показ на своих обоях (offscreen, не снимок экрана): XCY_SHOT_WALLDIR — папка с картинками
+    if let Some(d) = std::env::var_os("XCY_SHOT_WALLDIR") {
         let d = PathBuf::from(d);
         let (files, _) = list(&d, "");
         let tiles: Arc<[PathBuf]> = std::iter::once(PathBuf::from("/shot/wallpaper.png")).chain(files).collect();

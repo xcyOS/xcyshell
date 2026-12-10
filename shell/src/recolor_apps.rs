@@ -96,7 +96,7 @@ pub fn qt6ct(cx: &Cx, p: &P) -> Res {
     write(&cx.cfg.join("qt6ct/colors/xcyshell.conf"), &format!("[ColorScheme]\nactive_colors={}\ndisabled_colors={}\ninactive_colors={}\n", j(&act), j(&dis), j(&ina)))?;
     let d = cx.cfg.join("qt6ct/qss/xcyshell");
     crate::recolor_art::qt_pixels(p, &d)?;
-    // диалоги файлов Qt — через портал, то есть xcyshell-files (как у GTK и браузеров)
+    // диалоги файлов Qt — через портал, то есть xcy-files (как у GTK и браузеров)
     ini_set(&cx.cfg.join("qt6ct/qt6ct.conf"), "standard_dialogs", "xdgdesktopportal", "[Appearance]")?;
     let u = |n: &str| format!("url({}.png)", d.join(n).display());
     let sl = |n: &str| format!("border-image: {} 4 4 4 4 stretch stretch; border-width: 4px;", u(n));

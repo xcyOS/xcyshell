@@ -267,7 +267,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
             y += 2;
             continue;
         }
-        // вкладки модулей, которых нет (скриншоты без xcyshell-shot, экран входа без xcyshell-greet), прячутся
+        // вкладки модулей, которых нет (скриншоты без xcy-shot, экран входа без xcy-login), прячутся
         for tb in tabs.iter().filter(|tb| listed(st, tb, &query)) {
             let r = R::new(side.x + 8, y, side.w - 16, ROW_H - 2);
             // подложка и нажатие — от кнопки; значок и имя — от левого края, чтобы значки стояли одним столбцом

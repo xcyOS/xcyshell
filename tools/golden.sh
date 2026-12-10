@@ -22,7 +22,7 @@ fi
 GOLD="$ROOT/tools/golden.txt" SKIP="$ROOT/tools/golden-skip.txt"
 TMP="$(mktemp -d)"
 mkdir -p "$TMP/greet-look"
-export XCYSHELL_GREET_LOOK="$TMP/greet-look"
+export XCY_LOGIN_LOOK="$TMP/greet-look"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/home" "$TMP/out"
 # fonts: only the ones in the repository, so a glyph the bundled fonts lack falls back the same way here and on CI (arrows came from

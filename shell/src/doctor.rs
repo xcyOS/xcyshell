@@ -210,8 +210,8 @@ pub fn run_json(y: &Sty) -> i32 {
     i32::from(problems > 0)
 }
 
-/// экран входа: xcyshell-greet стоит, greetd — менеджер входа, вид шелла до него доходит, как прошёл
-/// последний запуск (greet-session пишет его в /var/lib/xcyshell-greet/log)
+/// экран входа: xcy-login стоит, greetd — менеджер входа, вид шелла до него доходит, как прошёл
+/// последний запуск (greet-session пишет его в /var/lib/xcy-login/log)
 fn login(y: &Sty) {
     let greet = crate::login::installed();
     if !greet && !std::path::Path::new("/usr/share/sddm/themes/xcyshell").exists() {
@@ -222,7 +222,7 @@ fn login(y: &Sty) {
         line(y, &y.warn("·"), "SDDM", &crate::tf!("тема xcyshell до 2.6; свой экран входа: xcyshell setup", "the xcyshell theme of before 2.6; our own login screen: xcyshell setup", "o tema xcyshell de antes da 2.6; nossa própria tela de login: xcyshell setup"));
         return;
     }
-    line(y, &y.ok("✓"), "xcyshell-greet", &crate::login::greet_bin().map(|p| p.display().to_string()).unwrap_or_default());
+    line(y, &y.ok("✓"), "xcy-login", &crate::login::greet_bin().map(|p| p.display().to_string()).unwrap_or_default());
     match crate::login::dm() {
         Some(false) => line(y, &y.warn("·"), "greetd", &crate::tf!("не менеджер входа: xcyshell setup", "not the login manager: xcyshell setup", "não é o gerenciador de login: xcyshell setup")),
         _ => line(y, &y.ok("✓"), "greetd", &crate::tf!("менеджер входа", "the login manager", "o gerenciador de login")),
@@ -290,16 +290,16 @@ fn services(y: &Sty, problems: &mut u32) {
                 }
             }
         }
-        let yp = "org.freedesktop.impl.portal.desktop.xcyshell";
-        let run = !pids("xcyshell-files", "--portal").is_empty();
+        let yp = "org.freedesktop.impl.portal.desktop.xcyfiles";
+        let run = !pids("xcy-files", "--portal").is_empty();
         if run || activatable(&c, yp) {
-            line(y, &y.ok("✓"), &crate::tf!("портал xcyshell-files", "xcyshell-files portal", "portal xcyshell-files"), &if run { crate::tf!("работает", "running", "em execução") } else { crate::tf!("запустится по запросу", "starts on demand", "inicia sob demanda") });
-        } else if !crate::proc::have("xcyshell-files") {
-            // xcyshell-files не выбран при установке: диалоги выбора файлов — от GTK или KDE
-            line(y, &y.dim("·"), &crate::tf!("портал xcyshell-files", "xcyshell-files portal", "portal xcyshell-files"), &crate::tf!("xcyshell-files не установлен: диалоги — от GTK/KDE", "xcyshell-files not installed: dialogs come from GTK/KDE", "xcyshell-files não instalado: diálogos do GTK/KDE"));
+            line(y, &y.ok("✓"), &crate::tf!("портал xcy-files", "xcy-files portal", "portal xcy-files"), &if run { crate::tf!("работает", "running", "em execução") } else { crate::tf!("запустится по запросу", "starts on demand", "inicia sob demanda") });
+        } else if !crate::proc::have("xcy-files") {
+            // xcy-files не выбран при установке: диалоги выбора файлов — от GTK или KDE
+            line(y, &y.dim("·"), &crate::tf!("портал xcy-files", "xcy-files portal", "portal xcy-files"), &crate::tf!("xcy-files не установлен: диалоги — от GTK/KDE", "xcy-files not installed: dialogs come from GTK/KDE", "xcy-files não instalado: diálogos do GTK/KDE"));
         } else {
             *problems += 1;
-            line(y, &y.bad("✕"), &crate::tf!("портал xcyshell-files", "xcyshell-files portal", "portal xcyshell-files"), &crate::tf!("не установлен: install.sh (шаг «файлы»)", "not installed: install.sh (the «files» step)", "não instalado: install.sh (etapa «arquivos»)"));
+            line(y, &y.bad("✕"), &crate::tf!("портал xcy-files", "xcy-files portal", "portal xcy-files"), &crate::tf!("не установлен: install.sh (шаг «файлы»)", "not installed: install.sh (the «files» step)", "não instalado: install.sh (etapa «arquivos»)"));
         }
     } else {
         *problems += 1;
@@ -456,7 +456,7 @@ pub fn status(y: &Sty) {
         Some(pid) => line(y, &y.ok("✓"), "xcyshelld", &crate::tf!("pid {}, {:.1} МБ", "pid {}, {:.1} MB", "pid {}, {:.1} MB", pid, pss_mb(pid))),
         None => line(y, &y.bad("✕"), "xcyshelld", &crate::tf!("не запущен", "not running", "fora de execução")),
     }
-    match pids("xcyshell-files", "--portal").first() {
+    match pids("xcy-files", "--portal").first() {
         Some(pid) => line(y, &y.ok("✓"), &crate::tf!("портал файлов", "file portal", "portal de arquivos"), &crate::tf!("pid {}, {:.1} МБ", "pid {}, {:.1} MB", "pid {}, {:.1} MB", pid, pss_mb(*pid))),
         None => line(y, &y.dim("·"), &crate::tf!("портал файлов", "file portal", "portal de arquivos"), &crate::tf!("запустится по запросу", "starts on demand", "inicia sob demanda")),
     }

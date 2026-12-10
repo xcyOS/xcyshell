@@ -7,9 +7,9 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
-# проверки не пишут в настоящую папку вида экрана входа (/var/lib/xcyshell-greet/look)
+# проверки не пишут в настоящую папку вида экрана входа (/var/lib/xcy-login/look)
 mkdir -p "$TMP/greet-look"
-export XCYSHELL_GREET_LOOK="$TMP/greet-look"
+export XCY_LOGIN_LOOK="$TMP/greet-look"
 trap 'rm -rf "$TMP"' EXIT
 # the bundled fonts, straight from the checkout: every machine (CI included) measures text with the same Noto Sans
 export XCYSHELL_FONTS="$ROOT/fonts"

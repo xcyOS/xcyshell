@@ -18,7 +18,7 @@ and Yami. See LICENSE; its copyright lines must stay in every copy.
 
 What changed for xcyOS (summary; the git log has the details):
 * names: neri -> xcyshell, neri-shell -> xcyshelld (the running shell),
-  the modules -> xcyshell-files, -view, -play, -shot, -greet; config in
+  the modules -> xcy-files, -view, -play, -shot, -greet; config in
   ~/.config/xcyshell. The legacy yami/nemo migration code is kept.
 * built package-managed by default: xbps updates xcyshell, the built-in
   signed updater is off and keys/allowed_signers is empty.

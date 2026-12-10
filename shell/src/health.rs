@@ -201,7 +201,7 @@ pub fn probe() -> Probe {
     p.gpu = Some(crate::gpu::verdict(&gb.gpu, None));
     p.asusctl = gb.asusctl;
     p.gpu_eco_ok = crate::config::Settings::load().game_gpu_eco_ok;
-    for b in ["xcyshell-files", "xcyshell-view", "xcyshell-play", "xcyshell-shot", "xcyshell-agents", "xcyshell-greet"] {
+    for b in ["xcy-files", "xcy-view", "xcy-play", "xcy-shot", "xcyshell-agents", "xcy-login"] {
         if let Some(v) = std::process::Command::new(b).arg("--version").output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().split_whitespace().last().unwrap_or("").to_string()) {
             if !crate::cmd::same_release(&v, env!("CARGO_PKG_VERSION")) {
                 p.mismatched.push((b.to_string(), v));
@@ -330,7 +330,7 @@ mod tests {
     fn every_rule_fires_and_says_what_why_and_what_to_do() {
         let p = Probe {
             gpu: Some(crate::gpu::Verdict::NoDriver("nvidia")),
-            mismatched: vec![("xcyshell-files".into(), "3.2.0".into())],
+            mismatched: vec![("xcy-files".into(), "3.2.0".into())],
             failed_units: vec!["x.service".into()],
             disk_free: Some(3),
             battery_health: Some(40),

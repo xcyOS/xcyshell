@@ -462,8 +462,8 @@ pub fn run(args: &[String]) -> i32 {
 /// --fit: надписи, которым не хватило места (длинные языки): обрезаны многоточием или по
 /// строкам, вылезли за свою обрезку, легли на другую надпись того же холста
 fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) {
-    // кадр движения знака xcyshell для проверки петли: XCYSHELL_SHOT_JELLY=0..15
-    st.jelly = std::env::var("XCYSHELL_SHOT_JELLY").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+    // кадр движения знака xcyshell для проверки петли: XCY_SHOT_JELLY=0..15
+    st.jelly = std::env::var("XCY_SHOT_JELLY").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     let (kind, arg) = target.split_once(':').unwrap_or((target, ""));
     // образцы формы бара: свои настройки — только на этот снимок
     if kind == "bar" && !arg.is_empty() {
@@ -727,7 +727,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) {
             if arg == "diag" {
                 // образец: не процессы этой машины
                 st.diag = Some(crate::diagtab::Diag {
-                    procs: vec![("xcyshelld".into(), 10.4, 20), ("xcyshell-agents".into(), 2.6, 5), ("xcyshell-files --portal".into(), 0.8, 3)],
+                    procs: vec![("xcyshelld".into(), 10.4, 20), ("xcyshell-agents".into(), 2.6, 5), ("xcy-files --portal".into(), 0.8, 3)],
                     present: 22,
                     missing: vec![("wlsunset", "ночной свет", false), ("tesseract", "текст со скриншота", false)], // i18n-ok
                     niri: "niri 26.04-xcyshell.6".into(),
@@ -736,7 +736,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) {
                     // a sample of the health section: a few findings of different weight
                     findings: crate::health::evaluate(&crate::health::Probe {
                         disk_free: Some(8),
-                        mismatched: vec![("xcyshell-files".into(), "3.2.0".into())],
+                        mismatched: vec![("xcy-files".into(), "3.2.0".into())],
                         failed_units: vec!["app-picom@autostart.service".into()],
                         battery_health: Some(52),
                         ..Default::default()
@@ -1597,7 +1597,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) {
             "displays" => crate::displaymode::draw(&mut ui, st, w, h),
             "walls" | "walls-accent" | "walls-1080" => {
                 // показ на своих обоях: сначала слой обоев (передняя карта), потом колода поверх
-                if std::env::var_os("XCYSHELL_SHOT_WALLDIR").is_some() {
+                if std::env::var_os("XCY_SHOT_WALLDIR").is_some() {
                     crate::wall::draw(&mut ui, st, w, h);
                 }
                 crate::walls::draw(&mut ui, st, w, h)
@@ -1637,7 +1637,7 @@ fn shoot(st: &mut State, res: &mut Res, target: &str, path: &Path) {
     save_png(&buf, w, h, path);
 }
 
-const ICON_APPS: &[&str] = &["librewolf", "firefox", "kitty", "org.telegram.desktop", "steam", "discord", "chromium", "spotify", "obs", "code", "gimp", "vlc", "xcyshell-files", "xcyshell-view", "xcyshell-play", "no-such-app"];
+const ICON_APPS: &[&str] = &["librewolf", "firefox", "kitty", "org.telegram.desktop", "steam", "discord", "chromium", "spotify", "obs", "code", "gimp", "vlc", "xcy-files", "xcy-view", "xcy-play", "no-such-app"];
 
 /// сетка `shot icons`: ряды — вид (как есть / пиксельные / в тонах палитры) × размер (48, 40, 24)
 fn icons_grid(ui: &mut Ui, st: &State) {

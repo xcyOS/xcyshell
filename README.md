@@ -27,8 +27,8 @@ xcywm and the `xcy` data layer (theme, polkit prompts, system state), and keeps 
 
 - Package: `xcyshell` (shell `xcyshelld`, command `xcyshell`, agents, game and updates helpers).
 - Config: `~/.config/xcyshell`; state: `~/.local/state/xcyshell`.
-- Modules (files, view, play, shot, greet) are separate apps upstream and will follow as `xcyshell-files`,
-  `xcyshell-view`, `xcyshell-play`, `xcyshell-shot`, `xcyshell-greet`.
+- Modules (files, view, play, shot, greet) are separate apps upstream and will follow as `xcy-files`,
+  `xcy-view`, `xcy-play`, `xcy-shot`, `xcy-login`.
 
 ## Building
 
@@ -64,7 +64,7 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
   loupe, pen, frame, arrow, marker, mosaic and numbered badges, a colour picker that copies hex,
   text recognition (tesseract) and QR codes (zbarimg) from the selection; copies
   and/or saves, the notification has a thumbnail and open / show-in-folder.
-- **xcyshell-files.** A file manager in the same pixels: tabs, split view, icons and details, places
+- **xcy-files.** A file manager in the same pixels: tabs, split view, icons and details, places
   in your order (drag, hide, fold), devices that mount by themselves when plugged in (drives and
   cards through udisks2, encrypted ones with a password, phones and cameras over MTP/PTP, iPhone), network shares
   (smb, sftp, ftp, WebDAV, nfs: «connect to a server», addresses remembered without passwords), freedesktop trash, copy/move with progress and conflicts, undo, drag and
@@ -72,15 +72,15 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
   (Firefox, LibreWolf, Chromium, Telegram, Electron, GTK/KDE apps) and answers **show in folder**.
 - **Screen sharing.** OBS, Discord/Equibop and browsers get a pixel «what to share» window from the
   shell (monitors and windows); the stream itself comes from niri, through the xcyshell portal.
-- **xcyshell-view.** A fast image viewer and quick editor (rotate, flip, crop, save as, wallpaper),
+- **xcy-view.** A fast image viewer and quick editor (rotate, flip, crop, save as, wallpaper),
   real pixels when zoomed, GIF/WebP animation. Photo viewers open as floating windows.
-- **xcyshell-play.** A video and music player in the same pixels: every format ffmpeg knows,
+- **xcy-play.** A video and music player in the same pixels: every format ffmpeg knows,
   hardware decoding, subtitles and audio tracks, a cell timeline, folder playlist in natural
   order, resume where you stopped, speed, frame step, saving a frame, a «pixel» scaling mode.
   libmpv is loaded at run time (the only dependency); the screen stays on while a video plays.
 - **Screens.** Settings → screens: drag monitors into place, pick resolution, refresh rate, scale,
   rotation and VRR; applied through `~/.config/xcyshell/niri/outputs.kdl`, reverted after 15 s unless kept.
-- **Login screen.** Our own: xcyshell-greet draws the lock screen's face inside niri, greetd (a 650 KB
+- **Login screen.** Our own: xcy-login draws the lock screen's face inside niri, greetd (a 650 KB
   daemon in Rust) checks the password and starts the session. No Qt, no SDDM. It follows the shell:
   palette, wallpaper, language, monitors, keyboard layouts; if it ever cannot start, greetd's text
   login takes that one boot, so the machine always lets you in. Settings → system → login screen:
@@ -109,14 +109,14 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
   redrawn as 16×16 pixel art in the palette tones (can be turned off).
 - **Qt and KDE apps look like the shell.** Notched buttons, fields, checkboxes and tabs drawn from
   the palette (qt6ct + QSS, KDE apps kept on Fusion instead of Breeze), and their file dialogs open
-  in xcyshell-files through the portal, like GTK apps and browsers (Tor Browser included).
+  in xcy-files through the portal, like GTK apps and browsers (Tor Browser included).
 - **A curtain for streams.** Mod+Shift+H: viewers of a stream, a Discord demo or an OBS recording
   see the frozen screen blurred (or in big pixels, or just the wallpaper), while you keep your
   desktop and a small «hidden» badge. A single shared window is covered too, and notifications
   never reach a recording (settings → services). Settings → screenshots. Needs neri-niri
   (`show-only-in`, `hide-from`); on other niri the windows turn black in the stream instead.
 - **Your wallpaper.** Settings → wallpaper: pick an image from a grid of your wallpaper folder's
-  thumbnails (or «set as wallpaper» in xcyshell-files and xcyshell-view), fill or fit, pixel cells, recolour it into the accent or the palette tones, darken
+  thumbnails (or «set as wallpaper» in xcy-files and xcy-view), fill or fit, pixel cells, recolour it into the accent or the palette tones, darken
   it, or let the palette follow the image. The login screen gets the same picture. With
   [skwd-wall](https://github.com/liixini/skwd-wall) its picks (videos and Wallpaper Engine scenes
   too) become the wallpaper and its palette recolours the rice; nothing to configure on its side.
@@ -126,12 +126,12 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
   open beside it. Full-width strip, a centred panel of any length, or a floating pill with a gap and
   a shadow; the centre modules sit dead centre. Windows can get rounded corners and any border
   width (games stay square).
-- **Crisp on any screen.** The shell, xcyshell-files and xcyshell-view render at the monitor's real scale
+- **Crisp on any screen.** The shell, xcy-files and xcy-view render at the monitor's real scale
   (fractional-scale + viewporter) and upscale their pixels by nearest neighbour, so a 4K screen at
   scale 2 shows sharp 2×2 pixels instead of a compositor-smeared image. Tiny5 is drawn on its 8 px
   grid with no antialiasing (16/24/32 px by screen size).
-- **Your fonts.** Settings → fonts: any font for the shell, separately for xcyshell-files and
-  xcyshell-view, for GTK/Qt apps (readable sans by default, or pixel everywhere) and the terminal.
+- **Your fonts.** Settings → fonts: any font for the shell, separately for xcy-files and
+  xcy-view, for GTK/Qt apps (readable sans by default, or pixel everywhere) and the terminal.
 - **Pixel motion.** Panels and windows dissolve in on a Bayer dither grid, matching niri's custom
   window-open shaders. Settings → look offers four more patterns (scanlines, noise, diagonal,
   blocks), the cell size, an instant close and CRT scanlines over the panels.
@@ -168,7 +168,7 @@ The binaries land in `shell/target/release/`. Run `tools/check.sh` before every 
 | `Mod+1…9`, `Mod+Shift+1…9` | focus workspace, move column there |
 | `Mod+arrows`, `Mod+HJKL` | focus; with `Ctrl` move |
 | `Print`, `Mod+Shift+S` | screenshot overlay; `Ctrl+Print` monitor, `Alt+Print` window, `Shift+Print` start or stop screen recording (needs `wf-recorder`) |
-| `Mod+E` | xcyshell-files |
+| `Mod+E` | xcy-files |
 | `Mod+Escape` | lock |
 | `Mod+Shift+E`, `Ctrl+Alt+Del` | power menu |
 | `Mod+B` | hide the bar |
@@ -237,11 +237,11 @@ xcyshelld binds list                  # keybindings: id, keys, action
   `restart`, `quit`, `settings TAB`, `profile` (next power profile), `popup cal|sound|media|net|bt|sys|profile|tray`, `screenshot [area|window|screen]`,
   `walls` (the wallpaper picker), `wallpaper [PATH]` (no path: the generated pixel wallpaper), `curtain [on|off]` (privacy curtain), `cast-hide` (click a window: its app turns black in screen sharing, or visible again), `night [on|off|toggle|always|schedule|temp K]` (night light: switch, all day or on a schedule, temperature),
   `media play-pause|next|previous|player` (to the player the bar shows; `player` switches to the next one, as a click on its name in the music popup does).
-- **xcyshell-files**: `~/.config/xcyshell/files.json` (also from its ≡ menu → settings). `xcyshell-files
-  --pick open|save|dir …` is the dialog the portal runs; `xcyshell-files --portal` is the portal and
-  FileManager1 service, started by D-Bus; `xcyshell-files --portal-reload` hands it over to a newly
+- **xcy-files**: `~/.config/xcyshell/files.json` (also from its ≡ menu → settings). `xcy-files
+  --pick open|save|dir …` is the dialog the portal runs; `xcy-files --portal` is the portal and
+  FileManager1 service, started by D-Bus; `xcy-files --portal-reload` hands it over to a newly
   installed binary without cutting a recording (the installer runs it).
-- **Login screen**: `install-system.sh` of the xcyshell-greet module builds it and installs it on a running
+- **Login screen**: `install-system.sh` of the xcy-login module builds it and installs it on a running
   system (sudo once), greetd from the next boot; the first-run setup does the same.
   `xcyshell login sync` hands it the shell's look at once (the shell does that on every change).
 
@@ -256,9 +256,9 @@ xcyshelld binds list                  # keybindings: id, keys, action
 | `tools/power-bench.sh [--seconds 60 --windows 5 --label NAME]`, `--compare A.json B.json` | battery draw and the processes behind it (no root); a difference inside the noise is reported as noise |
 | `tools/map.sh [TEXT]` | every source file with its one-line description |
 | `xcyshelld shot [TARGET…] --lang en [--transparent] -o DIR` | render panels to PNG without a compositor; fails on untranslated text |
-| `xcyshell-agents shot`, `xcyshell-files shot`, `xcyshell-view shot`, `xcyshell-play shot`, `xcyshell-shot shot` | the same for each module (the first-run setup is the shell's `welcome:STEP` targets) |
+| `xcyshell-agents shot`, `xcy-files shot`, `xcy-view shot`, `xcy-play shot`, `xcy-shot shot` | the same for each module (the first-run setup is the shell's `welcome:STEP` targets) |
 | `tools/check-modules.sh [NAME…]` | every module next to this repository: no warnings, tests, translations, every state in both looks and every language, every text fits |
-| `xcyshell-greet shot -o DIR`, `xcyshell-greet --demo` | the login screen offscreen in each state; `--demo` runs it without greetd (password `xcyshell`) inside a nested niri |
+| `xcy-login shot -o DIR`, `xcy-login --demo` | the login screen offscreen in each state; `--demo` runs it without greetd (password `xcyshell`) inside a nested niri |
 | `xcyshell-dev readme-art`, `tools/readme-shots.sh` | the README's logo and cards; real screenshots of your session (empty workspace, plain device names, everything put back) |
 
 ## Thanks

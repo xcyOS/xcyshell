@@ -1,6 +1,6 @@
 // Службы: что из D-Bus и порталов делает сам шелл (сервер уведомлений, трей, обложки музыки из сети)
 // и модули: окно пароля polkit, выбор экрана, автоподключение (xcyshell-agents, его файл agents.json),
-// диалог файлов (xcyshell-files). Каждую можно выключить и отдать другой программе (mako, waybar,
+// диалог файлов (xcy-files). Каждую можно выключить и отдать другой программе (mako, waybar,
 // polkit-gnome, GTK-портал).
 // Порталы пишутся в ~/.config/xdg-desktop-portal/niri-portals.conf (только если файл наш).
 
@@ -14,10 +14,10 @@ const PORTALS_HEAD: &str = "# xcyshell: written by xcyshelld (settings → servi
 
 /// niri-portals.conf: файлы и показ экрана — xcyshell или GTK/GNOME, остальное — как в niri
 pub fn portals_conf(s: &Settings) -> String {
-    let fc = if s.portal_files && crate::proc::have("xcyshell-files") { "xcyshell;gtk;" } else { "gtk;" };
+    let fc = if s.portal_files && crate::proc::have("xcy-files") { "xcy-files;gtk;" } else { "gtk;" };
     let sc = if AgentsCfg::load().screencast && crate::proc::have("xcyshell-agents") { "xcyshell-agents;gnome;" } else { "gnome;" };
     format!(
-        "{PORTALS_HEAD}\n# file dialogs come from xcyshell-files, the screen-share picker from xcyshell-agents;\n# the rest as niri ships it\n[preferred]\ndefault=gnome;gtk;\norg.freedesktop.impl.portal.Access=gtk;\norg.freedesktop.impl.portal.Notification=gtk;\norg.freedesktop.impl.portal.Secret=gnome-keyring;\norg.freedesktop.impl.portal.FileChooser={fc}\norg.freedesktop.impl.portal.ScreenCast={sc}\n"
+        "{PORTALS_HEAD}\n# file dialogs come from xcy-files, the screen-share picker from xcyshell-agents;\n# the rest as niri ships it\n[preferred]\ndefault=gnome;gtk;\norg.freedesktop.impl.portal.Access=gtk;\norg.freedesktop.impl.portal.Notification=gtk;\norg.freedesktop.impl.portal.Secret=gnome-keyring;\norg.freedesktop.impl.portal.FileChooser={fc}\norg.freedesktop.impl.portal.ScreenCast={sc}\n"
     )
 }
 
@@ -30,7 +30,7 @@ pub fn write_portals(s: &Settings) {
     let mine = match std::fs::read_to_string(&p) {
         // до переименования метка была «# yami:»
         Ok(t) => t.starts_with("# xcyshell:") || t.starts_with("# yami:"),
-        Err(_) => crate::proc::have("xcyshell-files") || crate::proc::have("xcyshell-agents"),
+        Err(_) => crate::proc::have("xcy-files") || crate::proc::have("xcyshell-agents"),
     };
     if mine {
         let _ = crate::config::write_atomic(&p, &portals_conf(s));
@@ -128,7 +128,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let t = ui.t;
     let half = (b.w - 20) / 2;
     let x2 = b.x + half + 20;
-    // части модулей (xcyshell-agents, xcyshell-files) — только если модуль стоит
+    // части модулей (xcyshell-agents, xcy-files) — только если модуль стоит
     let here = st.mods_here;
     let mut y = title(ui, b.x, b.y, b.w, if here.agents { "трей и пароли" } else { "трей" });
     ui.toggle(R::new(b.x, y, half, 40), "трей", "значки программ в баре", s.agent_tray, Act::SBool("agent_tray"));
@@ -146,7 +146,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
         y = title(ui, b.x, y, b.w, "порталы");
         let mut x = b.x;
         if here.files {
-            ui.toggle(R::new(x, y, half, 40), "диалог файлов xcyshell-files", "выкл — диалог GTK", s.portal_files, Act::SBool("portal_files"));
+            ui.toggle(R::new(x, y, half, 40), "диалог файлов xcy-files", "выкл — диалог GTK", s.portal_files, Act::SBool("portal_files"));
             x = x2;
         }
         if here.agents {

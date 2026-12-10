@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every module next to this repository, the way check.sh checks the shell: no warnings, unit tests,
 # i18n, every state rendered in both looks and every language, scripts parse.
-# Usage: tools/check-modules.sh [xcyshell-files …]    the modules live in XCYSHELL_MODULES_DIR (../xcyshell-modules)
+# Usage: tools/check-modules.sh [xcy-files …]    the modules live in XCYSHELL_MODULES_DIR (../xcyshell-modules)
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODS="${XCYSHELL_MODULES_DIR:-$ROOT/../xcyshell-modules}"
@@ -18,7 +18,7 @@ printf '{"preset":"plain"}\n' >"$TMP/plain.json"
 printf '{"preset":"xcyshell","palette":"ash"}\n' >"$TMP/xcyshell.json"
 list=("$@")
 # xcyshell-px and xcyshell-agents are checked with the shell (tools/check.sh): they live in shell/px and shell/agents
-((${#list[@]})) || list=(xcyshell-files xcyshell-view xcyshell-play xcyshell-shot xcyshell-greet)
+((${#list[@]})) || list=(xcy-files xcy-view xcy-play xcy-shot xcy-login)
 for m in "${list[@]}"; do
   d="$MODS/$m"
   [[ -d $d ]] || { bad "$m: no $d"; continue; }
@@ -49,7 +49,7 @@ for m in "${list[@]}"; do
     done
   done
   ok "renders: plain and xcyshell, every language, every text fits"
-  if [[ $m != xcyshell-greet ]]; then
+  if [[ $m != xcy-login ]]; then
     h="$TMP/home-$m"
     mkdir -p "$h"
     box=(env -u XDG_DATA_HOME -u XDG_CONFIG_HOME -u XDG_STATE_HOME -u XCYSHELL_STYLE -u PREFIX HOME="$h")

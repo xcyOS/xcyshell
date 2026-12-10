@@ -7,7 +7,7 @@
 | **neri-niri** | the small niri fork with the patches xcyshell needs (tearing, screencast-only layers) |
 | **shell** (`xcyshelld`) | the program that draws the bar, dock, popups, launcher, settings, lock screen and notifications; also the `xcyshell` command line |
 | **agents** (`xcyshell-agents`) | background services next to the shell: polkit agent, automount, screencast portal, notification bridge |
-| **module** | an app or component with its own repository, pinned in `modules.lock` (`xcyshell-files`, `xcyshell-view`, `xcyshell-play`, `xcyshell-shot`, `xcyshell-greet`, `neri-niri`, `xcyshell-minnow`) |
+| **module** | an app or component with its own repository, pinned in `modules.lock` (`xcy-files`, `xcy-view`, `xcy-play`, `xcy-shot`, `xcy-login`, `neri-niri`, `xcyshell-minnow`) |
 | **xcyshell-px** | the drawing library (canvas, fonts, icons, `Ui`, themes) every xcyshell program uses |
 | **surface** | anything the shell draws: a bar, a popup, a widget, the lock screen |
 | **registry** | the one list of actions and providers that the bar, dock, launcher, search and settings share |

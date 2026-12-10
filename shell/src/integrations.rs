@@ -89,10 +89,10 @@ pub fn parse(text: &str, builtin: bool) -> Result<(String, Option<String>, Vec<A
 
 const BUILTIN: &[(&str, &str)] = &[
     ("xcyshelld.json", include_str!("../../config/integrations/xcyshelld.json")),
-    ("xcyshell-shot.json", include_str!("../../config/integrations/xcyshell-shot.json")),
-    ("xcyshell-files.json", include_str!("../../config/integrations/xcyshell-files.json")),
-    ("xcyshell-view.json", include_str!("../../config/integrations/xcyshell-view.json")),
-    ("xcyshell-play.json", include_str!("../../config/integrations/xcyshell-play.json")),
+    ("xcy-shot.json", include_str!("../../config/integrations/xcy-shot.json")),
+    ("xcy-files.json", include_str!("../../config/integrations/xcy-files.json")),
+    ("xcy-view.json", include_str!("../../config/integrations/xcy-view.json")),
+    ("xcy-play.json", include_str!("../../config/integrations/xcy-play.json")),
 ];
 
 /// все манифесты: вшитые, потом из папок; повтор id пропускается (первый побеждает, свой — раньше системного); `have` — есть ли программа
@@ -205,7 +205,7 @@ mod tests {
         assert!(none.actions.iter().all(|a| a.from == "xcyshelld"), "without the apps only the shell's own actions remain");
         let all = load_with(&[], &|_| true);
         assert!(all.actions.len() > none.actions.len());
-        assert!(all.actions.iter().any(|a| a.from == "xcyshell-shot" && a.command.last().map(|s| s.as_str()) == Some("record")));
+        assert!(all.actions.iter().any(|a| a.from == "xcy-shot" && a.command.last().map(|s| s.as_str()) == Some("record")));
     }
 
     #[test]
@@ -214,13 +214,13 @@ mod tests {
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("mine.json"), OK).unwrap();
         std::fs::write(d.join("broken.json"), "{").unwrap();
-        std::fs::write(d.join("override.json"), r#"{"api":1,"id":"xcyshell-view","name":"x","actions":[{"title":"my viewer","command":["imv"]}]}"#).unwrap();
+        std::fs::write(d.join("override.json"), r#"{"api":1,"id":"xcy-view","name":"x","actions":[{"title":"my viewer","command":["imv"]}]}"#).unwrap();
         std::fs::write(d.join("notes.txt"), "ignored").unwrap();
         let r = load_with(&[d.clone()], &|_| true);
         assert!(r.actions.iter().any(|a| a.title == "Do it" && !a.builtin));
         assert!(r.problems.iter().any(|p| p.starts_with("broken.json")), "{:?}", r.problems);
         assert!(r.actions.iter().any(|a| a.title == "my viewer"));
-        assert!(!r.actions.iter().any(|a| a.from == "xcyshell-view" && a.builtin), "the user's manifest replaced the built-in one");
+        assert!(!r.actions.iter().any(|a| a.from == "xcy-view" && a.builtin), "the user's manifest replaced the built-in one");
         let _ = std::fs::remove_dir_all(&d);
     }
 

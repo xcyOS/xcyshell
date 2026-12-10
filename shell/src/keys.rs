@@ -196,8 +196,8 @@ pub const BINDS: &[Bind] = &[
     b("terminal", "shell", "Mod+T", "", r#"spawn "kitty";"#, "терминал", "Terminal", true),
     b("launcher", "shell", "Mod+Space", NR, r#"spawn "xcyshelld" "msg" "launcher";"#, "меню программ", "App launcher", true),
     b("launcher-2", "shell", "Mod+D", NR, r#"spawn "xcyshelld" "msg" "launcher";"#, "меню программ (второе)", "App launcher (second)", false),
-    // без xcyshell-files — файловый менеджер по умолчанию (kdl подменяет действие)
-    b("files", "shell", "Mod+E", "", r#"spawn "xcyshell-files";"#, "файлы", "Files", true),
+    // без xcy-files — файловый менеджер по умолчанию (kdl подменяет действие)
+    b("files", "shell", "Mod+E", "", r#"spawn "xcy-files";"#, "файлы", "Files", true),
     b("clipboard", "shell", "Mod+V", NR, r#"spawn "xcyshelld" "msg" "clipboard";"#, "буфер обмена", "Clipboard", true),
     b("settings", "shell", "Mod+S", NR, r#"spawn "xcyshelld" "msg" "settings";"#, "настройки шелла", "Shell settings", true),
     // без клавиши по умолчанию: назначается в настройках → клавиши, ничьё сочетание не занимает
@@ -401,10 +401,10 @@ pub fn kdl(set: &crate::config::Settings) -> String {
             let title = if desk_max { crate::tf!("развернуть окно", "Maximize window", "Maximizar janela") } else { title_of(b).to_string() };
             line += &format!(" hotkey-overlay-title={}", kdl_str(&title));
         }
-        // xcyshell-files не выбран при установке: домашняя папка в файловом менеджере по умолчанию
+        // xcy-files не выбран при установке: домашняя папка в файловом менеджере по умолчанию
         let act = match b.id {
             _ if desk_max => "maximize-window-to-edges;",
-            "files" if !crate::proc::have("xcyshell-files") => r#"spawn-sh "xdg-open ~";"#,
+            "files" if !crate::proc::have("xcy-files") => r#"spawn-sh "xdg-open ~";"#,
             _ => b.act,
         };
         line += &format!(" {{ {act} }}");

@@ -44,7 +44,7 @@ pub fn collect() -> Diag {
     if let Some(pid) = crate::doctor::shell_pids().first() {
         procs.push(("xcyshelld".to_string(), crate::doctor::pss_mb(*pid), threads(*pid)));
     }
-    for (name, arg) in [("xcyshell-agents", ""), ("xcyshell-files", "--portal")] {
+    for (name, arg) in [("xcyshell-agents", ""), ("xcy-files", "--portal")] {
         if let Some(pid) = xcyshell_px::paths::pids(name, arg).first() {
             procs.push((if arg.is_empty() { name.to_string() } else { format!("{name} {arg}") }, crate::doctor::pss_mb(*pid), threads(*pid)));
         }

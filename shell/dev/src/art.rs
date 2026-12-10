@@ -133,7 +133,7 @@ const CARDS: [[&str; 7]; 10] = [
     ["drop", "one accent", "pick a colour: Qt, KDE, GTK, kitty, browser,", "the cursor and the login screen follow", "один акцент", "выбери цвет: Qt, KDE, GTK, kitty, браузер,", "курсор и экран входа перекрасятся"],
     ["lock", "login screen", "our own greeter in Rust: the lock screen's", "face; greetd checks the password", "экран входа", "свой, на Rust: лицо экрана блокировки;", "пароль проверяет greetd"],
     ["play", "made for games", "tearing and VRR on neri-niri; while you play", "notifications wait, power goes to max", "для игр", "tearing и VRR на neri-niri; пока играешь,", "уведомления ждут, питание на максимум"],
-    ["folder", "files and player", "xcyshell-files: tabs, split view, trash and the", "file dialog of every app; viewer and player", "файлы и плеер", "xcyshell-files: вкладки, корзина и диалог", "выбора файлов для всех; просмотр, плеер"],
+    ["folder", "files and player", "xcy-files: tabs, split view, trash and the", "file dialog of every app; viewer and player", "файлы и плеер", "xcy-files: вкладки, корзина и диалог", "выбора файлов для всех; просмотр, плеер"],
     ["camera", "screenshots", "area, window or screen; loupe, colour picker,", "pen, arrows, mosaic, numbered badges", "скриншоты", "область, окно или экран; лупа, пипетка,", "перо, стрелки, мозаика, номерки"],
     ["eye", "stream curtain", "viewers of a stream see a frozen, blurred", "screen while you keep working", "шторка стрима", "зрители видят размытый стоп-кадр,", "а ты спокойно работаешь дальше"],
     ["down", "signed updates", "one click or xcyshell update, built from source,", "tags checked by the author's key, rollback", "обновления", "в один клик или xcyshell update, сборка", "из исходников, подпись автора, откат"],

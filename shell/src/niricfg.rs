@@ -672,7 +672,7 @@ mod tests {
             ("QT_QPA_PLATFORMTHEME", "Qt apps take the palette from qt6ct"),
             ("QT_WAYLAND_DISABLE_WINDOWDECORATION", "the compositor and the apps draw the frame, not Qt"),
             ("MOZ_ENABLE_WAYLAND", "Firefox on Wayland (default in new versions, harmless)"),
-            ("GTK_USE_PORTAL", "file dialogs through the portal (xcyshell-files)"),
+            ("GTK_USE_PORTAL", "file dialogs through the portal (xcy-files)"),
             ("GDK_DEBUG", "portals: GTK uses the portal for dialogs"),
             ("PLASMA_INTEGRATION_USE_PORTAL", "KDE apps use the portal for dialogs"),
             ("GDK_BACKEND", "a fallback list (wayland,x11) that GTK parses itself"),

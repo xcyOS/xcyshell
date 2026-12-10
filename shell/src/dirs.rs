@@ -35,7 +35,7 @@ pub fn migrate() {
     let y = xcyshell_dir();
     mv(&cfg.join("yami-shell.json"), &y.join("shell.json"));
     mv(&y.join("modules"), &scripts_dir());
-    // сборка темы SDDM: экран входа — xcyshell-greet с 2.6 (xcyshell-cursor не трогать: это рабочая папка
+    // сборка темы SDDM: экран входа — xcy-login с 2.6 (xcyshell-cursor не трогать: это рабочая папка
     // установщика, installer/login.sh)
     let _ = std::fs::remove_dir_all(xcyshell_px::paths::cache_dir().join("xcyshell/sddm-xcyshell"));
     let _ = std::fs::remove_dir_all(xcyshell_px::paths::cache_dir().join("xcyshell/sddm-yami"));

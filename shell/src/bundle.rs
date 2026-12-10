@@ -154,7 +154,7 @@ const RUNS: &[&str] = &["customBinds", "binds"];
 /// имена файлов до 3.0 → нынешние (старый файл настроек тоже импортируется)
 fn modern_rel(rel: &str) -> String {
     match rel {
-        "xcyshell-files.json" | "yami-files.json" | "yami/files.json" => "xcyshell/files.json".into(),
+        "xcy-files.json" | "yami-files.json" | "yami/files.json" => "xcyshell/files.json".into(),
         _ => match rel.strip_prefix("xcyshell/modules/").or_else(|| rel.strip_prefix("yami/modules/")).or_else(|| rel.strip_prefix("yami/scripts/")) {
             Some(n) => format!("xcyshell/scripts/{n}"),
             None => rel.into(),
@@ -192,7 +192,7 @@ fn risky(b: &Value) -> Vec<String> {
     v
 }
 
-/// files.json xcyshell-files из файла; без --yes терминал остаётся свой: это команда, которую файлы запускают
+/// files.json xcy-files из файла; без --yes терминал остаётся свой: это команда, которую файлы запускают
 fn files_json(incoming: &str, yes: bool) -> Option<String> {
     let mut v: Map<String, Value> = serde_json::from_str::<Value>(incoming).ok()?.as_object()?.clone();
     if !yes {
@@ -750,7 +750,7 @@ mod tests {
         assert_eq!(super::theme_name(" ash/../dark: 2 "), "ashdark 2");
         assert!(super::is_policy("updateRepo"));
         assert!(super::safe_rel("niri/user.kdl") && !super::safe_rel("../x") && !super::safe_rel("/etc/x"));
-        assert_eq!(super::file_kind(&super::modern_rel("xcyshell-files.json")), Some(false));
+        assert_eq!(super::file_kind(&super::modern_rel("xcy-files.json")), Some(false));
         assert_eq!(super::file_kind(&super::modern_rel("xcyshell/modules/w.sh")), Some(true));
         assert_eq!(super::file_kind("autostart/x.desktop"), None);
         assert_eq!(super::file_kind("xcyshell/scripts/../../fish/config.fish"), None);

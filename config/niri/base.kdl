@@ -172,7 +172,7 @@ window-rule {
     match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
     match app-id=r#"^nm-connection-editor$"#
     match app-id=r#"^xdg-desktop-portal"#
-    match app-id=r#"^xcyshell-files-pick$"#
+    match app-id=r#"^xcy-files-pick$"#
     match title=r#"^(Picture-in-Picture|Картинка в картинке)$"#
     // the whole title: a window named «OpenRGB» or a page «Save the date — Firefox» stays tiled
     match title=r#"^(Open|Save|Открыть|Сохранить)( (File|Files|Folder|As|Image)| (файл|файлы|папку|как))?(…|\.\.\.)?$"#
@@ -203,7 +203,7 @@ environment {
     QT_QPA_PLATFORMTHEME "qt6ct"
     QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
     MOZ_ENABLE_WAYLAND "1"
-    // file dialogs through the portal → xcyshell-files (GTK 3/4, Firefox, KDE platform theme)
+    // file dialogs through the portal → xcy-files (GTK 3/4, Firefox, KDE platform theme)
     GTK_USE_PORTAL "1"
     GDK_DEBUG "portals"
     PLASMA_INTEGRATION_USE_PORTAL "1"

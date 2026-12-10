@@ -1,0 +1,2 @@
+{ "api": 1, "id": "xcy-view", "name": "xcyshell View", "requires": "xcy-view",
+  "actions": [ { "title": "просмотр картинок", "keywords": "images viewer pictures photos", "icon": "image", "command": ["xcy-view"] } ] }
