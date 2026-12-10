@@ -816,7 +816,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "neri-agents"
+name = "xcyshell-agents"
 version = "3.4.3"
 dependencies = [
  "async-channel",
@@ -825,7 +825,7 @@ dependencies = [
  "calloop-wayland-source",
  "image",
  "libc",
- "neri-px",
+ "xcyshell-px",
  "serde",
  "serde_json",
  "smithay-client-toolkit",
@@ -835,7 +835,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "neri-dev"
+name = "xcyshell-dev"
 version = "3.4.3"
 dependencies = [
  "ab_glyph",
@@ -845,26 +845,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "neri-game"
+name = "xcyshell-game"
 version = "3.4.3"
 dependencies = [
  "libc",
- "neri-gpu",
- "neri-px",
+ "xcyshell-gpu",
+ "xcyshell-px",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "neri-gpu"
+name = "xcyshell-gpu"
 version = "3.4.3"
 dependencies = [
- "neri-px",
+ "xcyshell-px",
  "serde_json",
 ]
 
 [[package]]
-name = "neri-px"
+name = "xcyshell-px"
 version = "3.3.1"
 dependencies = [
  "ab_glyph",
@@ -881,7 +881,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "neri-shell"
+name = "xcyshelld"
 version = "3.4.3"
 dependencies = [
  "blocking",
@@ -890,9 +890,9 @@ dependencies = [
  "image",
  "libc",
  "miniz_oxide 0.8.9",
- "neri-gpu",
- "neri-px",
- "neri-updates",
+ "xcyshell-gpu",
+ "xcyshell-px",
+ "xcyshell-updates",
  "proptest",
  "serde",
  "serde_json",
@@ -903,7 +903,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "neri-updates"
+name = "xcyshell-updates"
 version = "3.4.3"
 dependencies = [
  "serde",

@@ -1,7 +1,7 @@
--- neri-output: ~/.config/nvim/colors/neri.lua
--- neri: the palette as a Neovim colour scheme: :colorscheme neri
+-- xcyshell-output: ~/.config/nvim/colors/xcyshell.lua
+-- xcyshell: the palette as a Neovim colour scheme: :colorscheme xcyshell
 vim.cmd("highlight clear")
-vim.g.colors_name = "neri"
+vim.g.colors_name = "xcyshell"
 vim.o.termguicolors = true
 
 local c = {

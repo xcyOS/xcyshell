@@ -1,5 +1,5 @@
 // Готовые скрипты для бара и виджетов: файлы лежат в config/scripts и вшиты в бинарь (сеть не
-// нужна, чужой код не скачивается). `neri scripts add NAME` кладёт копию в ~/.config/neri/scripts
+// нужна, чужой код не скачивается). `xcyshell scripts add NAME` кладёт копию в ~/.config/xcyshell/scripts
 // исполняемым файлом; дальше это обычный твой скрипт (plugins.rs): модуль `x:NAME` в настройках → бар
 // и источник виджета «скрипт». Свой файл с тем же именем не трогается.
 // i18n: inline pairs
@@ -30,9 +30,9 @@ pub const ALL: &[(&str, &str)] = &[
     ("moon", include_str!("../../config/scripts/moon")),
 ];
 
-/// строка «# neri-script: …» — что скрипт показывает
+/// строка «# xcyshell-script: …» — что скрипт показывает
 pub fn about(body: &str) -> &str {
-    body.lines().find_map(|l| l.strip_prefix("# neri-script:")).map(str::trim).unwrap_or("")
+    body.lines().find_map(|l| l.strip_prefix("# xcyshell-script:")).map(str::trim).unwrap_or("")
 }
 
 /// положить копию; false — такой файл уже есть (он твой) или записать не вышло
@@ -50,7 +50,7 @@ pub fn add(name: &str) -> Result<(), String> {
     std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())
 }
 
-/// `neri scripts [list | add NAME… | add all]`
+/// `xcyshell scripts [list | add NAME… | add all]`
 pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
     match args {
         [] | ["list"] => {
@@ -60,7 +60,7 @@ pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
                 let mark = if have.iter().any(|h| h == n) { y.ok("✓") } else { y.dim("·") };
                 println!(" {mark} {n:<13} {}", y.dim(crate::i18n::tr(about(body))));
             }
-            println!("   {}", y.dim(&crate::tf!("neri scripts add ИМЯ | all; потом: настройки → бар (x:ИМЯ) или виджеты → скрипт", "neri scripts add NAME | all; then settings → bar (x:NAME) or widgets → script", "neri scripts add NOME | all; depois: configurações → barra (x:NOME) ou widgets → script")));
+            println!("   {}", y.dim(&crate::tf!("xcyshell scripts add ИМЯ | all; потом: настройки → бар (x:ИМЯ) или виджеты → скрипт", "xcyshell scripts add NAME | all; then settings → bar (x:NAME) or widgets → script", "xcyshell scripts add NOME | all; depois: configurações → barra (x:NOME) ou widgets → script")));
             0
         }
         ["add", names @ ..] if !names.is_empty() => {
@@ -80,7 +80,7 @@ pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
         ["check"] => {
             let off = crate::plugins::disabled();
             for n in crate::plugins::scripts() {
-                let line = if off.contains(&n) { y.warn(&crate::tf!("выключен: падал чаще {} раз подряд; включить: neri scripts reset {}", "off: failed {} times in a row; turn it on: neri scripts reset {}", "desligado: falhou {} vezes seguidas; ligar: neri scripts reset {}", crate::plugins::CRASH_LIMIT, n)) } else { y.ok("✓") };
+                let line = if off.contains(&n) { y.warn(&crate::tf!("выключен: падал чаще {} раз подряд; включить: xcyshell scripts reset {}", "off: failed {} times in a row; turn it on: xcyshell scripts reset {}", "desligado: falhou {} vezes seguidas; ligar: xcyshell scripts reset {}", crate::plugins::CRASH_LIMIT, n)) } else { y.ok("✓") };
                 println!(" {n:<20} {line}");
             }
             i32::from(!off.is_empty())
@@ -91,7 +91,7 @@ pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
             0
         }
         _ => {
-            eprintln!(" {} neri scripts [list | add {} | add all]", y.bad("✕"), crate::tf!("ИМЯ", "NAME", "NOME"));
+            eprintln!(" {} xcyshell scripts [list | add {} | add all]", y.bad("✕"), crate::tf!("ИМЯ", "NAME", "NOME"));
             2
         }
     }
@@ -105,7 +105,7 @@ mod tests {
         for (name, body) in super::ALL {
             assert!(crate::plugins::name_ok(name), "{name}");
             assert!(body.starts_with("#!/bin/sh\n"), "{name}: shebang");
-            assert!(!super::about(body).is_empty(), "{name}: no «# neri-script:» line");
+            assert!(!super::about(body).is_empty(), "{name}: no «# xcyshell-script:» line");
             assert!(body.contains("\"text\""), "{name}: prints no JSON text");
             assert!(body.contains("\"interval\""), "{name}: no interval");
         }

@@ -1,16 +1,16 @@
 // Инструменты разработки репозитория (в установку не входят): tools/check.sh, tools/release.sh и
-// tools/readme-shots.sh зовут их как `neri-dev <команда>`.
+// tools/readme-shots.sh зовут их как `xcyshell-dev <команда>`.
 //
-//   neri-dev check-docs [-v]            английские и русские документы — один текст
-//   neri-dev check-i18n [ПАПКА …]       у каждой русской строки есть перевод
-//   neri-dev i18n-todo КОД [ПАПКА]       непереведённые строки языка, по номерам (ПАПКА installer — установщик)
-//   neri-dev i18n-add КОД ФАЙЛ [ПАПКА]   вписать переводы «номер<TAB>текст» в таблицу языка
-//   neri-dev i18n-new РУС АНГЛ --pt ТЕКСТ [--de … --fr … --es … --uk … --pl …]   новая надпись во все таблицы шелла разом
-//   neri-dev readme-art [#акцент]       картинки README
-//   neri-dev changelog ВЕРСИЯ           «Unreleased» становится выпуском
-//   neri-dev nar-hash ПАПКА             sha256 архива NAR (как у nix)
-//   neri-dev flake-lock [МОДУЛИ]        flake.lock: модули по их тегам, без nix
-//   neri-dev shots …                    помощники tools/readme-shots.sh
+//   xcyshell-dev check-docs [-v]            английские и русские документы — один текст
+//   xcyshell-dev check-i18n [ПАПКА …]       у каждой русской строки есть перевод
+//   xcyshell-dev i18n-todo КОД [ПАПКА]       непереведённые строки языка, по номерам (ПАПКА installer — установщик)
+//   xcyshell-dev i18n-add КОД ФАЙЛ [ПАПКА]   вписать переводы «номер<TAB>текст» в таблицу языка
+//   xcyshell-dev i18n-new РУС АНГЛ --pt ТЕКСТ [--de … --fr … --es … --uk … --pl …]   новая надпись во все таблицы шелла разом
+//   xcyshell-dev readme-art [#акцент]       картинки README
+//   xcyshell-dev changelog ВЕРСИЯ           «Unreleased» становится выпуском
+//   xcyshell-dev nar-hash ПАПКА             sha256 архива NAR (как у nix)
+//   xcyshell-dev flake-lock [МОДУЛИ]        flake.lock: модули по их тегам, без nix
+//   xcyshell-dev shots …                    помощники tools/readme-shots.sh
 
 mod art;
 mod docs;
@@ -49,7 +49,7 @@ fn main() {
         Some("shots") => shots::run(rest),
         Some("preview") => preview::run(rest),
         _ => {
-            eprintln!("neri-dev: check-docs [-v] | check-i18n [DIR…] | i18n-todo CODE [DIR|installer] | i18n-add CODE FILE [DIR|installer] | preview TARGET [--theme T] [--lang C] [--watch] [--open] | readme-art [#accent] | changelog VERSION | nar-hash DIR | flake-lock [MODULES] | shots …");
+            eprintln!("xcyshell-dev: check-docs [-v] | check-i18n [DIR…] | i18n-todo CODE [DIR|installer] | i18n-add CODE FILE [DIR|installer] | preview TARGET [--theme T] [--lang C] [--watch] [--open] | readme-art [#accent] | changelog VERSION | nar-hash DIR | flake-lock [MODULES] | shots …");
             2
         }
     });

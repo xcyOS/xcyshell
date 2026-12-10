@@ -1,6 +1,6 @@
-# neri-output: ~/.config/ghostty/themes/neri
-# neri-reload: USR2 ghostty
-# neri: the palette as a ghostty theme; in ~/.config/ghostty/config: theme = neri
+# xcyshell-output: ~/.config/ghostty/themes/xcyshell
+# xcyshell-reload: USR2 ghostty
+# xcyshell: the palette as a ghostty theme; in ~/.config/ghostty/config: theme = xcyshell
 background = {{bg}}
 foreground = {{text}}
 cursor-color = {{accent}}

@@ -1,5 +1,5 @@
 // The translation tables, compressed (docs/adr/0001-binary-size-budget.md: Q2b). The tables stay what people and tools edit — Rust
-// source in src/i18n*.rs, read by neri-dev — but the binary no longer carries them as pairs of pointers: this script reads the same
+// source in src/i18n*.rs, read by xcyshell-dev — but the binary no longer carries them as pairs of pointers: this script reads the same
 // source, writes each table as one deflated blob, and i18n.rs inflates only the language in use (English and Russian need just the
 // ru → en table). A test in i18n.rs checks every pair of every blob against the compiler's own reading of the source tables.
 use std::io::Write;

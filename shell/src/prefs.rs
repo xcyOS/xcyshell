@@ -6,12 +6,12 @@ use crate::config::{self, Settings};
 use crate::font::Fonts;
 
 
-/// пустая папка шаблонов получает пример (выключенный: без строки neri-output он не пишется)
+/// пустая папка шаблонов получает пример (выключенный: без строки xcyshell-output он не пишется)
 pub fn templates_example(d: &std::path::Path) {
     let _ = std::fs::create_dir_all(d);
     let empty = std::fs::read_dir(d).map(|mut r| r.next().is_none()).unwrap_or(false);
     if empty {
-        let ex = "# neri template example: copy this file, put your app's colour config below and add the line\n# «neri-output: ~/.config/APP/colors» (where to write) and, if the app can reload,\n# «neri-reload: USR1 APP». Colours: {{accent}} {{deep}} {{bright}} {{bg}} {{panel}} {{surface}}\n# {{border}} {{text}} {{textDim}} {{textFaint}} {{foreground}} {{background}} {{cursor}} {{color0}}…{{color15}};\n# {{accent.strip}} — without «#», {{accent.rgb}} — «r, g, b». Files ending in .md are skipped.\n";
+        let ex = "# xcyshell template example: copy this file, put your app's colour config below and add the line\n# «xcyshell-output: ~/.config/APP/colors» (where to write) and, if the app can reload,\n# «xcyshell-reload: USR1 APP». Colours: {{accent}} {{deep}} {{bright}} {{bg}} {{panel}} {{surface}}\n# {{border}} {{text}} {{textDim}} {{textFaint}} {{foreground}} {{background}} {{cursor}} {{color0}}…{{color15}};\n# {{accent.strip}} — without «#», {{accent.rgb}} — «r, g, b». Files ending in .md are skipped.\n";
         let _ = std::fs::write(d.join("example.md"), ex);
     }
 }
@@ -20,10 +20,10 @@ pub fn templates_example(d: &std::path::Path) {
 pub fn write_style(s: &Settings) {
     let mut v = s.style_value();
     if let Some(o) = v.as_object_mut() {
-        o.insert("_".into(), "written by neri-shell (settings → look); what one module does differently goes to style.<module>.json".into());
+        o.insert("_".into(), "written by xcyshelld (settings → look); what one module does differently goes to style.<module>.json".into());
     }
     let t = serde_json::to_string_pretty(&v).unwrap_or_default() + "\n";
-    let _ = config::write_atomic(&config::config_dir().join("neri/style.json"), &t);
+    let _ = config::write_atomic(&config::config_dir().join("xcyshell/style.json"), &t);
 }
 
 impl App {
@@ -31,15 +31,15 @@ impl App {
     pub fn settings_changed(&mut self) {
         let s = &self.st.set;
         crate::i18n::set(&s.lang);
-        neri_px::time::set_hour12(s.clock12);
-        neri_px::rtl::set_digits(s.arabic_digits);
-    neri_px::gfx::set_vector_icons(s.vector_icons());
+        xcyshell_px::time::set_hour12(s.clock12);
+        xcyshell_px::rtl::set_digits(s.arabic_digits);
+    xcyshell_px::gfx::set_vector_icons(s.vector_icons());
         if s.font_family() != self.res.font {
             self.res.font = s.font_family();
             self.res.fonts = Fonts::with(&self.res.font);
         }
         // тот же разбор, что у модулей: шелл и модули не могут разойтись во внешности
-        self.st.t = neri_px::look::Look::from_json(&s.style_value(), Some(s.light)).theme;
+        self.st.t = xcyshell_px::look::Look::from_json(&s.style_value(), Some(s.light)).theme;
         crate::prefs::write_style(s);
         // уход карточек уведомлений (настройки → анимации)
         self.st.notifs.leave_s = crate::notif::leave_s(s);
@@ -146,7 +146,7 @@ impl App {
             self.set_mtime = m;
             let s = Settings::load();
             if s != self.st.set {
-                // правка извне (своя тема, neri config set, руками): шрифты и курсор программ
+                // правка извне (своя тема, xcyshell config set, руками): шрифты и курсор программ
                 // recolor перекрашивает сам только со сменой палитры — их входы сверяем отдельно
                 let fonts = |s: &Settings| (s.font_ui.clone(), s.font_mono.clone(), s.font_pt, s.font_size, s.browser_font, s.browser_menus);
                 let cursor = |s: &Settings| (s.cursor.clone(), s.cursor_size);
@@ -167,7 +167,7 @@ impl App {
         }
     }
 
-    /// палитра для остальных программ; neri-shell recolor перекрашивает их и рисует обои
+    /// палитра для остальных программ; xcyshelld recolor перекрашивает их и рисует обои
     pub fn write_palette(&mut self) {
         let j = self.st.t.palette_json();
         if j == self.palette_written {
@@ -213,7 +213,7 @@ impl App {
     }
 
     /// пиксельность одним ползунком (настройки → вид): шрифты шелла, файлов, просмотра и программ,
-    /// пиксельные значки и курсор. 3 — всё пиксельное (как по умолчанию), 2 — только neri (GTK и Qt
+    /// пиксельные значки и курсор. 3 — всё пиксельное (как по умолчанию), 2 — только xcyshell (GTK и Qt
     /// гладкие), 1 — мягче (пиксельные только панели шелла), 0 — гладко везде
     pub fn set_pixel_level(&mut self, lvl: usize) {
         if lvl == crate::settabs::pixel_level(&self.st.set) {
@@ -221,13 +221,13 @@ impl App {
         }
         let (shell, apps, ui, icons, cursor) = match lvl {
             0 => ("sans", "sans", "sans", false, "system"),
-            1 => ("", "sans", "sans", false, "neri"),
-            2 => ("", "", "sans", true, "neri"),
-            _ => ("", "", "", true, "neri"),
+            1 => ("", "sans", "sans", false, "xcyshell"),
+            2 => ("", "", "sans", true, "xcyshell"),
+            _ => ("", "", "", true, "xcyshell"),
         };
         let s = &mut self.st.set;
-        // свой набор курсоров (не neri и не system) ползунок не трогает: его выбрали руками
-        let cursor = if matches!(s.cursor.as_str(), "neri" | "system" | "") { cursor } else { s.cursor.as_str() }.to_string();
+        // свой набор курсоров (не xcyshell и не system) ползунок не трогает: его выбрали руками
+        let cursor = if matches!(s.cursor.as_str(), "xcyshell" | "system" | "") { cursor } else { s.cursor.as_str() }.to_string();
         let (ui_new, cur_new) = (s.font_ui != ui, s.cursor != cursor);
         s.font_shell = shell.into();
         s.font_files = apps.into();
@@ -289,9 +289,9 @@ impl App {
         self.st.plugins.sync(&on_bar, &self.tx);
     }
 
-    /// rules.kdl и neri.kdl — только если другие: каждая запись — перечитывание конфига niri
+    /// rules.kdl и xcyshell.kdl — только если другие: каждая запись — перечитывание конфига niri
     pub fn write_fx(&mut self) {
-        crate::niricfg::write_neri(&self.st.set);
+        crate::niricfg::write_xcyshell(&self.st.set);
         let p = crate::dirs::niri_dir().join("rules.kdl");
         let text = self.st.set.fx_kdl(crate::niri::config_level(self.st.niri.level), self.st.curtain.is_some());
         if std::fs::read_to_string(&p).ok().as_deref() != Some(text.as_str()) {
@@ -383,17 +383,17 @@ pub fn settings_get_f32(s: &Settings, key: &str) -> f32 {
     }
 }
 
-/// kitty снова в цветах палитры: наш neri.conf рядом и одна строка include в конце kitty.conf (как у
+/// kitty снова в цветах палитры: наш xcyshell.conf рядом и одна строка include в конце kitty.conf (как у
 /// установщика); остальной kitty.conf — человека
 pub fn kitty_attach() {
     let dir = config::config_dir().join("kitty");
     let _ = std::fs::create_dir_all(&dir);
-    let _ = config::write_atomic(&dir.join("neri.conf"), include_str!("../../config/kitty/neri.conf"));
+    let _ = config::write_atomic(&dir.join("xcyshell.conf"), include_str!("../../config/kitty/xcyshell.conf"));
     let conf = dir.join("kitty.conf");
     let t = std::fs::read_to_string(&conf).unwrap_or_default();
-    if !t.lines().any(|l| l.trim() == "include neri.conf") {
+    if !t.lines().any(|l| l.trim() == "include xcyshell.conf") {
         let sep = if t.is_empty() || t.ends_with('\n') { "" } else { "\n" };
-        let text = format!("{t}{sep}\n# NERI: settings → color → apps → kitty off takes this line out\ninclude neri.conf\n");
+        let text = format!("{t}{sep}\n# XCYSHELL: settings → color → apps → kitty off takes this line out\ninclude xcyshell.conf\n");
         // ссылка (stow, Home Manager) остаётся ссылкой: пишем сквозь неё, а не подменяем файлом
         let _ = if conf.is_symlink() { std::fs::write(&conf, text) } else { config::write_atomic(&conf, &text) };
     }

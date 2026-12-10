@@ -1,10 +1,10 @@
-// Действия панелей шелла. Сам немедленный UI (кнопки, поля, зоны) — общий, в neri-px:
+// Действия панелей шелла. Сам немедленный UI (кнопки, поля, зоны) — общий, в xcyshell-px:
 // им же рисуют файловый менеджер и диалоги.
 
-pub use neri_px::ui::{Cur, Field, Tone};
+pub use xcyshell_px::ui::{Cur, Field, Tone};
 
-pub type Ui<'a, 'b> = neri_px::ui::Ui<'a, 'b, Act>;
-pub type Zone = neri_px::ui::Zone<Act>;
+pub type Ui<'a, 'b> = xcyshell_px::ui::Ui<'a, 'b, Act>;
+pub type Zone = xcyshell_px::ui::Zone<Act>;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Act {
@@ -277,7 +277,7 @@ impl Act {
     }
 }
 
-impl neri_px::ui::Action for Act {
+impl xcyshell_px::ui::Action for Act {
     fn block() -> Self {
         Act::Block
     }

@@ -1,5 +1,5 @@
 [package]
-name = "neri-shell"
+name = "xcyshelld"
 version = "3.4.3"
 edition = "2021"
 publish = false
@@ -10,26 +10,27 @@ categories = ["gui"]
 license = "MIT"
 
 [[bin]]
-name = "neri-shell"
+name = "xcyshelld"
 path = "src/main.rs"
 
 [features]
 # Accessibility (screen reader over AT-SPI) is part of a complete desktop: on by default; it costs disk (about 2 MB of code, paged out), nothing at idle
 # (the adapter is created only when a screen reader switches accessibility on and the settings window opens)
-default = ["a11y"]
+# xcyOS: xbps owns upgrades, so the built-in updater is off (package-managed) by default.
+default = ["a11y", "package-managed"]
 # Package managers own upgrades; disable the CLI/GUI updater and scheduled checks.
 package-managed = []
 # Screen-reader support: the accessibility tree of the shell windows over AT-SPI (src/a11y.rs).
-a11y = ["neri-px/a11y"]
+a11y = ["xcyshell-px/a11y"]
 
 [dependencies]
 # the translation tables are inflated at run time (i18n.rs) and deflated by build.rs: already in the tree through png
 miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
 # the drawing library lives here (px/); the modules take it by the tag px-vX.Y.Z of this repository
-neri-px = { path = "px" }
-neri-gpu = { path = "gpu" }
-# the update model (plan UPD): the shell reads what neri-updates writes; the readers themselves run in that program
-neri-updates = { path = "updates" }
+xcyshell-px = { path = "px" }
+xcyshell-gpu = { path = "gpu" }
+# the update model (plan UPD): the shell reads what xcyshell-updates writes; the readers themselves run in that program
+xcyshell-updates = { path = "updates" }
 smithay-client-toolkit = "0.20"
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }

@@ -1,0 +1,2 @@
+{ "api": 1, "id": "xcyshell-files", "name": "xcyshell Files", "requires": "xcyshell-files",
+  "actions": [ { "title": "файлы: новое окно", "keywords": "files file manager folder browse", "icon": "folder", "command": ["xcyshell-files"] } ] }

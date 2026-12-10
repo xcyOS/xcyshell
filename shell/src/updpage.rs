@@ -1,21 +1,21 @@
 // Обновления — одна страница (план UPD, шаг 3, specs/UPDATES-REBUILD.md): медуза и одна фраза сверху, одна главная кнопка,
-// ниже четыре свёрнутые группы (Neri, приложения, система, прошивки), ещё ниже — «дополнительно» (канал, подписи, откат).
-// Что ждёт обновления, знает отдельная программа neri-updates (PackageKit, Flatpak, fwupd): шелл запускает её в нити и
+// ниже четыре свёрнутые группы (xcyshell, приложения, система, прошивки), ещё ниже — «дополнительно» (канал, подписи, откат).
+// Что ждёт обновления, знает отдельная программа xcyshell-updates (PackageKit, Flatpak, fwupd): шелл запускает её в нити и
 // читает её ответ, сам с менеджером пакетов не говорит — транзакция может идти минутами, а бар не должен ждать.
 
 use crate::app::{App, Msg, SKind, State};
 use crate::font::{self, PX};
 use crate::gfx::R;
 use crate::ui::{Act, Cur, Tone, Ui};
-use neri_updates::model::{Group, Kind, UpdState};
+use xcyshell_updates::model::{Group, Kind, UpdState};
 use calloop::channel::Sender;
 
 #[derive(Default)]
 pub struct Ups {
-    /// последний ответ neri-updates
+    /// последний ответ xcyshell-updates
     pub state: Option<UpdState>,
     pub checking: bool,
-    /// neri-updates не запустился (нет программы, сломанный ответ)
+    /// xcyshell-updates не запустился (нет программы, сломанный ответ)
     pub err: Option<String>,
     /// раскрытая группа
     pub open: Option<Group>,
@@ -29,7 +29,7 @@ pub struct Ups {
     pub confirm_reboot: Option<std::time::Instant>,
 }
 
-/// одна команда neri-updates в нити (скачать, поставить на перезапуск, отменить), потом новый ответ для страницы
+/// одна команда xcyshell-updates в нити (скачать, поставить на перезапуск, отменить), потом новый ответ для страницы
 pub fn run(st: &mut State, tx: Sender<Msg>, args: &'static [&'static str]) {
     if st.ups.applying {
         return;
@@ -43,9 +43,9 @@ pub fn run(st: &mut State, tx: Sender<Msg>, args: &'static [&'static str]) {
     });
 }
 
-/// спросить neri-updates в нити; refresh — сначала освежить списки пакетов (кнопка «проверить»)
+/// спросить xcyshell-updates в нити; refresh — сначала освежить списки пакетов (кнопка «проверить»)
 pub fn start(st: &mut State, tx: Sender<Msg>, refresh: bool) {
-    let now = neri_px::time::unix_now();
+    let now = xcyshell_px::time::unix_now();
     let u = &mut st.ups;
     if u.checking || (!refresh && u.state.is_some() && now.saturating_sub(u.asked) < 600) {
         return;
@@ -58,12 +58,12 @@ pub fn start(st: &mut State, tx: Sender<Msg>, refresh: bool) {
 }
 
 fn exe() -> Option<std::path::PathBuf> {
-    neri_px::paths::find_exe("neri-updates")
+    xcyshell_px::paths::find_exe("xcyshell-updates")
 }
 
-/// один запуск neri-updates; его JSON — и при ошибке проверки (тогда в нём error)
+/// один запуск xcyshell-updates; его JSON — и при ошибке проверки (тогда в нём error)
 fn ask(refresh: bool) -> Result<UpdState, String> {
-    let Some(e) = exe() else { return Err(crate::i18n::tr("neri-updates не установлен").to_string()) };
+    let Some(e) = exe() else { return Err(crate::i18n::tr("xcyshell-updates не установлен").to_string()) };
     let mut args = vec!["check", "--json"];
     if !refresh {
         args.push("--no-refresh");
@@ -86,12 +86,12 @@ pub fn apply_apps(st: &mut State, tx: Sender<Msg>) {
     });
 }
 
-/// карточка «готовы обновления» (своя, не карточка выпуска Neri)
+/// карточка «готовы обновления» (своя, не карточка выпуска xcyshell)
 pub const NOTE_ID: u32 = 9_400_002;
 
 /// когда была последняя карточка (секунды): не чаще раза в сутки, и это переживает перезапуск шелла
 fn noted_path() -> std::path::PathBuf {
-    neri_px::paths::state_dir().join("updates-noted")
+    xcyshell_px::paths::state_dir().join("updates-noted")
 }
 
 /// стоит ли сказать карточкой: что-то новое (стало больше или есть защита) и сутки с прошлой карточки
@@ -113,16 +113,16 @@ impl App {
         match r {
             Ok(s) => {
                 let last: u64 = std::fs::read_to_string(noted_path()).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
-                let t = neri_px::time::unix_now();
+                let t = xcyshell_px::time::unix_now();
                 // страница открыта — человек и так видит; иначе одна карточка в сутки
                 let page_open = self.st.modal == Some(crate::app::Modal::Settings) && self.st.stab == "updates";
                 if !page_open && worth_a_note(before.as_ref(), &s, last, t) {
-                    let _ = std::fs::create_dir_all(neri_px::paths::state_dir());
+                    let _ = std::fs::create_dir_all(xcyshell_px::paths::state_dir());
                     let _ = std::fs::write(noted_path(), t.to_string());
                     let body = if s.summary.security > 0 { crate::tf!("исправлений защиты: {}", "security fixes: {}", "correções de segurança: {}", s.summary.security) } else { String::new() };
                     let n = crate::dbus::Incoming {
                         id: NOTE_ID,
-                        app: "neri-update".into(),
+                        app: "xcyshell-update".into(),
                         icon: String::new(),
                         summary: crate::tf!("готово обновлений: {}", "{} updates are ready", "{} atualizações prontas", s.summary.total),
                         body,
@@ -150,7 +150,7 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use neri_updates::model::{summarize, Item};
+    use xcyshell_updates::model::{summarize, Item};
 
     fn st(n: usize, security: bool) -> UpdState {
         let items: Vec<Item> = (0..n).map(|i| Item { group: Group::System, name: format!("p{i}"), version: "1".into(), kind: if security && i == 0 { Kind::Security } else { Kind::Normal }, from: String::new(), id: String::new() }).collect();
@@ -169,7 +169,7 @@ mod tests {
     }
 }
 
-/// медуза (знак Neri, своя, из пикселей): купол и щупальца, 12×12 клеток; «#» — акцент, «+» — свечение, «.» — темнее
+/// медуза (знак xcyshell, своя, из пикселей): купол и щупальца, 12×12 клеток; «#» — акцент, «+» — свечение, «.» — темнее
 const JELLY: [&str; 12] = ["   ######   ", "  #++++++#  ", " #++++++++# ", " #+.++++.+# ", " ########## ", "  # #  # #  ", "  # #  # #  ", "  #  # #  # ", "   # #  #   ", "   #  # #   ", "  #   #  #  ", "      #     "];
 
 fn jelly(ui: &mut Ui, x: i32, y: i32, k: i32) {
@@ -187,9 +187,9 @@ fn jelly(ui: &mut Ui, x: i32, y: i32, k: i32) {
     }
 }
 
-const GROUPS: [(Group, &str, &str, &str); 4] = [(Group::Desktop, "Neri", "grid", "ups_open_desktop"), (Group::Apps, "программы", "tile", "ups_open_apps"), (Group::System, "система", "gear", "ups_open_system"), (Group::Firmware, "прошивки", "cpu", "ups_open_firmware")];
+const GROUPS: [(Group, &str, &str, &str); 4] = [(Group::Desktop, "xcyshell", "grid", "ups_open_desktop"), (Group::Apps, "программы", "tile", "ups_open_apps"), (Group::System, "система", "gear", "ups_open_system"), (Group::Firmware, "прошивки", "cpu", "ups_open_firmware")];
 
-/// сколько в группе и коротко кто: «Firefox, Discord +3»; Neri — из своего обновителя (подписанные выпуски)
+/// сколько в группе и коротко кто: «Firefox, Discord +3»; xcyshell — из своего обновителя (подписанные выпуски)
 fn group_line(st: &State, g: Group) -> (usize, String) {
     if g == Group::Desktop {
         return match st.upd.info.as_ref().filter(|i| i.available && i.err.is_empty()) {
@@ -253,7 +253,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let bw = (b.w - 12) / 2;
     let (prepared, scheduled) = u.state.as_ref().map(|s| (s.prepared, s.scheduled)).unwrap_or((false, false));
     if scheduled {
-        // всё готово: ставится при следующем перезапуске; перезапуск — только вторым щелчком, сам Neri не перезапускает
+        // всё готово: ставится при следующем перезапуске; перезапуск — только вторым щелчком, сам xcyshell не перезапускает
         let sure = u.confirm_reboot.is_some_and(|t| t.elapsed().as_secs() < 5);
         ui.button(R::new(b.x, by, bw, 30), if sure { "точно перезапустить?" } else { "перезапустить сейчас" }, "reboot", Tone::Primary, sure, !busy, Act::SCycle("ups_reboot"));
     } else if prepared && (has(Group::System) || has(Group::Firmware)) {
@@ -289,7 +289,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
         ui.cv.text_in(ui.f, PX, R::new(b.x, y - 4, b.w, 18), l, t.ok);
         y += 20;
     }
-    // «обновляю…» — только когда ниже нет хода установки самой Neri (он говорит то же подробнее)
+    // «обновляю…» — только когда ниже нет хода установки самой xcyshell (он говорит то же подробнее)
     if u.applying || (st.upd.busy.is_some() && u.advanced) {
         ui.cv.text_in(ui.f, PX, R::new(b.x, y - 8, b.w, 18), crate::i18n::tr("обновляю…"), t.red);
         y += 14;
@@ -320,13 +320,13 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
             y = list(ui, st, g, R::new(b.x + 30, y, b.w - 30, (b.bottom() - 70 - y).clamp(40, 200)));
         }
     }
-    // ── Neri сама: ход установки, итог и отказ подписи видны здесь, а не только под «дополнительно» ──
+    // ── xcyshell сама: ход установки, итог и отказ подписи видны здесь, а не только под «дополнительно» ──
     if !u.advanced {
         let nu = &st.upd;
         let sig_bad = nu.info.as_ref().filter(|i| i.available && i.err.is_empty() && nu.busy.is_none() && nu.done.is_none()).filter(|i| !i.sig_ok(&st.set.update_verify));
         if let Some(p) = &nu.busy {
             let (step, name) = crate::upinstall::step_of(p);
-            let line = crate::tf!("Neri: ставлю — {}", "Neri: installing — {}", "Neri: instalando — {}", name);
+            let line = crate::tf!("xcyshell: ставлю — {}", "xcyshell: installing — {}", "xcyshell: instalando — {}", name);
             let line = ui.f.elide(PX, &line, b.w);
             ui.cv.text_in(ui.f, PX, R::new(b.x, y, b.w, 18), &line, t.red);
             let v = match step {
@@ -340,12 +340,12 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
                 y += 128;
             }
         } else if let Some((ok, txt)) = &nu.done {
-            let line = ui.f.elide(PX, &format!("Neri: {txt}"), b.w);
+            let line = ui.f.elide(PX, &format!("xcyshell: {txt}"), b.w);
             ui.cv.text_in(ui.f, PX, R::new(b.x, y, b.w, 18), &line, if *ok { t.ok } else { t.warn });
             y += 24;
         } else if let Some(i) = sig_bad {
-            // «обновить сейчас» молча пропускала Neri при плохой подписи: теперь это сказано, и есть кнопка «всё равно»
-            let line = crate::tf!("Neri {}: подпись не проходит ({}) — не ставлю", "Neri {}: the signature does not pass ({}) — not installing", "Neri {}: a assinatura não confere ({}) — não instalo", i.latest, crate::update::sig_text(&i.sig));
+            // «обновить сейчас» молча пропускала xcyshell при плохой подписи: теперь это сказано, и есть кнопка «всё равно»
+            let line = crate::tf!("xcyshell {}: подпись не проходит ({}) — не ставлю", "xcyshell {}: the signature does not pass ({}) — not installing", "xcyshell {}: a assinatura não confere ({}) — não instalo", i.latest, crate::update::sig_text(&i.sig));
             let line = ui.f.elide(PX, &line, b.w);
             ui.cv.text_in(ui.f, PX, R::new(b.x, y, b.w, 18), &line, t.warn);
             let label = if nu.confirm_force { "точно? ещё раз" } else { "ставить всё равно" };
@@ -374,8 +374,8 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
         // «что-то сломалось?»: что делать и чем это не является (откат всей системы одной кнопкой не обещается)
         let snap = u.state.as_ref().and_then(|s| s.snapshot);
         let how = match snap {
-            Some(n) => crate::tf!("что-то сломалось? «откатить» ниже возвращает прежнюю версию Neri (не раньше Neri 3.4). Файлы системы — из снимка №{n}: sudo snapper -c root undochange {n}..0 /путь. Загрузить систему из снимка целиком кнопкой нельзя", "something broke? «roll back» below brings back the previous Neri (not earlier than Neri 3.4). System files come back from snapshot {n}: sudo snapper -c root undochange {n}..0 /path. Booting a whole snapshot is not a button", "algo quebrou? «reverter» abaixo traz de volta o Neri anterior (não antes do Neri 3.4). Os arquivos do sistema voltam do snapshot {n}: sudo snapper -c root undochange {n}..0 /caminho. Iniciar um snapshot inteiro não é um botão").replace("{n}", &n.to_string()),
-            None => crate::tf!("что-то сломалось? «откатить» ниже возвращает прежнюю версию Neri (не раньше Neri 3.4). Для системы снимков нет: с snapper (btrfs) перед обновлением делается снимок", "something broke? «roll back» below brings back the previous Neri (not earlier than Neri 3.4). The system has no snapshot here: with snapper (btrfs) one is taken before an update", "algo quebrou? «reverter» abaixo traz de volta o Neri anterior (não antes do Neri 3.4). O sistema não tem snapshot aqui: com o snapper (btrfs) um é feito antes de atualizar"),
+            Some(n) => crate::tf!("что-то сломалось? «откатить» ниже возвращает прежнюю версию xcyshell (не раньше xcyshell 3.4). Файлы системы — из снимка №{n}: sudo snapper -c root undochange {n}..0 /путь. Загрузить систему из снимка целиком кнопкой нельзя", "something broke? «roll back» below brings back the previous xcyshell (not earlier than xcyshell 3.4). System files come back from snapshot {n}: sudo snapper -c root undochange {n}..0 /path. Booting a whole snapshot is not a button", "algo quebrou? «reverter» abaixo traz de volta o xcyshell anterior (não antes do xcyshell 3.4). Os arquivos do sistema voltam do snapshot {n}: sudo snapper -c root undochange {n}..0 /caminho. Iniciar um snapshot inteiro não é um botão").replace("{n}", &n.to_string()),
+            None => crate::tf!("что-то сломалось? «откатить» ниже возвращает прежнюю версию xcyshell (не раньше xcyshell 3.4). Для системы снимков нет: с snapper (btrfs) перед обновлением делается снимок", "something broke? «roll back» below brings back the previous xcyshell (not earlier than xcyshell 3.4). The system has no snapshot here: with snapper (btrfs) one is taken before an update", "algo quebrou? «reverter» abaixo traz de volta o xcyshell anterior (não antes do xcyshell 3.4). O sistema não tem snapshot aqui: com o snapper (btrfs) um é feito antes de atualizar"),
         };
         let hh = ui.wrap(PX, R::new(b.x + 22, y + 30, b.w - 22, 80), &how, t.text_dim, 4);
         // то, что было страницей «рабочий стол»: версия, канал, подписи, сама ли проверяет, откат (листается вместе со страницей)

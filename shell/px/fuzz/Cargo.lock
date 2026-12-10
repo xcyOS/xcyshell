@@ -270,7 +270,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "neri-px"
+name = "xcyshell-px"
 version = "3.3.0"
 dependencies = [
  "ab_glyph",
@@ -283,11 +283,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "neri-px-fuzz"
+name = "xcyshell-px-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
- "neri-px",
+ "xcyshell-px",
  "serde_json",
 ]
 

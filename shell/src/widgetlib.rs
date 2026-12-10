@@ -1,5 +1,5 @@
 // Личная библиотека дизайнов виджетов (WE-T1/T2, specs/WIDGET-ECOSYSTEM.md). Встроенные дизайны (widgetkind::Kind::designs) только читаются; свои
-// дизайны лежат отдельными файлами в ~/.config/neri/designs/*.json: «сохранить как новый» никогда не пишет в чужой файл и не заменяет существующий
+// дизайны лежат отдельными файлами в ~/.config/xcyshell/designs/*.json: «сохранить как новый» никогда не пишет в чужой файл и не заменяет существующий
 // (имя файла и имя дизайна всегда новые), оригинал остаётся как был. Файл версионный (schema), помнит, от чего пошёл (parent) и хранит настройки
 // виджета целиком — вид, дизайн, размер, цвет, подложку, переключатели; позиция и номер при добавлении на стол берутся новые.
 
@@ -31,7 +31,7 @@ impl Default for Design {
 }
 
 pub fn dir() -> PathBuf {
-    neri_px::paths::config_dir().join("neri").join("designs")
+    xcyshell_px::paths::config_dir().join("xcyshell").join("designs")
 }
 
 /// короткое имя для файла: латиница, цифры и «-»; остальное — в «-»
@@ -133,14 +133,14 @@ pub fn import_in(dir: &Path, text: &str, source: &str) -> Result<Design, String>
     }
     let mut d: Design = serde_json::from_str(text).map_err(|e| format!("not a design file: {e}"))?;
     if d.schema == 0 || d.schema > SCHEMA {
-        return Err(format!("a design of schema {} (this neri reads up to {SCHEMA})", d.schema));
+        return Err(format!("a design of schema {} (this xcyshell reads up to {SCHEMA})", d.schema));
     }
     let Some(k) = crate::widgetkind::get(&d.widget.kind) else { return Err(format!("unknown widget kind «{}»", d.widget.kind)) };
     if d.widget.kind == "script" {
         return Err("designs of script widgets are not imported: a script is code".into());
     }
     if !d.widget.design.is_empty() && !k.designs.iter().any(|x| x.0 == d.widget.design) {
-        return Err(format!("the widget kind «{}» has no design «{}» in this neri", k.id, d.widget.design));
+        return Err(format!("the widget kind «{}» has no design «{}» in this xcyshell", k.id, d.widget.design));
     }
     if !d.widget.panel.is_empty() && !crate::widgetpanel::valid_style(&d.widget.panel) {
         return Err(format!("unknown background style «{}»", d.widget.panel));
@@ -204,7 +204,7 @@ mod tests {
     use super::*;
 
     fn tmp(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("neri-widgetlib-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("xcyshell-widgetlib-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -303,12 +303,12 @@ mod tests {
     }
 
     #[test]
-    fn the_library_lives_in_the_neri_config_folder() {
-        assert!(dir().ends_with("neri/designs"), "{}", dir().display());
+    fn the_library_lives_in_the_xcyshell_config_folder() {
+        assert!(dir().ends_with("xcyshell/designs"), "{}", dir().display());
     }
 }
 
-/// `neri design list | import FILE|https://… | export ID`
+/// `xcyshell design list | import FILE|https://… | export ID`
 pub fn cli(args: &[&str]) -> i32 {
     match args.first().copied() {
         Some("list") | None => {
@@ -355,7 +355,7 @@ pub fn cli(args: &[&str]) -> i32 {
         }
         Some("export") => {
             let Some(id) = args.get(1) else {
-                eprintln!("design export: the id from `neri design list`");
+                eprintln!("design export: the id from `xcyshell design list`");
                 return 2;
             };
             match all().into_iter().find(|d| d.id == *id) {
@@ -370,7 +370,7 @@ pub fn cli(args: &[&str]) -> i32 {
             }
         }
         _ => {
-            eprintln!("neri design list | import FILE|https://… | export ID");
+            eprintln!("xcyshell design list | import FILE|https://… | export ID");
             2
         }
     }

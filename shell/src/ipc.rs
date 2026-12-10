@@ -1,4 +1,4 @@
-// Команды шеллу: `neri-shell msg launcher` → сокет $XDG_RUNTIME_DIR/neri-shell.sock.
+// Команды шеллу: `xcyshelld msg launcher` → сокет $XDG_RUNTIME_DIR/xcyshelld.sock.
 // Ими пользуются бинды niri. Второй экземпляр шелла сюда же и упирается — и выходит.
 // Безопасность: сокет 0600, говорим только с процессами своего пользователя (SO_PEERCRED),
 // строка не длиннее 4 КБ и ждём её не дольше 2 с — зависший клиент не заткнёт шелл.
@@ -14,11 +14,11 @@ use std::path::PathBuf;
 
 pub fn path() -> PathBuf {
     let dir = std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| format!("/run/user/{}", unsafe { libc::getuid() }));
-    PathBuf::from(dir).join("neri-shell.sock")
+    PathBuf::from(dir).join("xcyshelld.sock")
 }
 
 /// команда шеллу; true — шелл её принял (ответил). Ответа ждём не дольше 5 с: зависший шелл
-/// не должен вешать установщик и `neri update`
+/// не должен вешать установщик и `xcyshell update`
 pub fn send(cmd: &str) -> bool {
     match UnixStream::connect(path()) {
         Ok(mut s) => {
@@ -37,7 +37,7 @@ pub fn send(cmd: &str) -> bool {
 pub fn serve(tx: Sender<Msg>) {
     let p = path();
     if UnixStream::connect(&p).is_ok() {
-        eprintln!("{}", crate::tf!("neri-shell уже запущен", "neri-shell is already running", "neri-shell já está em execução"));
+        eprintln!("{}", crate::tf!("xcyshelld уже запущен", "xcyshelld is already running", "xcyshelld já está em execução"));
         std::process::exit(0);
     }
     let _ = std::fs::remove_file(&p);
@@ -138,7 +138,7 @@ impl crate::app::App {
             // «жив ли шелл» для install.sh и deploy.sh: ответ сокета, ничего не делает
             "ping" => {}
             "restart" => self.restart = true,
-            // тестовый вход (testdrive.rs): работает только с NERI_TEST_IPC=1
+            // тестовый вход (testdrive.rs): работает только с XCYSHELL_TEST_IPC=1
             c if c.starts_with("t:") => self.test_cmd(&c[2..]),
             c if self.update_ipc(c) => {}
             // медиаклавиши и бар: команда показанному плееру; player — другой плеер (#24)
@@ -148,17 +148,17 @@ impl crate::app::App {
                 _ => {}
             },
             c if c.starts_with("settings ") => self.open_settings_tab(c[9..].trim()),
-            // снимает отдельная программа: второй запуск закрывает открытый оверлей (neri-shot)
+            // снимает отдельная программа: второй запуск закрывает открытый оверлей (xcyshell-shot)
             c if c == "screenshot" || c.starts_with("screenshot ") => {
                 if self.st.locked {
                     return;
                 }
-                if !crate::proc::have("neri-shot") {
-                    self.toast_note("скриншоты не установлены", "модуль neri-shot ставится из первой настройки: neri setup");
+                if !crate::proc::have("xcyshell-shot") {
+                    self.toast_note("скриншоты не установлены", "модуль xcyshell-shot ставится из первой настройки: xcyshell setup");
                     return;
                 }
                 self.close_all();
-                let mut a = vec!["neri-shot".to_string()];
+                let mut a = vec!["xcyshell-shot".to_string()];
                 let mut w = c.split_whitespace().skip(1);
                 a.push(w.next().unwrap_or("area").to_string());
                 if let Some(d) = w.next() {
@@ -184,7 +184,7 @@ impl crate::app::App {
         }
     }
 
-    /// настройки на вкладке (`neri open settings:keys`, карточка обновления)
+    /// настройки на вкладке (`xcyshell open settings:keys`, карточка обновления)
     pub fn open_settings_tab(&mut self, tab: &str) {
         let Some(t) = crate::settings::find(tab).map(|x| x.id) else { return };
         self.st.stab = t;

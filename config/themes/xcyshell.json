@@ -1,0 +1,24 @@
+{
+  "format": "xcyshell-bundle",
+  "version": 1,
+  "kind": "theme",
+  "xcyshell": "3.0.0",
+  "name": "xcyshell",
+  "keepWallpaper": true,
+  "settings": {
+    "preset": "xcyshell",
+    "corners": "notch",
+    "radius": -1,
+    "shadow": "soft",
+    "fontShell": "sans",
+    "fontFiles": "sans",
+    "fontView": "sans",
+    "fontUi": "sans",
+    "fontMono": "",
+    "iconPixel": true,
+    "iconStyle": "normal",
+    "cursor": "xcyshell",
+    "reveal": "dither",
+    "revealGrain": 1
+  }
+}

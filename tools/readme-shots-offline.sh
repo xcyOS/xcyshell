@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # The README pictures (.github/assets), made without touching your desktop: every picture is the real drawing code of the shell and
 # the apps (`shot` in each program) with made-up data, so no window, title or file of yours gets in. The desktop picture is
-# those panels placed on a plain pixel wallpaper. English and Russian. Needs the release builds of neri-shell, neri-files and
-# the modules next to this tree (NERI_MODULES_DIR, default ../neri-modules).
+# those panels placed on a plain pixel wallpaper. English and Russian. Needs the release builds of xcyshelld, xcyshell-files and
+# the modules next to this tree (XCYSHELL_MODULES_DIR, default ../xcyshell-modules).
 #   tools/readme-shots-offline.sh
 # (tools/readme-shots.sh does the same from a live session and needs the ash palette; this one does not.)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MODS="${NERI_MODULES_DIR:-$ROOT/../neri-modules}"
-SH="$ROOT/shell/target/release/neri-shell"
-FILES="${NERI_FILES_BIN:-$ROOT/../neri-files/target/release/neri-files}"
+MODS="${XCYSHELL_MODULES_DIR:-$ROOT/../xcyshell-modules}"
+SH="$ROOT/shell/target/release/xcyshelld"
+FILES="${XCYSHELL_FILES_BIN:-$ROOT/../xcyshell-files/target/release/xcyshell-files}"
 bin() { local m=$1; local p="$MODS/$m/target/release/$m"; [[ -x $p ]] || p="$ROOT/../$m/target/release/$m"; [[ -x $p ]] && printf '%s' "$p" || { echo "readme-shots-offline: no $m binary: build it first" >&2; exit 1; }; }
 for b in "$SH" "$FILES"; do [[ -x $b ]] || { echo "readme-shots-offline: no $b: build it first" >&2; exit 1; }; done
-VIEW="$(bin neri-view)" SHOT="$(bin neri-shot)" GREET="$(bin neri-greet)"
+VIEW="$(bin xcyshell-view)" SHOT="$(bin xcyshell-shot)" GREET="$(bin xcyshell-greet)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/home"

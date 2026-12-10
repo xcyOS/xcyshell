@@ -1,13 +1,13 @@
 [package]
-name = "neri-dev"
+name = "xcyshell-dev"
 version = "3.4.3"
 edition = "2021"
-description = "Developer tools of the neri repository: documentation and translation checks, README pictures"
+description = "Developer tools of the xcyshell repository: documentation and translation checks, README pictures"
 license = "MIT"
 publish = false
 
 [[bin]]
-name = "neri-dev"
+name = "xcyshell-dev"
 path = "src/main.rs"
 
 [dependencies]

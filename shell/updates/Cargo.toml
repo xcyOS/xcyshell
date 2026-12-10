@@ -1,18 +1,18 @@
 [package]
-name = "neri-updates"
+name = "xcyshell-updates"
 version = "3.4.3"
 edition = "2021"
 description = "One model of every update (the desktop, apps, the system, firmware) and its PackageKit, Flatpak and fwupd readers (plan UPD)"
 license = "MIT"
-repository = "https://github.com/HamzaAkramv15/neri"
+repository = "https://github.com/xcycx/xcyshell"
 publish = false
 
 [lib]
-name = "neri_updates"
+name = "xcyshell_updates"
 path = "src/lib.rs"
 
 [[bin]]
-name = "neri-updates"
+name = "xcyshell-updates"
 path = "src/main.rs"
 
 [dependencies]

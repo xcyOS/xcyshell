@@ -1,2 +1,2 @@
-// Время: из neri-px (там же его берёт экран входа neri-greet).
-pub use neri_px::time::*;
+// Время: из xcyshell-px (там же его берёт экран входа xcyshell-greet).
+pub use xcyshell_px::time::*;

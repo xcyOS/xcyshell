@@ -1,17 +1,17 @@
 [package]
-name = "neri-agents"
+name = "xcyshell-agents"
 version = "3.4.3"
 edition = "2021"
-description = "The neri desktop's services: polkit password window, screen-share picker and portal, drive and phone automount"
+description = "The xcyshell desktop's services: polkit password window, screen-share picker and portal, drive and phone automount"
 license = "MIT"
 publish = false
 
 [[bin]]
-name = "neri-agents"
+name = "xcyshell-agents"
 path = "src/main.rs"
 
 [dependencies]
-neri-px = { path = "../px" }
+xcyshell-px = { path = "../px" }
 smithay-client-toolkit = "0.20"
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }

@@ -101,7 +101,7 @@ pub(crate) fn tab_color(ui: &mut Ui, st: &State, b: R) {
     }
 }
 
-/// чужие программы в цветах палитры (themeApps, #17): каждую можно выключить — тогда neri её не трогает
+/// чужие программы в цветах палитры (themeApps, #17): каждую можно выключить — тогда xcyshell её не трогает
 /// (у kitty уходит наша строка include); шелл, экран входа, рамки niri и свои шаблоны — всегда
 fn app_themes(ui: &mut Ui, st: &State, b: R, tw: i32) {
     let t = ui.t;
@@ -124,16 +124,16 @@ fn app_themes(ui: &mut Ui, st: &State, b: R, tw: i32) {
         ui.toggle(R::new(b.x, y, b.w, 40), "GTK 4 тоже", "libadwaita: Nautilus, приложения GNOME; выкл — их собственный вид", s.theme_gtk4, Act::SBool("theme_gtk4"));
         y += 46;
     }
-    ui.wrap(PX, R::new(b.x, y, b.w, 40), "выключенную программу Neri не трогает; всегда в палитре: шелл, экран входа, рамки niri, свои шаблоны. Курсор — окна → курсор", t.text_faint, 2);
+    ui.wrap(PX, R::new(b.x, y, b.w, 40), "выключенную программу xcyshell не трогает; всегда в палитре: шелл, экран входа, рамки niri, свои шаблоны. Курсор — окна → курсор", t.text_faint, 2);
     y += 48;
-    // свой конфиг fastfetch, своя палитра starship (#27): neri их не перезаписывает и говорит об этом
+    // свой конфиг fastfetch, своя палитра starship (#27): xcyshell их не перезаписывает и говорит об этом
     for n in crate::restyle::app_notes(&st.restyle) {
         ui.wrap(PX, R::new(b.x, y, b.w, 40), &n, t.text_dim, 2);
         y += 40;
     }
     y += 6;
     y = title(ui, b.x, y, b.w, "свои шаблоны");
-    let help = "файл в ~/.config/neri/templates — конфиг программы, где цвета записаны как {{accent}}, {{bg}}, {{text}}, {{color1}}… (.strip — без #, .rgb — r, g, b). Строка «neri-output: ~/путь» — куда писать, «neri-reload: USR1 программа» — кому сказать перечитать. Изменённый руками файл не перезаписывается, шаблон с неизвестным цветом не пишется; правка в папке шаблонов применяется сама.";
+    let help = "файл в ~/.config/xcyshell/templates — конфиг программы, где цвета записаны как {{accent}}, {{bg}}, {{text}}, {{color1}}… (.strip — без #, .rgb — r, g, b). Строка «xcyshell-output: ~/путь» — куда писать, «xcyshell-reload: USR1 программа» — кому сказать перечитать. Изменённый руками файл не перезаписывается, шаблон с неизвестным цветом не пишется; правка в папке шаблонов применяется сама.";
     ui.wrap(PX, R::new(b.x, y, b.w, 120), help, t.text_dim, 6);
     y += 124;
     ui.button(R::new(b.x, y, 220, 28), "папка шаблонов", "folder", Tone::Plain, false, true, Act::SCycle("templates_open"));
@@ -143,7 +143,7 @@ fn app_themes(ui: &mut Ui, st: &State, b: R, tw: i32) {
     y = crate::restyle::draw(ui, st, b, y);
     // готовые шаблоны (#31): вшиты в шелл, «добавить» кладёт копию к своим
     y = title(ui, b.x, y + 6, b.w, "готовые шаблоны");
-    ui.wrap(PX, R::new(b.x, y, b.w, 40), "для программ, которых Neri не знает: копия ляжет к твоим шаблонам, а программе нужна одна строка справа", t.text_dim, 2);
+    ui.wrap(PX, R::new(b.x, y, b.w, 40), "для программ, которых xcyshell не знает: копия ляжет к твоим шаблонам, а программе нужна одна строка справа", t.text_dim, 2);
     y += 44;
     for (i, (file, name, hint, _)) in crate::catalog::ALL.iter().enumerate() {
         let have = st.restyle.tpls.iter().any(|tp| tp.file == *file);
@@ -352,7 +352,7 @@ pub(crate) fn tab_widgets(ui: &mut Ui, st: &State, b: R) {
                 opt_btn(ui, R::new(px, y, pw, 26), "скрипт", if w.source.is_empty() { "—" } else { &w.source }, Act::SWidgetOpt(id, "source"));
                 y += 30;
                 if crate::plugins::scripts().is_empty() {
-                    ui.wrap(crate::font::PX, R::new(px, y, pw, 40), "положи исполняемый скрипт в ~/.config/neri/scripts (как модуль бара)", t.text_faint, 2);
+                    ui.wrap(crate::font::PX, R::new(px, y, pw, 40), "положи исполняемый скрипт в ~/.config/xcyshell/scripts (как модуль бара)", t.text_faint, 2);
                     y += 40;
                 }
             }
@@ -386,8 +386,8 @@ pub(crate) fn tab_widgets(ui: &mut Ui, st: &State, b: R) {
     ui.toggle(R::new(px, y, pw, 40), "в тон обоям", "на светлом — тёмный текст с тенью", s.widget_contrast, Act::SBool("widget_contrast"));
 }
 
-/// пиксельность одним ползунком: 0 — гладко, 1 — мягче, 2 — только neri, 3 — всё пиксельное (по умолчанию)
-pub(crate) const PIXEL_LEVELS: [&str; 4] = ["гладко", "мягче", "только Neri", "всё пиксельное"];
+/// пиксельность одним ползунком: 0 — гладко, 1 — мягче, 2 — только xcyshell, 3 — всё пиксельное (по умолчанию)
+pub(crate) const PIXEL_LEVELS: [&str; 4] = ["гладко", "мягче", "только xcyshell", "всё пиксельное"];
 
 /// где сейчас ползунок пиксельности: по шрифтам, значкам и курсору (свои сочетания — ближайшее)
 pub(crate) fn pixel_level(s: &crate::config::Settings) -> usize {
@@ -577,7 +577,7 @@ pub(crate) fn tab_region(ui: &mut Ui, st: &State, b: R) {
     let lx = b.x;
     let mut y = title(ui, b.x, b.y, b.w, "язык");
     // название языка — на нём самом (не переводится: opt_btn пропускает его через таблицу как есть)
-    let lang = if s.lang.is_empty() { "авто" } else { neri_px::i18n::name(&s.lang) };
+    let lang = if s.lang.is_empty() { "авто" } else { xcyshell_px::i18n::name(&s.lang) };
     opt_btn(ui, R::new(lx, y, half, 26), "язык", lang, Act::SCycle("lang"));
     y += 40;
     // часы и календарь: формат часов, вид даты, с какого дня неделя
@@ -619,19 +619,19 @@ pub(crate) fn tab_system(ui: &mut Ui, st: &State, b: R) {
     let mut y = title(ui, b.x, b.y, b.w, "сеанс");
     ui.toggle(R::new(lx, y, half, 26), "вернуть программы при входе", "", s.session_restore, Act::SBool("session_restore"));
     y += 40;
-    // конфиг niri — человека: neri только строка include в его начале, части включаются здесь
-    y = title(ui, b.x, y, b.w, "niri: что приносит Neri");
+    // конфиг niri — человека: xcyshell только строка include в его начале, части включаются здесь
+    y = title(ui, b.x, y, b.w, "niri: что приносит xcyshell");
     let nl = &st.niri_link;
     let (state, c) = if nl.connected {
-        (crate::tf!("подключён: {}", "connected: {}", "conectado: {}", neri_px::paths::pretty(&nl.path)), ui.t.ok)
+        (crate::tf!("подключён: {}", "connected: {}", "conectado: {}", xcyshell_px::paths::pretty(&nl.path)), ui.t.ok)
     } else if nl.exists {
-        (crate::tf!("не подключён к {}", "not in {}", "fora de {}", neri_px::paths::pretty(&nl.path)), ui.t.warn)
+        (crate::tf!("не подключён к {}", "not in {}", "fora de {}", xcyshell_px::paths::pretty(&nl.path)), ui.t.warn)
     } else {
         ("конфига niri пока нет".to_string(), ui.t.warn)
     };
     ui.text_in(PX, R::new(lx, y, half, 28), &state, c);
     if nl.connected {
-        ui.button(R::new(rx, y, half, 28), "убрать строку Neri", "close", Tone::Plain, false, true, Act::SCycle("niri_disconnect"));
+        ui.button(R::new(rx, y, half, 28), "убрать строку xcyshell", "close", Tone::Plain, false, true, Act::SCycle("niri_disconnect"));
     } else {
         ui.button(R::new(rx, y, half, 28), "подключить одной строкой", "plus", Tone::Primary, false, true, Act::SCycle("niri_connect"));
     }
@@ -646,19 +646,19 @@ pub(crate) fn tab_system(ui: &mut Ui, st: &State, b: R) {
         ui.button(R::new(b.x + i as i32 * (bw + 6), y, bw, 28), label, icon, Tone::Plain, false, true, act);
     }
     y += 34;
-    // для тех, кто правит руками: файл открывается в редакторе, справка — neri-shell config
+    // для тех, кто правит руками: файл открывается в редакторе, справка — xcyshelld config
     ui.button(R::new(b.x, y, bw * 2 + 6, 28), "файл настроек", "pen", Tone::Plain, false, true, Act::SCycle("open_config"));
-    ui.text_in(PX, R::new(b.x + bw * 2 + 18, y, b.w - bw * 2 - 18, 28), "или: neri-shell config list", ui.t.text_faint);
+    ui.text_in(PX, R::new(b.x + bw * 2 + 18, y, b.w - bw * 2 - 18, 28), "или: xcyshelld config list", ui.t.text_faint);
 }
 
-/// части neri в конфиге niri (вкладка «система» и шаг первой настройки): каждая — свой include
+/// части xcyshell в конфиге niri (вкладка «система» и шаг первой настройки): каждая — свой include
 pub(crate) fn niri_parts(ui: &mut Ui, st: &State, b: R, mut y: i32) -> i32 {
     let s = &st.set;
     let half = (b.w - 20) / 2;
     let (lx, rx) = (b.x, b.x + half + 20);
     for (i, (k, name, hint, on)) in [
-        ("niri_look", "вид niri от Neri", "ввод, окна, анимации", s.niri_look),
-        ("niri_keys", "клавиши Neri", "настройки → клавиши", s.niri_keys),
+        ("niri_look", "вид niri от xcyshell", "ввод, окна, анимации", s.niri_look),
+        ("niri_keys", "клавиши xcyshell", "настройки → клавиши", s.niri_keys),
         ("niri_rules", "правила окон", "размытие, игры, плавающие окна", s.niri_rules),
         ("niri_colors", "цвета и курсор", "рамки окон в палитре", s.niri_colors),
         ("niri_screens", "экраны", "настройки → экраны", s.niri_screens),
@@ -673,7 +673,7 @@ pub(crate) fn niri_parts(ui: &mut Ui, st: &State, b: R, mut y: i32) -> i32 {
         }
     }
     y += 46;
-    y += ui.wrap(PX, R::new(lx, y, b.w, 40), "что написано в config.kdl ниже строки Neri — главнее любой части", ui.t.text_faint, 2) + 12;
+    y += ui.wrap(PX, R::new(lx, y, b.w, 40), "что написано в config.kdl ниже строки xcyshell — главнее любой части", ui.t.text_faint, 2) + 12;
     y
 }
 
@@ -731,13 +731,13 @@ pub(crate) fn tab_notif(ui: &mut Ui, st: &State, b: R) {
         "playful" => "игривая",
         _ => "тихая",
     };
-    y = title(ui, b.x, y, b.w, "рыбка Neri");
+    y = title(ui, b.x, y, b.w, "рыбка xcyshell");
     opt_btn(ui, R::new(lx, y, half, 26), "характер рыбки", who, Act::SCycle("personality"));
     y += 30;
     ui.text_in(PX, R::new(lx, y, b.w, 20), "одна короткая фраза о зарядке, кофе и обновлениях", ui.t.text_faint);
     y += 30;
     y = title(ui, b.x, y, b.w, "сервер");
-    ui.toggle(R::new(lx, y, b.w, 40), "сервер уведомлений Neri", "выкл — mako, dunst и т.п. (после перезапуска шелла)", s.agent_notif, Act::SBool("agent_notif"));
+    ui.toggle(R::new(lx, y, b.w, 40), "сервер уведомлений xcyshell", "выкл — mako, dunst и т.п. (после перезапуска шелла)", s.agent_notif, Act::SBool("agent_notif"));
 }
 
 pub(crate) fn tab_dock(ui: &mut Ui, st: &State, b: R) {
@@ -818,7 +818,7 @@ pub(crate) fn tab_windows(ui: &mut Ui, st: &State, b: R) {
     ui.text_in(PX, R::new(col(1) + 4, y + 64, cw * 2 + 8, 26), corners, t.text_faint);
     y += 100;
     y = title(ui, b.x, y, b.w, "плавающие окна");
-    ui.toggle(R::new(b.x, y, half, 40), "фото и видео", "Telegram, neri-view, mpv…", s.float_media, Act::SBool("float_media"));
+    ui.toggle(R::new(b.x, y, half, 40), "фото и видео", "Telegram, xcyshell-view, mpv…", s.float_media, Act::SBool("float_media"));
     ui.toggle(R::new(b.x + half + 20, y, half, 40), "картинка в картинке", "в правом нижнем углу", s.float_pip, Act::SBool("float_pip"));
     y += 46;
     ui.slider(R::new(b.x, y, half, 40), "ширина", (s.float_w - 0.3) / 0.65, &format!("{:.0}%", s.float_w * 100.0), 13, Act::SSlider("float_w", 0.3, 0.95, 13));
@@ -829,7 +829,7 @@ pub(crate) fn tab_windows(ui: &mut Ui, st: &State, b: R) {
     ui.field(R::new(b.x, y, b.w - 130, 30), &st.float_field, "app-id через запятую: org.telegram.desktop, imv", focused, false, Act::SField("float_apps"));
     ui.button(R::new(b.right() - 120, y + 2, 120, 26), "применить", "check", Tone::Primary, false, true, Act::SCycle("float_apply"));
     y += 40;
-    ui.text_in(PX, R::new(b.x, y, b.w, 20), "app-id окна: niri msg windows · правила пишутся в ~/.config/neri/niri/rules.kdl", t.text_faint);
+    ui.text_in(PX, R::new(b.x, y, b.w, 20), "app-id окна: niri msg windows · правила пишутся в ~/.config/xcyshell/niri/rules.kdl", t.text_faint);
     y += 28;
     // castHide: зрители трансляций видят на месте этих программ чёрное (правило niri block-out-from)
     y = title(ui, b.x, y, b.w, "не показывать в трансляциях");
@@ -868,7 +868,7 @@ pub(crate) fn tab_shots(ui: &mut Ui, st: &State, b: R) {
     let conf = if c.confirm == "instant" { "сразу, как отпустил мышь" } else { "пробелом или enter" };
     opt_btn(ui, R::new(b.x, y, b.w, 26), "снимок", conf, Act::SCycle("shot_confirm"));
     y += 40;
-    // запись экрана (neri-shot record, Shift+Print): звук
+    // запись экрана (xcyshell-shot record, Shift+Print): звук
     y = title(ui, b.x, y, b.w, "запись экрана");
     let audio = match c.record_audio.as_str() {
         "mic" => "микрофон",
@@ -913,17 +913,17 @@ pub(crate) fn tab_about(ui: &mut Ui, st: &State, b: R) {
     let t = ui.t;
     let mut y = b.y;
     let face = font::px(32);
-    ui.text(face, b.x, y, "NERI", t.red);
-    // версия Neri; версия шелла ниже — neri, на котором он стоит
-    let nw = ui.w(face, "NERI");
-    ui.text(PX, b.x + nw + 12, y + ui.f.line(face) - 22, neri_px::brand::VERSION, t.text_dim);
-    let (fw, fh) = neri_px::brand::mark_size(4);
-    neri_px::brand::mark_frame(ui, b.right() - fw - 6, y, 4, 1.0, st.set.anim().then_some(st.jelly));
+    ui.text(face, b.x, y, "XCYSHELL", t.red);
+    // версия xcyshell; версия шелла ниже — xcyshell, на котором он стоит
+    let nw = ui.w(face, "XCYSHELL");
+    ui.text(PX, b.x + nw + 12, y + ui.f.line(face) - 22, xcyshell_px::brand::VERSION, t.text_dim);
+    let (fw, fh) = xcyshell_px::brand::mark_size(4);
+    xcyshell_px::brand::mark_frame(ui, b.right() - fw - 6, y, 4, 1.0, st.set.anim().then_some(st.jelly));
     y += ui.f.line(face).max(fh) + 4;
-    ui.text_in(PX, R::new(b.x, y, b.w, 20), &crate::tf!("neri-shell {} — лёгкий Wayland-шелл для niri на Rust", "neri-shell {} — a lightweight Wayland shell for niri, written in Rust", "neri-shell {} — um shell Wayland leve para niri, escrito em Rust", crate::version_for_pictures()), t.text_dim);
+    ui.text_in(PX, R::new(b.x, y, b.w, 20), &crate::tf!("xcyshelld {} — лёгкий Wayland-шелл для niri на Rust", "xcyshelld {} — a lightweight Wayland shell for niri, written in Rust", "xcyshelld {} — um shell Wayland leve para niri, escrito em Rust", crate::version_for_pictures()), t.text_dim);
     y += 26;
     // форк: честно говорим, чей он; ссылка — на оригинал
-    ui.text_in(PX, R::new(b.x, y, b.w, 20), &crate::tf!("Neri — форк Yami, автор Trendorin, лицензия MIT", "Neri is a fork of Yami by Trendorin, MIT license", "Neri é um fork do Yami, de Trendorin, licença MIT"), t.text_dim);
+    ui.text_in(PX, R::new(b.x, y, b.w, 20), &crate::tf!("xcyshell — форк Yami, автор Trendorin, лицензия MIT", "xcyshell is a fork of Yami by Trendorin, MIT license", "xcyshell é um fork do Yami, de Trendorin, licença MIT"), t.text_dim);
     y += 22;
     ui.text_in(PX, R::new(b.x, y, b.w, 20), "github.com/Trendorin/yami", t.text_faint);
     y += 34;
@@ -931,11 +931,11 @@ pub(crate) fn tab_about(ui: &mut Ui, st: &State, b: R) {
     let rows = [
         ("память шелла", crate::tf!("{:.1} МБ", "{:.1} MB", "{:.1} MB", st.rss)),
         ("работает", crate::tf!("{} ч {} мин", "{} h {} min", "{} h {} min", up / 3600, up / 60 % 60)),
-        ("niri", if st.niri.neri { "neri-niri (форк)".to_string() } else { "стоковый".to_string() }),
+        ("niri", if st.niri.xcyshell { "neri-niri (форк)".to_string() } else { "стоковый".to_string() }),
         ("окон", st.niri.wins.len().to_string()),
         ("уведомлений в истории", st.notifs.history.len().to_string()),
-        ("настройки", "~/.config/neri/shell.json".to_string()),
-        ("команды", "neri-shell msg launcher|power|settings|lock|…".to_string()),
+        ("настройки", "~/.config/xcyshell/shell.json".to_string()),
+        ("команды", "xcyshelld msg launcher|power|settings|lock|…".to_string()),
     ];
     for (k, v) in rows {
         ui.text_in(PX, R::new(b.x, y, 200, 22), k, t.text_faint);

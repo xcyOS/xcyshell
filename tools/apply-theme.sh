@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
-# NERI: fonts and style for every app: Qt (qt6ct), GTK 3/4, gsettings.
-# Colors come from `neri-shell recolor` following the shell palette (settings → color); this is the
-# first run. Every file it touches is saved next to itself once as *.bak-neri. Only what is chosen
-# to restyle: NERI_RESTYLE (the installer: the themeApps list, gtk and qt here), all when unset.
+# XCYSHELL: fonts and style for every app: Qt (qt6ct), GTK 3/4, gsettings.
+# Colors come from `xcyshelld recolor` following the shell palette (settings → color); this is the
+# first run. Every file it touches is saved next to itself once as *.bak-xcyshell. Only what is chosen
+# to restyle: XCYSHELL_RESTYLE (the installer: the themeApps list, gtk and qt here), all when unset.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-NERI="${NERI_BIN:-$HOME/.local/bin/neri-shell}"
+XCYSHELL="${XCYSHELL_BIN:-$HOME/.local/bin/xcyshelld}"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 UI_FONT="Tiny5"
 UI_PT=12          # 12 pt = 16 px at 96 dpi: Tiny5's grid, not a single blurry pixel
 MONO_FONT="Monocraft"
 fc-list -q Monocraft 2>/dev/null || MONO_FONT="Terminess Nerd Font Mono"
-# icons: the set chosen in the shell (iconTheme), else the one GTK already uses, else Adwaita; neri
+# icons: the set chosen in the shell (iconTheme), else the one GTK already uses, else Adwaita; xcyshell
 # installs no icon set of its own (its apps draw their icons in the palette, recolor)
-ICONS=$("$NERI" config get iconTheme 2>/dev/null | tr -d '"' || true)
+ICONS=$("$XCYSHELL" config get iconTheme 2>/dev/null | tr -d '"' || true)
 [[ -n $ICONS ]] || ICONS=$(sed -n 's/^gtk-icon-theme-name=//p' "$CFG/gtk-3.0/settings.ini" 2>/dev/null | head -1 || true)
 [[ -n $ICONS ]] || ICONS=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null | tr -d "'" || true)
 [[ $ICONS =~ ^[A-Za-z0-9._+\ -]{1,64}$ ]] || ICONS=Adwaita
 
-keep() { [[ -e "$1" && ! -e "$1.bak-neri" ]] && cp -a -- "$1" "$1.bak-neri"; return 0; }
-want() { [[ -z ${NERI_RESTYLE+x} || " $NERI_RESTYLE " == *" $1 "* ]]; }
+keep() { [[ -e "$1" && ! -e "$1.bak-xcyshell" ]] && cp -a -- "$1" "$1.bak-xcyshell"; return 0; }
+want() { [[ -z ${XCYSHELL_RESTYLE+x} || " $XCYSHELL_RESTYLE " == *" $1 "* ]]; }
 
-# light or dark base for GTK (settings → color → theme); `neri-shell recolor` switches it later on its own
-PALETTE="${NERI_PALETTE:-${XDG_STATE_HOME:-$HOME/.local/state}/neri/palette.json}"
+# light or dark base for GTK (settings → color → theme); `xcyshelld recolor` switches it later on its own
+PALETTE="${XCYSHELL_PALETTE:-${XDG_STATE_HOME:-$HOME/.local/state}/xcyshell/palette.json}"
 GTK_THEME=adw-gtk3-dark PREFER_DARK=true SCHEME=prefer-dark
 if grep -qs '"mode": "light"' "$PALETTE"; then
   GTK_THEME=adw-gtk3 PREFER_DARK=false SCHEME=prefer-light
@@ -32,8 +32,8 @@ fi
 # ── colors: back up the old files, then run the generator ──────────────────
 want qt && keep "$CFG/kdeglobals"
 if want gtk; then for v in 3.0 4.0; do keep "$CFG/gtk-$v/gtk.css"; done; fi
-want fastfetch && [[ -f "$CFG/fastfetch/config.jsonc" ]] && ! grep -q NERI "$CFG/fastfetch/config.jsonc" && keep "$CFG/fastfetch/config.jsonc"
-"$NERI" recolor "$PALETTE"
+want fastfetch && [[ -f "$CFG/fastfetch/config.jsonc" ]] && ! grep -q XCYSHELL "$CFG/fastfetch/config.jsonc" && keep "$CFG/fastfetch/config.jsonc"
+"$XCYSHELL" recolor "$PALETTE"
 
 # ── Qt: qt6ct with Fusion, palette, QSS, font ──────────────────────────────
 if want qt; then
@@ -41,7 +41,7 @@ mkdir -p "$CFG/qt6ct"
 keep "$CFG/qt6ct/qt6ct.conf"
 cat >"$CFG/qt6ct/qt6ct.conf" <<EOF
 [Appearance]
-color_scheme_path=$CFG/qt6ct/colors/neri.conf
+color_scheme_path=$CFG/qt6ct/colors/xcyshell.conf
 custom_palette=true
 icon_theme=$ICONS
 standard_dialogs=xdgdesktopportal
@@ -60,7 +60,7 @@ double_click_interval=400
 keyboard_scheme=2
 menus_have_icons=true
 show_shortcuts_in_context_menus=true
-stylesheets=$CFG/qt6ct/qss/neri.qss
+stylesheets=$CFG/qt6ct/qss/xcyshell.qss
 toolbutton_style=4
 underline_shortcut=1
 wheel_scroll_lines=3
@@ -94,9 +94,9 @@ if want gtk && command -v gsettings >/dev/null; then
   s icon-theme "$ICONS"
 fi
 # the pixel cursor in the palette (GTK, gsettings, niri, X11 apps)
-"$NERI" recolor --cursor
+"$XCYSHELL" recolor --cursor
 # font sizes on the pixel grid for this screen (also re-run by the shell when screens change)
-"$NERI" recolor --fonts
+"$XCYSHELL" recolor --fonts
 case "${LANG:-}" in
   ru*) echo "тема применена: Qt, KDE, GTK 3/4. Открытые программы подхватят её после перезапуска." ;;
   *) echo "theme applied: Qt, KDE, GTK 3/4. Running apps pick it up after a restart." ;;

@@ -1,10 +1,10 @@
-// Настройки neri-agents: ~/.config/neri/agents.json — какие части работают. До 2.8 часть из них
+// Настройки xcyshell-agents: ~/.config/xcyshell/agents.json — какие части работают. До 2.8 часть из них
 // лежала в настройках шелла: при первой загрузке переезжают оттуда.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::PathBuf;
-use neri_px::paths;
+use xcyshell_px::paths;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(default, rename_all = "camelCase")]
@@ -26,7 +26,7 @@ impl Default for Cfg {
 }
 
 fn path() -> PathBuf {
-    paths::config_dir().join("neri/agents.json")
+    paths::config_dir().join("xcyshell/agents.json")
 }
 
 impl Cfg {

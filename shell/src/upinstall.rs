@@ -1,4 +1,4 @@
-// Установка и откат обновлений: процесс `neri update apply | to | rollback` (отдельно от шелла),
+// Установка и откат обновлений: процесс `xcyshell update apply | to | rollback` (отдельно от шелла),
 // его замок, прогресс в update.log, копии прежних бинарей, снимок настроек перед переходом на
 // более старый выпуск, возвращение шелла после.
 
@@ -7,13 +7,13 @@ use crate::config::Settings;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-// ── установка и откат (процесс `neri update apply`, отдельно от шелла) ─────
+// ── установка и откат (процесс `xcyshell update apply`, отдельно от шелла) ─────
 /// замок: две установки сразу не пойдут
 /// файл держится открытым, пока жив замок: закрытие снимает flock
 pub struct Lock(#[allow(dead_code)] std::fs::File);
 pub fn lock() -> Option<Lock> {
     use std::os::unix::io::AsRawFd;
-    let p = neri_px::paths::cache_dir().join("neri/update.lock");
+    let p = xcyshell_px::paths::cache_dir().join("xcyshell/update.lock");
     let _ = std::fs::create_dir_all(p.parent()?);
     let f = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(p).ok()?;
     // SAFETY: flock на своём открытом файле; снимается при закрытии
@@ -56,7 +56,7 @@ pub fn step_of(s: &str) -> (Option<(u32, u32)>, &str) {
 
 pub(crate) fn copy_bins(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(to)?;
-    for b in ["neri-shell", "neri-setup", "neri-files", "neri-view", "neri-play", "neri-shot", "neri-agents"] {
+    for b in ["xcyshelld", "xcyshell-setup", "xcyshell-files", "xcyshell-view", "xcyshell-play", "xcyshell-shot", "xcyshell-agents"] {
         let src = from.join(b);
         if src.exists() {
             // через временное имя: работающий бинарь подменяется целиком (rename), не переписывается
@@ -70,7 +70,7 @@ pub(crate) fn copy_bins(from: &Path, to: &Path) -> std::io::Result<()> {
 
 /// журнал решений «поставить, хотя подпись не прошла»: время, версия, коммит, что именно не сошлось, как было решено
 pub fn overrides_path() -> std::path::PathBuf {
-    neri_px::paths::state_dir().join("update-overrides.log")
+    xcyshell_px::paths::state_dir().join("update-overrides.log")
 }
 
 /// строка журнала (отдельно от записи в файл — чтобы проверять)
@@ -99,7 +99,7 @@ pub fn apply(set: &Settings, force: bool) -> Result<String, String> {
     }
     if force && !i.sig_ok(&set.update_verify) {
         // сознательное решение человека: говорим, что не сошлось, и записываем его
-        progress(&crate::tf!("ставлю без подтверждённой подписи ({}): решение записано в {}", "installing without a verified signature ({}): the decision is recorded in {}", "instalando sem assinatura verificada ({}): decisão registrada em {}", sig_text(&i.sig), neri_px::paths::pretty(&overrides_path())));
+        progress(&crate::tf!("ставлю без подтверждённой подписи ({}): решение записано в {}", "installing without a verified signature ({}): the decision is recorded in {}", "instalando sem assinatura verificada ({}): decisão registrada em {}", sig_text(&i.sig), xcyshell_px::paths::pretty(&overrides_path())));
         record_override(&i, &set.update_verify, "apply --force");
     }
     if !force && !i.sig_ok(&set.update_verify) {
@@ -130,7 +130,7 @@ pub fn install_tag(set: &Settings, want: &str, force: bool) -> Result<String, St
     i.sig = verify(&dir, &st, known, &set.update_verify, "verify-tag", &tag_ref(&tag));
     if force && !i.sig_ok(&set.update_verify) {
         // сознательное решение человека: говорим, что не сошлось, и записываем его
-        progress(&crate::tf!("ставлю без подтверждённой подписи ({}): решение записано в {}", "installing without a verified signature ({}): the decision is recorded in {}", "instalando sem assinatura verificada ({}): decisão registrada em {}", sig_text(&i.sig), neri_px::paths::pretty(&overrides_path())));
+        progress(&crate::tf!("ставлю без подтверждённой подписи ({}): решение записано в {}", "installing without a verified signature ({}): the decision is recorded in {}", "instalando sem assinatura verificada ({}): decisão registrada em {}", sig_text(&i.sig), xcyshell_px::paths::pretty(&overrides_path())));
         record_override(&i, &set.update_verify, "to --force");
     }
     if !force && !i.sig_ok(&set.update_verify) {
@@ -145,13 +145,13 @@ pub fn install_tag(set: &Settings, want: &str, force: bool) -> Result<String, St
 
 /// аргументы `snapper create` для снимка перед обновлением до `to`
 pub(crate) fn snapshot_args(to: &str) -> Vec<String> {
-    ["create", "--description", &format!("neri: before {to}"), "--cleanup-algorithm", "number"].map(String::from).to_vec()
+    ["create", "--description", &format!("xcyshell: before {to}"), "--cleanup-algorithm", "number"].map(String::from).to_vec()
 }
 
 /// снимок всей системы перед обновлением, если есть snapper и корень на btrfs; не вышел (нет прав,
 /// нет настройки) — обновление идёт дальше без него: снимок страховка, а не условие
 fn system_snapshot(to: &str) {
-    if neri_px::paths::find_exe("snapper").is_none() {
+    if xcyshell_px::paths::find_exe("snapper").is_none() {
         return;
     }
     let fs = Command::new("findmnt").args(["-no", "FSTYPE", "/"]).output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
@@ -192,7 +192,7 @@ pub(crate) fn build_install(i: &Info) -> Result<(), String> {
     let mut ch = Command::new("bash")
         .arg(dir.join("install.sh"))
         .arg("--update")
-        .env("NERI_UPDATE", "1")
+        .env("XCYSHELL_UPDATE", "1")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -215,7 +215,7 @@ pub(crate) fn build_install(i: &Info) -> Result<(), String> {
     keep_stage(&stage);
     // установщик выбранной версии мог не поднять шелл (у старых был такой баг): поднимаем сами
     let up = ensure_shell();
-    if must_go_back(ok, up, prev_dir().join("neri-shell").exists()) {
+    if must_go_back(ok, up, prev_dir().join("xcyshelld").exists()) {
         progress(&crate::tf!("новая версия не запустилась: возвращаю прежнюю", "the new version did not start: going back to the previous one", "a nova versão não iniciou: voltando à anterior"));
         return match rollback_locked() {
             Ok(back) => Err(crate::tf!("{} не запустилась, вернул прежнюю: {}", "{} did not start, went back: {}", "{} não iniciou, voltou: {}", i.latest, back)),
@@ -242,8 +242,8 @@ pub(crate) fn keep_stage(stage: &Path) {
         (Ok(x), Ok(y)) => x == y,
         _ => false,
     };
-    let old = stage.join("neri-shell");
-    if old.exists() && !same(&old, &bin_dir().join("neri-shell")) {
+    let old = stage.join("xcyshelld");
+    if old.exists() && !same(&old, &bin_dir().join("xcyshelld")) {
         let _ = std::fs::remove_dir_all(prev_dir());
         if std::fs::rename(stage, prev_dir()).is_ok() {
             return;
@@ -264,11 +264,11 @@ pub(crate) fn ensure_shell() -> bool {
     if up() || std::env::var_os("NIRI_SOCKET").is_none() {
         return true;
     }
-    let bin = bin_dir().join("neri-shell").to_string_lossy().replace('\'', "'\\''");
+    let bin = bin_dir().join("xcyshelld").to_string_lossy().replace('\'', "'\\''");
     println!("  {}", crate::tf!("шелл не ответил — запускаю его снова", "the shell did not answer: starting it again", "o shell não respondeu: iniciando novamente"));
     let _ = Command::new("niri").args(["msg", "action", "spawn-sh", "--", &format!("until '{bin}'; do sleep 1; done")]).stdin(Stdio::null()).stdout(Stdio::null()).status();
     if !up() {
-        println!("  {}", crate::tf!("шелл так и не запустился: neri run в терминале покажет почему", "the shell did not start: neri run in a terminal shows why", "o shell não iniciou: neri run no terminal mostra o motivo"));
+        println!("  {}", crate::tf!("шелл так и не запустился: xcyshell run в терминале покажет почему", "the shell did not start: xcyshell run in a terminal shows why", "o shell não iniciou: xcyshell run no terminal mostra o motivo"));
         return false;
     }
     true
@@ -351,7 +351,7 @@ fn snapshot_back(d: &Path) -> std::io::Result<()> {
             if let Some(dir) = target.parent() {
                 std::fs::create_dir_all(dir)?;
             }
-            let tmp = PathBuf::from(format!("{p}.neri-new"));
+            let tmp = PathBuf::from(format!("{p}.xcyshell-new"));
             let _ = std::fs::remove_file(&tmp);
             if m.file_type().is_symlink() {
                 std::os::unix::fs::symlink(std::fs::read_link(&src)?, &tmp)?;
@@ -371,7 +371,7 @@ fn snapshot_back(d: &Path) -> std::io::Result<()> {
 
 /// откат возможен: есть точка отката или прошлые бинари
 pub fn can_rollback() -> bool {
-    !snapshots().is_empty() || prev_dir().join("neri-shell").exists()
+    !snapshots().is_empty() || prev_dir().join("xcyshelld").exists()
 }
 
 /// версия прошлой сборки (для мгновенного отката), если она есть
@@ -379,7 +379,7 @@ pub fn prev_version() -> Option<String> {
     if let Some((_, v)) = snapshots().first() {
         return Some(v.clone());
     }
-    if !prev_dir().join("neri-shell").exists() {
+    if !prev_dir().join("xcyshelld").exists() {
         return None;
     }
     let s: Stamp = std::fs::read_to_string(prev_dir().join("install.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
@@ -408,8 +408,8 @@ pub fn rollback() -> Result<String, String> {
     rollback_locked()
 }
 
-/// версия, на которую вернётся откат, старше переименования Nemo → Neri (3.4.0), а стоит уже Neri: бинари вернуть можно,
-/// а папки настроек уже переехали — Neri сам назад не вернётся, нужна копия (neri-rescue-… или прежний выпуск)
+/// версия, на которую вернётся откат, старше переименования Nemo → xcyshell (3.4.0), а стоит уже xcyshell: бинари вернуть можно,
+/// а папки настроек уже переехали — xcyshell сам назад не вернётся, нужна копия (xcyshell-rescue-… или прежний выпуск)
 pub(crate) fn crosses_rename(to: &str, from: &str) -> bool {
     older(to, "3.4.0") && !older(from, "3.4.0")
 }
@@ -417,7 +417,7 @@ pub(crate) fn crosses_rename(to: &str, from: &str) -> bool {
 fn rollback_locked() -> Result<String, String> {
     if let Some(to) = snapshots().into_iter().next().map(|(_, v)| v).or_else(prev_version) {
         if crosses_rename(&to, &installed().version) {
-            return Err(crate::tf!("назад до {} Neri сам не вернёт: настройки уже переехали в папки Neri. Поставьте {} заново из выпуска и верните настройки из копии (neri-rescue-… в домашней папке, если она есть)", "Neri cannot go back to {} by itself: the settings have moved to Neri's folders. Install {} again from its release and put the settings back from the copy (neri-rescue-… in the home folder, if there is one)", "o Neri não volta sozinho para {}: as configurações já estão nas pastas do Neri. Instale {} de novo e restaure as configurações da cópia (neri-rescue-… na pasta pessoal, se houver)", to, to));
+            return Err(crate::tf!("назад до {} xcyshell сам не вернёт: настройки уже переехали в папки xcyshell. Поставьте {} заново из выпуска и верните настройки из копии (xcyshell-rescue-… в домашней папке, если она есть)", "xcyshell cannot go back to {} by itself: the settings have moved to xcyshell's folders. Install {} again from its release and put the settings back from the copy (xcyshell-rescue-… in the home folder, if there is one)", "o xcyshell não volta sozinho para {}: as configurações já estão nas pastas do xcyshell. Instale {} de novo e restaure as configurações da cópia (xcyshell-rescue-… na pasta pessoal, se houver)", to, to));
         }
     }
     // бинари станут старыми: следующий запуск установщика не должен считать, что этот исходник уже стоит
@@ -444,7 +444,7 @@ fn rollback_locked() -> Result<String, String> {
         return Ok(crate::tf!("вернул {}", "rolled back to {}", "revertido para {}", installed().version));
     }
     let p = prev_dir();
-    if !p.join("neri-shell").exists() {
+    if !p.join("xcyshelld").exists() {
         return Err(crate::tf!("откатывать не на что: прежней сборки нет", "nothing to roll back to: no previous build", "não há como reverter: sem compilação anterior"));
     }
     let from = installed().version;
@@ -472,7 +472,7 @@ fn rollback_locked() -> Result<String, String> {
 /// inode) и отвечает. Не дождались за ~8 с — ensure_shell. При игре не трогаем
 pub fn restart_shell() {
     if crate::niri::game_focused() {
-        println!("{}", crate::tf!("  игра в фокусе — шелл перезапустится сам при следующем входе (или: neri restart)", "  a game has focus: the shell restarts at the next login (or: neri restart)", "  um jogo está em foco: o shell reinicia no próximo login (ou: neri restart)"));
+        println!("{}", crate::tf!("  игра в фокусе — шелл перезапустится сам при следующем входе (или: xcyshell restart)", "  a game has focus: the shell restarts at the next login (or: xcyshell restart)", "  um jogo está em foco: o shell reinicia no próximo login (ou: xcyshell restart)"));
         return;
     }
     use std::os::unix::fs::MetadataExt;
@@ -513,7 +513,7 @@ mod snapshot_tests {
     fn the_snapshot_names_the_version_and_cleans_itself_up() {
         let a = super::snapshot_args("3.2.0");
         assert_eq!(a[0], "create");
-        assert!(a.iter().any(|x| x == "neri: before 3.2.0"));
+        assert!(a.iter().any(|x| x == "xcyshell: before 3.2.0"));
         assert!(a.windows(2).any(|w| w == ["--cleanup-algorithm", "number"]));
     }
 }

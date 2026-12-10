@@ -1,14 +1,14 @@
 // Внешние программы: запуск отвязанными (setsid), долгие дети нитей (PDEATHSIG), curl к чужим
-// сайтам, окно выбора neri-files, перекраска с пониженным приоритетом, подбор детей,
+// сайтам, окно выбора xcyshell-files, перекраска с пониженным приоритетом, подбор детей,
 // доставшихся от образа до перезапуска.
 
 use crate::app::App;
 
 /// curl к чужому сайту (погода, тексты песен, тема по ссылке): только https, и после
-/// переадресаций; потолок времени и размера; имя neri в User-Agent. Флаги -f, -G, -L, -o — у вызова
+/// переадресаций; потолок времени и размера; имя xcyshell в User-Agent. Флаги -f, -G, -L, -o — у вызова
 pub fn curl(secs: u32, max: u64) -> std::process::Command {
     let mut c = std::process::Command::new("curl");
-    let ua = concat!("neri/", env!("CARGO_PKG_VERSION"), " (https://github.com/HamzaAkramv15/neri)");
+    let ua = concat!("xcyshell/", env!("CARGO_PKG_VERSION"), " (https://github.com/xcycx/xcyshell)");
     c.args(["-q", "-s", "--proto", "=https", "--proto-redir", "=https", "-A", ua, "--max-time", &secs.to_string(), "--max-filesize", &max.to_string()]);
     c
 }
@@ -25,7 +25,7 @@ pub fn curl_get(secs: u32, max: u64, url: &str, q: &[(&str, String)]) -> std::pr
 
 /// долгий процесс нити шелла (playerctl -F, pactl subscribe, parec) уходит вместе с ней: при
 /// падении шелла и при перезапуске (exec в том же pid уничтожает нити, их дети получают сигнал).
-/// Без этого каждый `neri restart` и каждое обновление оставляли по живой копии каждого из них
+/// Без этого каждый `xcyshell restart` и каждое обновление оставляли по живой копии каждого из них
 pub fn owned(cmd: &mut std::process::Command) -> &mut std::process::Command {
     use std::os::unix::process::CommandExt;
     // SAFETY: между fork и exec только prctl
@@ -37,23 +37,23 @@ pub fn owned(cmd: &mut std::process::Command) -> &mut std::process::Command {
     }
 }
 
-/// исполняемый файл bin в PATH или в ~/.local/bin (туда ставит установщик): neri-files, neri-view и
-/// neri-play ставятся по выбору, шелл без них открывает чужими программами
+/// исполняемый файл bin в PATH или в ~/.local/bin (туда ставит установщик): xcyshell-files, xcyshell-view и
+/// xcyshell-play ставятся по выбору, шелл без них открывает чужими программами
 pub fn have(bin: &str) -> bool {
-    // pictures (NERI_FROZEN_NOW) must not depend on the programs installed on the machine they are made on
-    if std::env::var_os("NERI_FROZEN_NOW").is_some() {
+    // pictures (XCYSHELL_FROZEN_NOW) must not depend on the programs installed on the machine they are made on
+    if std::env::var_os("XCYSHELL_FROZEN_NOW").is_some() {
         return false;
     }
     use std::os::unix::fs::PermissionsExt;
-    let local = neri_px::paths::home().join(".local/bin");
+    let local = xcyshell_px::paths::home().join(".local/bin");
     let path = std::env::var_os("PATH").unwrap_or_default();
     std::env::split_paths(&path).chain(std::iter::once(local)).any(|d| d.join(bin).metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0))
 }
 
-/// окно выбора neri-files (`--pick MODE`, папка, свои ключи): первая строка ответа или None
+/// окно выбора xcyshell-files (`--pick MODE`, папка, свои ключи): первая строка ответа или None
 /// (отмена). Ждёт, пока окно открыто, — только из нити; окно закрывается вместе с нитью (owned)
 pub fn files_pick(mode: &str, folder: &std::path::Path, args: &[&str]) -> Option<String> {
-    let mut c = std::process::Command::new("neri-files");
+    let mut c = std::process::Command::new("xcyshell-files");
     c.args(["--pick", mode]).args(args).arg("--folder").arg(folder);
     owned(&mut c).output().ok().filter(|o| o.status.success()).and_then(|o| String::from_utf8_lossy(&o.stdout).lines().next().map(str::to_string))
 }
@@ -98,7 +98,7 @@ pub(crate) fn reap_inherited() {
     v.retain(|&p| unsafe { libc::waitpid(p, std::ptr::null_mut(), libc::WNOHANG) } == 0);
 }
 
-/// `neri-shell recolor`, тихо и с пониженным приоритетом: на слабой машине перекраска (обои, курсор,
+/// `xcyshelld recolor`, тихо и с пониженным приоритетом: на слабой машине перекраска (обои, курсор,
 /// темы программ) не должна отнимать процессор у стола
 /// перекраски идут по одной: два recolor разом пишут одни файлы, и старая палитра могла лечь
 /// последней (#33: cava оставалась на прошлых обоях). Каждый читает palette.json, когда дошла очередь
@@ -111,7 +111,7 @@ pub fn recolor_run(args: &[&std::ffi::OsStr]) -> bool {
 }
 
 pub fn recolor() -> std::process::Command {
-    let mut c = std::process::Command::new(neri_px::paths::self_exe());
+    let mut c = std::process::Command::new(xcyshell_px::paths::self_exe());
     c.arg("recolor").stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
     gentle(&mut c);
     c
@@ -130,9 +130,9 @@ pub fn gentle(cmd: &mut std::process::Command) -> &mut std::process::Command {
 }
 
 impl App {
-    /// папка (или trash:///) — в neri-files, а без него — в файловом менеджере по умолчанию (xdg-open)
+    /// папка (или trash:///) — в xcyshell-files, а без него — в файловом менеджере по умолчанию (xdg-open)
     pub fn open_dir(what: String) {
-        let app = if have("neri-files") { "neri-files" } else { "xdg-open" };
+        let app = if have("xcyshell-files") { "xcyshell-files" } else { "xdg-open" };
         App::spawn(&[app.into(), what]);
     }
 

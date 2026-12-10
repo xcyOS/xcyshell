@@ -1,4 +1,4 @@
-// Дизайны бара (панели): встроенные — только читаются; свои лежат отдельными файлами в ~/.config/neri/bar-designs/*.json. Дизайн — снимок настроек
+// Дизайны бара (панели): встроенные — только читаются; свои лежат отдельными файлами в ~/.config/xcyshell/bar-designs/*.json. Дизайн — снимок настроек
 // бара (расположение, форма, модули по группам, плашка, шрифт и цвета, часы и дата, свободная расстановка со сдвигами модулей). Применение
 // накладывает снимок на настройки и ничего больше не трогает; перед ним прежний вид запоминается — «вернуть». Свой дизайн можно перезаписать
 // текущим видом бара (изменить), любой дизайн — скопировать в свои (изменяемая копия). Встроенные не меняются никогда. «Сохранить как новый»
@@ -42,7 +42,7 @@ impl Default for BarDesign {
 }
 
 pub fn dir() -> PathBuf {
-    neri_px::paths::config_dir().join("neri").join("bar-designs")
+    xcyshell_px::paths::config_dir().join("xcyshell").join("bar-designs")
 }
 
 /// снимок настроек бара: только ключи из KEYS
@@ -95,7 +95,7 @@ fn mk(id: &str, name: &str, over: &[(&str, Value)]) -> BarDesign {
     BarDesign { id: id.into(), name: name.into(), settings, builtin: true, ..Default::default() }
 }
 
-/// встроенные дизайны: «по умолчанию» — настройки Neri как есть; остальные — то, что бар уже умеет (формы, наборы модулей), без новых форм:
+/// встроенные дизайны: «по умолчанию» — настройки xcyshell как есть; остальные — то, что бар уже умеет (формы, наборы модулей), без новых форм:
 /// «выемка», «обнимающий» и «островок» ждут своей формы (WE-P1) и сюда не попадают, пока их нет
 pub fn builtin() -> Vec<BarDesign> {
     vec![
@@ -286,7 +286,7 @@ pub fn import_in(dir: &Path, text: &str, source: &str) -> Result<BarDesign, Stri
     }
     let mut d: BarDesign = serde_json::from_str(text).map_err(|e| format!("not a bar design: {e}"))?;
     if d.schema == 0 || d.schema > SCHEMA {
-        return Err(format!("a design of schema {} (this neri reads up to {SCHEMA})", d.schema));
+        return Err(format!("a design of schema {} (this xcyshell reads up to {SCHEMA})", d.schema));
     }
     d.settings.retain(|k, _| KEYS.contains(&k.as_str()));
     if d.settings.is_empty() {
@@ -322,7 +322,7 @@ mod tests {
     use super::*;
 
     fn tmp(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("neri-barlib-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("xcyshell-barlib-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -414,7 +414,7 @@ mod tests {
     }
 }
 
-/// `neri bar-design list | import FILE|https://… | export ID | rename ID NAME | delete ID` — встроенные только читаются
+/// `xcyshell bar-design list | import FILE|https://… | export ID | rename ID NAME | delete ID` — встроенные только читаются
 pub fn cli(args: &[&str]) -> i32 {
     match args.first().copied() {
         Some("list") | None => {
@@ -430,7 +430,7 @@ pub fn cli(args: &[&str]) -> i32 {
                 0
             }
             None => {
-                eprintln!("bar-design export: no design with that id (see `neri bar-design list`)");
+                eprintln!("bar-design export: no design with that id (see `xcyshell bar-design list`)");
                 1
             }
         },
@@ -482,7 +482,7 @@ pub fn cli(args: &[&str]) -> i32 {
             }
         },
         _ => {
-            eprintln!("neri bar-design list | import FILE|https://… | export ID | rename ID NAME | delete ID");
+            eprintln!("xcyshell bar-design list | import FILE|https://… | export ID | rename ID NAME | delete ID");
             2
         }
     }

@@ -1,5 +1,5 @@
-# neri-output: ~/.config/alacritty/neri.toml
-# neri: the palette for alacritty; in alacritty.toml: [general] import = ["~/.config/alacritty/neri.toml"]
+# xcyshell-output: ~/.config/alacritty/xcyshell.toml
+# xcyshell: the palette for alacritty; in alacritty.toml: [general] import = ["~/.config/alacritty/xcyshell.toml"]
 
 [colors.primary]
 background = "{{bg}}"

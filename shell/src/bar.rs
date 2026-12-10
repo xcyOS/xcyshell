@@ -262,14 +262,14 @@ pub(crate) fn plate(ui: &mut Ui, st: &State, r: R) {
 /// свои цвета и шрифт бара: действуют на то, что рисуется внутри (сам бар, всплывающие панели от него), и только на это время
 pub(crate) fn with_look(ui: &mut Ui, s: &Settings, f: impl FnOnce(&mut Ui)) {
     let saved = ui.t;
-    if let Some(v) = neri_px::theme::parse_hex(&s.bar_ink).filter(|_| !s.bar_ink.is_empty()) {
+    if let Some(v) = xcyshell_px::theme::parse_hex(&s.bar_ink).filter(|_| !s.bar_ink.is_empty()) {
         let ink = crate::gfx::C::hex(v);
         ui.t.text = ink;
         ui.t.text_hi = ink;
         ui.t.text_dim = ink.lerp(saved.bg, 0.35);
         ui.t.text_faint = ink.lerp(saved.bg, 0.55);
     }
-    if let Some(v) = neri_px::theme::parse_hex(&s.bar_accent).filter(|_| !s.bar_accent.is_empty()) {
+    if let Some(v) = xcyshell_px::theme::parse_hex(&s.bar_accent).filter(|_| !s.bar_accent.is_empty()) {
         let a = crate::gfx::C::hex(v);
         ui.t.red = a;
         ui.t.ember = a;
@@ -398,7 +398,7 @@ fn ease(p: f32) -> f32 {
 fn notch_core(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measure: bool) -> i32 {
     let saved = ui.t;
     let set = &st.set;
-    let mut ink = neri_px::theme::parse_hex(&set.bar_notch_ink).filter(|_| !set.bar_notch_ink.is_empty()).map(crate::gfx::C::hex);
+    let mut ink = xcyshell_px::theme::parse_hex(&set.bar_notch_ink).filter(|_| !set.bar_notch_ink.is_empty()).map(crate::gfx::C::hex);
     // на светлой цветной заливке текст по умолчанию тёмный, иначе его не прочесть
     if ink.is_none() && !set.bar_notch_color.is_empty() && set.bar_notch_color != "dark" {
         let (r, g, b) = crate::widgets::color(&saved, &set.bar_notch_color).rgbf();
@@ -412,7 +412,7 @@ fn notch_core(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measu
         ui.t.text_dim = ink.lerp(saved.bg, 0.25);
         ui.t.text_faint = ink.lerp(saved.bg, 0.45);
     }
-    if let Some(a) = neri_px::theme::parse_hex(&set.bar_notch_accent).filter(|_| !set.bar_notch_accent.is_empty()) {
+    if let Some(a) = xcyshell_px::theme::parse_hex(&set.bar_notch_accent).filter(|_| !set.bar_notch_accent.is_empty()) {
         ui.t.red = crate::gfx::C::hex(a);
         ui.t.ember = crate::gfx::C::hex(a);
     }
@@ -425,7 +425,7 @@ fn notch_style(s: &Settings) -> &str {
     if s.bar_notch_panel.is_empty() { &s.bar_panel } else { &s.bar_notch_panel }
 }
 
-fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measure: bool, theme: neri_px::theme::Theme) -> i32 {
+fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measure: bool, theme: xcyshell_px::theme::Theme) -> i32 {
     let t = ui.t;
     let set = &st.set;
     let dynamic = set.bar_notch_dynamic;
@@ -572,7 +572,7 @@ fn notch_draw(ui: &mut Ui, st: &State, out: &str, w: i32, at: Option<i32>, measu
     pw
 }
 
-/// карточка открытой выемки: вкладки и содержимое — те же карточки, что у виджетов и всплывашек Neri; при смене вкладки содержимое скользит
+/// карточка открытой выемки: вкладки и содержимое — те же карточки, что у виджетов и всплывашек xcyshell; при смене вкладки содержимое скользит
 fn notch_card(ui: &mut Ui, st: &State, out: &str, r: R) {
     let t = ui.t;
     let tab = NOTCH_TAB.with(|x| x.get()).min(4);
@@ -615,7 +615,7 @@ fn notch_tab_body(ui: &mut Ui, st: &State, out: &str, body: R, tab: usize) {
             let time = crate::clock::clock_text(&tm, false);
             let big = font::px(48);
             ui.text(big, body.x + 4, body.y + 2, &time, t.text_hi);
-            let date = neri_px::i18n::long_date(crate::i18n::tr(crate::clock::RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(crate::clock::RU_MON[(tm.mon - 1) as usize]));
+            let date = xcyshell_px::i18n::long_date(crate::i18n::tr(crate::clock::RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(crate::clock::RU_MON[(tm.mon - 1) as usize]));
             ui.text(PX, body.x + 6, body.y + 2 + ui.f.line(big), &date, t.text_dim);
             let mut wv = crate::config::Widget::new(0, "weather");
             wv.size = "m".into();
@@ -2045,7 +2045,7 @@ fn tasks_width(st: &State, out: &str, max: i32) -> i32 {
 }
 
 /// дата в баре: к трём старым видам («дд.мм», «мм/дд», ISO) добавлены читаемые — «ср 9 дек» (месяц словом) и «12月9日(水)» по-японски
-fn bar_date(tm: &neri_px::time::Tm, style: &str, wday: &str) -> String {
+fn bar_date(tm: &xcyshell_px::time::Tm, style: &str, wday: &str) -> String {
     match style {
         "name" => {
             // месяц: у латиницы три первые буквы, у остальных письменностей — целиком (обрезать арабский или кириллицу посередине нельзя)
@@ -2058,7 +2058,7 @@ fn bar_date(tm: &neri_px::time::Tm, style: &str, wday: &str) -> String {
     }
 }
 
-/// заголовок окна по концу строки: «…/projects/neri» вместо «~/projects/n…» — у окон одной программы различается конец, а не начало
+/// заголовок окна по концу строки: «…/projects/xcyshell» вместо «~/projects/n…» — у окон одной программы различается конец, а не начало
 fn elide_left(ui: &mut Ui, s: &str, max: i32) -> String {
     if ui.w(PX, s) <= max {
         return s.to_string();
@@ -2130,7 +2130,7 @@ impl App {
     pub fn mk_bar(&mut self, out: &str) {
         use smithay_client_toolkit::shell::wlr_layer::{KeyboardInteractivity, Layer};
         let p = self.bar_place(out);
-        let id = self.mk(SKind::Bar, out, Layer::Top, "neri-bar", p.anchor, p.size, p.margin, p.excl, KeyboardInteractivity::None);
+        let id = self.mk(SKind::Bar, out, Layer::Top, "xcyshell-bar", p.anchor, p.size, p.margin, p.excl, KeyboardInteractivity::None);
         if let Some(s) = self.surfs.get_mut(&id) {
             s.anchor_side = p.key;
             // mk считает угол по отступам сверху и слева, а у нижнего и правого бара они с другой стороны

@@ -1,9 +1,9 @@
 /**
- * @name neri
- * @description The neri palette for Discord: follows neri's colours, wallpaper palette included
- * @author neri
- * neri-output: ~/.config/equibop/themes/neri.theme.css
- * neri: the palette for equibop; turn it on in settings → themes → neri.theme.css
+ * @name xcyshell
+ * @description The xcyshell palette for Discord: follows xcyshell's colours, wallpaper palette included
+ * @author xcyshell
+ * xcyshell-output: ~/.config/equibop/themes/xcyshell.theme.css
+ * xcyshell: the palette for equibop; turn it on in settings → themes → xcyshell.theme.css
  */
 .theme-dark, .theme-light, .visual-refresh {
   --background-base-lowest: {{bg}};

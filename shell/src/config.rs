@@ -1,11 +1,11 @@
-// Настройки шелла: ~/.config/neri/shell.json (до 3.0 — ~/.config/neri-shell.json, его переносит
+// Настройки шелла: ~/.config/xcyshell/shell.json (до 3.0 — ~/.config/xcyshelld.json, его переносит
 // dirs.rs, а до переноса читается он). Меняются в панели настроек (Mod+S),
 // перетаскиванием виджетов и руками — файл перечитывается на лету.
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-pub use neri_px::paths::{config_dir, data_dir, home, state_dir};
+pub use xcyshell_px::paths::{config_dir, data_dir, home, state_dir};
 
 /// every write of the settings file goes through here: the file as it is now is snapshotted first (at most once in ten minutes),
 /// so whatever a person does there is a way back (cfgsnap.rs)
@@ -17,17 +17,17 @@ pub fn may_write(path: &std::path::Path, settings: &std::path::Path, safe: bool)
 
 pub fn write_atomic(path: &std::path::Path, text: &str) -> std::io::Result<()> {
     if !may_write(path, &settings_path(), crate::crashlog::safe()) {
-        eprintln!("neri: safe mode: {} is not written (your settings are kept as they are)", path.display());
+        eprintln!("xcyshell: safe mode: {} is not written (your settings are kept as they are)", path.display());
         return Ok(());
     }
     if path == settings_path() {
         crate::cfgsnap::before_write();
     }
-    neri_px::paths::write_atomic(path, text)
+    xcyshell_px::paths::write_atomic(path, text)
 }
 
 pub fn settings_path() -> PathBuf {
-    neri_px::paths::shell_settings()
+    xcyshell_px::paths::shell_settings()
 }
 
 /// анимация одной группы панелей (настройки → анимации): узор появления и закрытия ("" — общий
@@ -160,7 +160,7 @@ impl Widget {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
-    /// язык интерфейса: "" — по языку системы, иначе код из neri_px::i18n::LANGS ("ru", "en", "pt-BR", "de"…)
+    /// язык интерфейса: "" — по языку системы, иначе код из xcyshell_px::i18n::LANGS ("ru", "en", "pt-BR", "de"…)
     pub lang: String,
     // цвет: пресет или свой акцент (#rrggbb, пусто — пресет)
     pub palette: String,
@@ -168,7 +168,7 @@ pub struct Settings {
     pub tint: f32,
     /// светлая тема (бумага вместо графита) для шелла и всего, что красит recolor
     pub light: bool,
-    /// общий вид всех модулей (style.json): neri — пиксельный, plain — нейтральный
+    /// общий вид всех модулей (style.json): xcyshell — пиксельный, plain — нейтральный
     pub preset: String,
     /// notch | round | square; пусто — как у пресета
     pub corners: String,
@@ -194,7 +194,7 @@ pub struct Settings {
     /// xray (по умолчанию у niri): размывается только обои, окна за панелью видны резко; выкл —
     /// размывается всё под панелью, и вид не зависит от того, есть ли за ней окно. Дороже для видеокарты
     pub blur_xray: bool,
-    /// значки шелла: "" — по стилю (пиксельные у neri, обычные у нейтрального), pixel, normal —
+    /// значки шелла: "" — по стилю (пиксельные у xcyshell, обычные у нейтрального), pixel, normal —
     /// векторные со сглаживанием (px::vicon; значка нет в таблице — рисуется пиксельный)
     pub icon_style: String,
     /// kitty запускает fish, если он стоит: подсказки по истории и подсветка из коробки (kitty.conf:
@@ -203,7 +203,7 @@ pub struct Settings {
     pub animations: bool,
     /// множитель длительности анимаций: 0.5 — быстрее, 2 — медленнее
     pub anim_speed: f32,
-    /// узор проявления: dither | scan | noise | wipe | blocks (neri-px gfx::Reveal)
+    /// узор проявления: dither | scan | noise | wipe | blocks (xcyshell-px gfx::Reveal)
     pub reveal: String,
     /// крупность клеток проявления, 1–4
     pub reveal_grain: i32,
@@ -216,8 +216,8 @@ pub struct Settings {
     /// лёгкий режим для слабых и виртуальных машин (lite.rs): без размытия, без анимаций шелла
     /// и niri, неактивные окна непрозрачные; свои настройки эффектов при этом не меняются
     pub lite: bool,
-    /// части neri в конфиге niri (niricfg.rs): вид niri от neri, клавиши, правила окон, цвета и
-    /// курсор, экраны. Выключенная часть просто не включается в neri.kdl: тогда решает твой config.kdl
+    /// части xcyshell в конфиге niri (niricfg.rs): вид niri от xcyshell, клавиши, правила окон, цвета и
+    /// курсор, экраны. Выключенная часть просто не включается в xcyshell.kdl: тогда решает твой config.kdl
     pub niri_look: bool,
     pub niri_keys: bool,
     pub niri_rules: bool,
@@ -235,7 +235,7 @@ pub struct Settings {
     pub stacking: bool,
     pub titlebars: bool,
     pub icon_theme: String,
-    /// значки программ пиксельными: чистая сетка 16–30 клеток (neri-px pixelate)
+    /// значки программ пиксельными: чистая сетка 16–30 клеток (xcyshell-px pixelate)
     pub icon_pixel: bool,
     /// пиксельные значки — в 4 тонах палитры, а не в своих цветах
     pub icon_tint: bool,
@@ -262,7 +262,7 @@ pub struct Settings {
     pub wall_accent: bool,
     /// схема палитры из обоев (wall.rs SCHEMES)
     pub wall_scheme: String,
-    /// свои шаблоны, которые выключены (имена файлов в ~/.config/neri/templates)
+    /// свои шаблоны, которые выключены (имена файлов в ~/.config/xcyshell/templates)
     pub templates_off: Vec<String>,
     /// GTK 4 / libadwaita тоже в цветах палитры (при включённом gtk в themeApps)
     pub theme_gtk4: bool,
@@ -290,7 +290,7 @@ pub struct Settings {
     pub privacy_cam: bool,
     pub privacy_screen: bool,
     /// чужие программы, которые recolor красит по палитре (THEME_APPS; настройки → цвет → программы,
-    /// установщик); выключенную neri не трогает. До 2.7 — appThemes: foot, cava, starship сверх остальных
+    /// установщик); выключенную xcyshell не трогает. До 2.7 — appThemes: foot, cava, starship сверх остальных
     pub theme_apps: Vec<String>,
     pub clock_seconds: bool,
     pub clock_date: bool,
@@ -417,7 +417,7 @@ pub struct Settings {
     /// край экрана с баром: "top" или "bottom"
     pub bar_pos: String,
 
-    // экран входа (neri-greet: login.rs выкладывает их в look.json)
+    // экран входа (xcyshell-greet: login.rs выкладывает их в look.json)
     /// "list" — пользователи списком, "name" — имя вводят сами (список не показывается)
     pub greet_users: String,
     /// обои экрана входа: "desktop" — как на столе, "pixel" — пиксельные из палитры, "plain" — цвет темы
@@ -508,7 +508,7 @@ pub struct Settings {
     pub dock_trash: bool,
     pub dock_pins: Vec<String>,
 
-    // курсор: neri (пиксельный в палитре) | system
+    // курсор: xcyshell (пиксельный в палитре) | system
     pub cursor: String,
     pub cursor_size: i32,
     /// UI-шрифт программ (GTK, Qt, kitty, браузер), px по сетке Tiny5: 0 — по экрану, 16 | 24 | 32
@@ -519,7 +519,7 @@ pub struct Settings {
     // шрифты (вкладка «шрифты»): семейства fontconfig, "" — по умолчанию
     /// шелл: "" — Tiny5 (пиксельный)
     pub font_shell: String,
-    /// neri-files и neri-view: "" — как у шелла
+    /// xcyshell-files и xcyshell-view: "" — как у шелла
     pub font_files: String,
     pub font_view: String,
     /// программы (GTK, Qt): "" — Tiny5, "sans" — системный, иначе семейство
@@ -580,7 +580,7 @@ pub struct Settings {
     pub game_gamemode: bool,
     /// дискретная видеокарта выключена прошивкой намеренно (экономия батареи): не напоминать об этом как о проблеме
     pub game_gpu_eco_ok: bool,
-    /// the shell is started by systemd as a user service (`neri session enable`) instead of niri's loop
+    /// the shell is started by systemd as a user service (`xcyshell session enable`) instead of niri's loop
     pub session_units: bool,
     /// открыть при входе программы, что были открыты (session.rs)
     pub session_restore: bool,
@@ -629,7 +629,7 @@ pub struct Settings {
     pub media_view: String,
     /// свои имена звуковых устройств: имя PipeWire (`pactl list sinks`) → как показывать
     pub audio_names: std::collections::BTreeMap<String, String>,
-    /// портал: диалог файлов neri-files (иначе GTK)
+    /// портал: диалог файлов xcyshell-files (иначе GTK)
     pub portal_files: bool,
 
     // обновления (update.rs)
@@ -815,7 +815,7 @@ pub const THEME_APPS: &[(&str, &str, &str)] = &[
     ("qt", "Qt и KDE", "qt6ct, kdeglobals"),
     ("kitty", "kitty", "строка include в kitty.conf"),
     ("fastfetch", "fastfetch", "свой конфиг с логотипом"),
-    ("btop", "btop", "тема Neri"),
+    ("btop", "btop", "тема xcyshell"),
     ("firefox", "Firefox", "меню: userChrome.css"),
     ("mangohud", "MangoHud", "только наш конфиг"),
     ("foot", "foot", "include в foot.ini"),
@@ -865,7 +865,7 @@ impl Default for Settings {
         let v = |xs: &[&str]| xs.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         Settings {
             lang: String::new(),
-            palette: "neri".into(),
+            palette: "xcyshell".into(),
             accent: String::new(),
             tint: 1.0,
             light: false,
@@ -883,7 +883,7 @@ impl Default for Settings {
             anim_speed: 1.0,
             reveal: "dither".into(),
             reveal_grain: 1,
-            preset: "neri".into(),
+            preset: "xcyshell".into(),
             corners: String::new(),
             radius: -1,
             shadow: "soft".into(),
@@ -1050,7 +1050,7 @@ impl Default for Settings {
             dock_running: true,
             dock_launcher: true,
             dock_trash: true,
-            cursor: "neri".into(),
+            cursor: "xcyshell".into(),
             cursor_size: 24,
             font_size: 0,
             high_contrast: false,
@@ -1063,7 +1063,7 @@ impl Default for Settings {
             font_pt: 0,
             browser_menus: true,
             browser_font: false,
-            dock_pins: ["neri-files", "kitty", "librewolf", "firefox", "chromium", "org.telegram.desktop", "steam", "neri-view"].iter().map(|s| s.to_string()).collect(),
+            dock_pins: ["xcyshell-files", "kitty", "librewolf", "firefox", "chromium", "org.telegram.desktop", "steam", "xcyshell-view"].iter().map(|s| s.to_string()).collect(),
             widgets: vec![
                 Widget { id: 1, x: 48, y: 72, frame: false, ..Widget::new(1, "clock") },
             ],
@@ -1146,7 +1146,7 @@ impl Settings {
                 s.migrate_seps();
                 // Bibata больше не ставится: свой пиксельный курсор
                 if s.cursor == "bibata" {
-                    s.cursor = "neri".into();
+                    s.cursor = "xcyshell".into();
                 }
                 // виджета агента больше нет
                 s.widgets.retain(|w| w.kind != "agent");
@@ -1157,14 +1157,14 @@ impl Settings {
         }
     }
 
-    /// строки из файла (правка руками, `neri import`, чужая тема) уходят в конфиги niri, kitty,
+    /// строки из файла (правка руками, `xcyshell import`, чужая тема) уходят в конфиги niri, kitty,
     /// GTK и Qt: имена — без управляющих символов, кавычек и разделителей (иначе перевод строки
     /// в имени шрифта дописал бы в kitty.conf свою команду), акцент — только #rrggbb
     pub fn sanitize(&mut self) {
         // до переименования эти значения назывались yami
         for v in [&mut self.preset, &mut self.cursor] {
             if v == "yami" {
-                *v = "neri".into();
+                *v = "xcyshell".into();
             }
         }
         let name = |s: &mut String| {
@@ -1176,7 +1176,7 @@ impl Settings {
         for f in [&mut self.font_shell, &mut self.font_files, &mut self.font_view, &mut self.font_ui, &mut self.font_mono, &mut self.icon_theme, &mut self.cursor] {
             name(f);
         }
-        self.lang = neri_px::i18n::normalize(&self.lang).into();
+        self.lang = xcyshell_px::i18n::normalize(&self.lang).into();
         // плитки панели: только известные, без повторов, не больше ряда
         let mut seen = std::collections::HashSet::new();
         self.control_tiles.retain(|k| crate::control::TILES.iter().any(|t| t.0 == k) && seen.insert(k.clone()));
@@ -1217,7 +1217,7 @@ impl Settings {
         self.dnd_to = self.dnd_to.clamp(0, 23);
         self.binds.retain(|_, k| k.is_empty() || crate::keys::key_ok(k));
         self.custom_binds.retain(|c| c.key.is_empty() || crate::keys::key_ok(&c.key));
-        // модули-скрипты: только имя файла в ~/.config/neri/scripts; «rec» (повтор) убран
+        // модули-скрипты: только имя файла в ~/.config/xcyshell/scripts; «rec» (повтор) убран
         for l in [&mut self.bar_left, &mut self.bar_center, &mut self.bar_right, &mut self.bar_notch_mods] {
             l.retain(|m| m != "rec" && m.strip_prefix("x:").is_none_or(crate::plugins::name_ok));
         }
@@ -1263,7 +1263,7 @@ impl Settings {
         if !["", "12", "24"].contains(&self.greet_hour.as_str()) {
             self.greet_hour.clear();
         }
-        // «auto» был значением по умолчанию (рыбка Neri): теперь по умолчанию значок дистрибутива
+        // «auto» был значением по умолчанию (рыбка xcyshell): теперь по умолчанию значок дистрибутива
         if self.fetch_logo == "auto" {
             self.fetch_logo = "distro".into();
         }
@@ -1369,7 +1369,7 @@ impl Settings {
         // всегда через Value: разбор Settings прямо из текста — ещё ~100 КБ кода в бинаре (второй
         // экземпляр serde-посетителя на ~200 полей) ради микросекунд на файл в несколько КБ
         let Some(user) = serde_json::from_str::<serde_json::Value>(text).ok().and_then(|v| if let serde_json::Value::Object(m) = v { Some(m) } else { None }) else {
-            eprintln!("neri-shell: {} is not JSON, defaults used", settings_path().display());
+            eprintln!("xcyshelld: {} is not JSON, defaults used", settings_path().display());
             return Settings::default();
         };
         if let Ok(s) = serde_json::from_value::<Settings>(serde_json::Value::Object(user.clone())) {
@@ -1383,7 +1383,7 @@ impl Settings {
             }
         }
         for k in &bad {
-            eprintln!("neri-shell: bad value for {k} in the settings, default used");
+            eprintln!("xcyshelld: bad value for {k} in the settings, default used");
         }
         serde_json::from_value(serde_json::Value::Object(v)).unwrap_or_default()
     }
@@ -1578,7 +1578,7 @@ impl Settings {
         serde_json::to_string_pretty(self).unwrap_or_default() + "\n"
     }
 
-    /// то, что шелл отдаёт всем модулям (~/.config/neri/style.json); те же ключи читает neri_px::look.
+    /// то, что шелл отдаёт всем модулям (~/.config/xcyshell/style.json); те же ключи читает xcyshell_px::look.
     /// Необязательное выкладывается, только когда задано: иначе решает пресет
     pub fn style_value(&self) -> serde_json::Value {
         const KEYS: [&str; 23] = [
@@ -1641,7 +1641,7 @@ impl Settings {
             l.push("// photo and video viewers open as a floating window, not as a new column".into());
             l.push("window-rule {".into());
             l.push("    match app-id=r#\"(?i)(telegram|ayugram|64gram|kotatogram)\"# title=r#\"^(Media viewer|Просмотр медиа|Медиапросмотрщик)$\"#".into()); // i18n-ok
-            for id in ["neri-view", "neri-play", "imv", "feh", "nsxiv", "sxiv", "org\\.gnome\\.Loupe", "org\\.gnome\\.eog", "org\\.kde\\.gwenview", "qimgv", "swayimg", "mpv", "vlc", "org\\.gnome\\.Showtime"] {
+            for id in ["xcyshell-view", "xcyshell-play", "imv", "feh", "nsxiv", "sxiv", "org\\.gnome\\.Loupe", "org\\.gnome\\.eog", "org\\.kde\\.gwenview", "qimgv", "swayimg", "mpv", "vlc", "org\\.gnome\\.Showtime"] {
                 l.push(format!("    match app-id=r#\"^{id}$\"#"));
             }
             l.push("    open-floating true".into());
@@ -1677,7 +1677,7 @@ impl Settings {
 
     /// отступы и рамка окон: gaps — между окнами и у краёв; struts добирают край до заданного
     /// (бывают и отрицательными, если край уже промежутка). struts в niri не сливаются между
-    /// файлами: свои в user.kdl заменят эти целиком. Рамка — толщина (цвета — neri-colors.kdl)
+    /// файлами: свои в user.kdl заменят эти целиком. Рамка — толщина (цвета — xcyshell-colors.kdl)
     fn layout_kdl(&self, l: &mut Vec<String>) {
         let g = self.num("win_gap");
         l.push("// window gaps and border (settings → windows): between windows, from the screen edges".into());
@@ -1724,9 +1724,9 @@ impl Settings {
         self.dnd || (self.dnd_schedule && dnd_window(hour, self.dnd_from.clamp(0, 23) as u32, self.dnd_to.clamp(0, 23) as u32))
     }
 
-    /// тема так, как её видят все программы Neri (тот же разбор style.json, что и у модулей): с высокой контрастностью, если она включена
+    /// тема так, как её видят все программы xcyshell (тот же разбор style.json, что и у модулей): с высокой контрастностью, если она включена
     pub fn theme(&self) -> crate::theme::Theme {
-        neri_px::look::Look::from_json(&self.style_value(), Some(self.light)).theme
+        xcyshell_px::look::Look::from_json(&self.style_value(), Some(self.light)).theme
     }
 
     /// анимации на деле: выключены и сами, и в лёгком режиме
@@ -1772,7 +1772,7 @@ impl Settings {
     /// `show-only-in`; ≥ 5 — `hide-from`); curtain — шторка опущена (без `show-only-in` тогда
     /// прячутся окна). Матовость — размытие под терминалами (панели шелла — своим регионом)
     pub fn fx_kdl(&self, lvl: u32, curtain: bool) -> String {
-        let mut l: Vec<String> = vec!["// neri: written by the shell (settings → look, windows, games, services). Do not edit by hand: it is rewritten.".into(), String::new()];
+        let mut l: Vec<String> = vec!["// xcyshell: written by the shell (settings → look, windows, games, services). Do not edit by hand: it is rewritten.".into(), String::new()];
         self.float_kdl(&mut l);
         self.layout_kdl(&mut l);
         self.corners_kdl(&mut l);
@@ -1798,15 +1798,15 @@ impl Settings {
             }
         }
         if self.blur_on() {
-            // окно Neri Monitor рисуется полупрозрачным (стекло из стиля), а блюр ему даёт это правило: свой регион он не отдаёт
-            for s in ["window-rule {".to_string(), "    match app-id=r#\"^neri-monitor$\"#".into(), format!("    background-effect {{ blur true;{xray} }}"), "}".into(), String::new()] {
+            // окно xcyshell Monitor рисуется полупрозрачным (стекло из стиля), а блюр ему даёт это правило: свой регион он не отдаёт
+            for s in ["window-rule {".to_string(), "    match app-id=r#\"^xcyshell-monitor$\"#".into(), format!("    background-effect {{ blur true;{xray} }}"), "}".into(), String::new()] {
                 l.push(s);
             }
         }
         if !self.blur_xray && self.blur_on() {
             // панели и окна шелла (настройки, шпаргалка, лаунчер, меню питания…): без xray размытие берёт и окна за ними, а не только
             // обои. Раньше окна шелла в список не входили и размывали только обои, хоть пользователь и выбрал «окна тоже»
-            for s in ["layer-rule {", "    match namespace=\"^neri-(bar|popup|menu|notif|dock|osd|settings|cheat|launcher|power|reply|walls|gallery)$\"", "    background-effect { xray false; }", "}", ""] {
+            for s in ["layer-rule {", "    match namespace=\"^xcyshell-(bar|popup|menu|notif|dock|osd|settings|cheat|launcher|power|reply|walls|gallery)$\"", "    background-effect { xray false; }", "}", ""] {
                 l.push(s.into());
             }
         }

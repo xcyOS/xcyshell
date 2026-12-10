@@ -106,10 +106,10 @@ pub fn parse_actions(text: &str) -> Vec<(String, String)> {
 }
 
 fn actions_of(id: &str) -> Vec<(String, String)> {
-    let mut dirs = vec![neri_px::paths::data_dir()];
-    dirs.extend(neri_px::paths::data_dirs());
+    let mut dirs = vec![xcyshell_px::paths::data_dir()];
+    dirs.extend(xcyshell_px::paths::data_dirs());
     dirs.push("/var/lib/flatpak/exports/share".into());
-    dirs.push(neri_px::paths::data_dir().join("flatpak/exports/share"));
+    dirs.push(xcyshell_px::paths::data_dir().join("flatpak/exports/share"));
     for d in dirs {
         if let Ok(t) = std::fs::read_to_string(d.join("applications").join(format!("{id}.desktop"))) {
             return parse_actions(&t);
@@ -500,7 +500,7 @@ impl App {
                 }
                 None => {
                     let margin = margin_of(excl);
-                    let id = self.mk(SKind::Dock, &out, Layer::Top, "neri-dock", anchor, (w, h), margin, excl, KeyboardInteractivity::None);
+                    let id = self.mk(SKind::Dock, &out, Layer::Top, "xcyshell-dock", anchor, (w, h), margin, excl, KeyboardInteractivity::None);
                     if let Some(s) = self.surfs.get_mut(&id) {
                         s.input = Some(vec![p]);
                         s.anchor_side = self.st.set.dock_side.clone();
@@ -520,7 +520,7 @@ impl App {
                     "right" => (0, br, 0, 0),
                     _ => (0, 0, bb, 0),
                 };
-                self.mk(SKind::DockEdge, &out, Layer::Top, "neri-dock-edge", anchor, (ew, eh), edge_m, -1, KeyboardInteractivity::None);
+                self.mk(SKind::DockEdge, &out, Layer::Top, "xcyshell-dock-edge", anchor, (ew, eh), edge_m, -1, KeyboardInteractivity::None);
             }
         }
     }
@@ -596,7 +596,7 @@ impl App {
         }
     }
 
-    /// `neri msg dock N [new]` (клавиши Unity): N-я программа дока — запустить, если не открыта, иначе показать её окно;
+    /// `xcyshell msg dock N [new]` (клавиши Unity): N-я программа дока — запустить, если не открыта, иначе показать её окно;
     /// «new» — всегда новое окно. Счёт с единицы, кнопка программ и корзина не считаются
     pub fn dock_nth(&mut self, n: usize, new: bool) {
         let list = items(&self.st);

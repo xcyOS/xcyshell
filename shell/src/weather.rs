@@ -2,7 +2,7 @@
 // ключа: город → координаты (geocoding-api.open-meteo.com; «широта, долгота» — сразу), потом
 // прогноз (api.open-meteo.com) через curl. Уходят только город (или координаты) и единицы.
 // Спрашивается раз в 20 минут (после ошибки — через 5) и только пока погода в баре или на столе;
-// ответ — в ~/.cache/neri/weather.json: после перезапуска шелла сначала он. Нить — на один запрос.
+// ответ — в ~/.cache/xcyshell/weather.json: после перезапуска шелла сначала он. Нить — на один запрос.
 
 use crate::app::{App, Msg, SKind};
 use crate::config::Settings;
@@ -60,7 +60,7 @@ pub fn key(s: &Settings) -> String {
 }
 
 fn cache() -> std::path::PathBuf {
-    neri_px::paths::cache_dir().join("neri/weather.json")
+    xcyshell_px::paths::cache_dir().join("xcyshell/weather.json")
 }
 
 /// прошлый ответ с диска (маленький файл: читается при старте)
@@ -296,7 +296,7 @@ mod tests {
         assert_eq!(text(75), "снег");
     }
 
-    /// живой запрос: `cargo test -p neri-shell weather -- --ignored`
+    /// живой запрос: `cargo test -p xcyshelld weather -- --ignored`
     #[test]
     #[ignore]
     fn open_meteo_live() {

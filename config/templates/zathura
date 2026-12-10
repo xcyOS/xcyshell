@@ -1,5 +1,5 @@
-# neri-output: ~/.config/zathura/neri
-# neri: the palette for zathura; in zathurarc: include neri
+# xcyshell-output: ~/.config/zathura/xcyshell
+# xcyshell: the palette for zathura; in zathurarc: include xcyshell
 set default-bg "{{bg}}"
 set default-fg "{{text}}"
 set statusbar-bg "{{panel}}"

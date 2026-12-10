@@ -7,12 +7,12 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
-# проверки не пишут в настоящую папку вида экрана входа (/var/lib/neri-greet/look)
+# проверки не пишут в настоящую папку вида экрана входа (/var/lib/xcyshell-greet/look)
 mkdir -p "$TMP/greet-look"
-export NERI_GREET_LOOK="$TMP/greet-look"
+export XCYSHELL_GREET_LOOK="$TMP/greet-look"
 trap 'rm -rf "$TMP"' EXIT
 # the bundled fonts, straight from the checkout: every machine (CI included) measures text with the same Noto Sans
-export NERI_FONTS="$ROOT/fonts"
+export XCYSHELL_FONTS="$ROOT/fonts"
 FAST=0
 [[ ${1:-} == --fast ]] && FAST=1
 fail=0
@@ -31,14 +31,14 @@ elif grep -q 'warning:' <<<"$out"; then
 else
   ok "build"
 fi
-BIN="$ROOT/shell/target/release/neri-shell"
+BIN="$ROOT/shell/target/release/xcyshelld"
 
 step "versions"
 want="$(cat "$ROOT/VERSION")"
 vbad=0
 for f in "$ROOT"/shell/Cargo.toml "$ROOT"/shell/*/Cargo.toml; do
   [[ -f $f ]] || continue
-  # neri-px has its own version: the modules take it by the tag px-vX.Y.Z (see shell/px/Cargo.toml)
+  # xcyshell-px has its own version: the modules take it by the tag px-vX.Y.Z (see shell/px/Cargo.toml)
   [[ $f == */shell/px/Cargo.toml ]] && continue
   v="$(sed -n '0,/^version = "\(.*\)"/s//\1/p' "$f")"
   [[ $v == "$want" ]] || { echo "${f#"$ROOT"/}: $v, VERSION: $want"; vbad=1; }
@@ -46,10 +46,10 @@ done
 ((vbad)) && bad "crate versions differ from VERSION (tools/release.sh sets them)" || ok "every crate is $want"
 
 step "i18n"
-DEV="$ROOT/shell/target/release/neri-dev"
+DEV="$ROOT/shell/target/release/xcyshell-dev"
 "$DEV" check-i18n || bad "static i18n"
 # README, CHANGELOG, docs/* and their .ru.md twins: one skeleton, links, anchors
-"$DEV" check-docs && ok "docs: English and Russian in step" || bad "docs EN/RU (neri-dev check-docs)"
+"$DEV" check-docs && ok "docs: English and Russian in step" || bad "docs EN/RU (xcyshell-dev check-docs)"
 if [[ -x $BIN ]]; then
   # every panel drawn offscreen in English: any Russian text left on screen fails
   "$BIN" shot --defaults --lang en -o "$TMP/en" | grep untranslated
@@ -58,24 +58,24 @@ if [[ -x $BIN ]]; then
 fi
 # the shell in Brazilian Portuguese: nothing left in Russian or English from the catalogs
 "$BIN" shot --lang pt-BR -o "$TMP/pt" --defaults | grep untranslated
-[[ ${PIPESTATUS[0]} -eq 0 ]] && ok "neri-shell shot --lang pt-BR" || bad "neri-shell shot --lang pt-BR"
+[[ ${PIPESTATUS[0]} -eq 0 ]] && ok "xcyshelld shot --lang pt-BR" || bad "xcyshelld shot --lang pt-BR"
 # every language (a missing line shows in English): every text fits its place, nothing cut
 fit=0
 for lang in ru en pt-BR es de fr uk pl ar; do
   "$BIN" shot --defaults --fit --lang "$lang" -o "$TMP/$lang" >"$TMP/fit.log" 2>&1 || { grep -E "layout:|untranslated" "$TMP/fit.log" | head -10; fit=1; }
 done
-((fit)) && bad "neri-shell shot --fit (shorten the translation or give the text room)" || ok "neri-shell shot --fit: all eight languages, every text fits"
-# the services' windows (neri-agents): both looks, three languages, nothing left untranslated
-AG="$ROOT/shell/target/release/neri-agents"
+((fit)) && bad "xcyshelld shot --fit (shorten the translation or give the text room)" || ok "xcyshelld shot --fit: all eight languages, every text fits"
+# the services' windows (xcyshell-agents): both looks, three languages, nothing left untranslated
+AG="$ROOT/shell/target/release/xcyshell-agents"
 printf '{"preset":"plain"}\n' >"$TMP/plain.json"
-printf '{"preset":"neri","palette":"ash"}\n' >"$TMP/neri.json"
+printf '{"preset":"xcyshell","palette":"ash"}\n' >"$TMP/xcyshell.json"
 ag=0
-for look in plain neri; do
+for look in plain xcyshell; do
   for lang in en ru pt-BR es de fr uk pl ar; do
-    NERI_STYLE="$TMP/$look.json" "$AG" shot --lang "$lang" -o "$TMP/ag-$look-$lang" >"$TMP/ag.log" 2>&1 || { tail -5 "$TMP/ag.log"; ag=1; }
+    XCYSHELL_STYLE="$TMP/$look.json" "$AG" shot --lang "$lang" -o "$TMP/ag-$look-$lang" >"$TMP/ag.log" 2>&1 || { tail -5 "$TMP/ag.log"; ag=1; }
   done
 done
-((ag)) && bad "neri-agents shot" || ok "neri-agents shot: plain and neri, every language"
+((ag)) && bad "xcyshell-agents shot" || ok "xcyshell-agents shot: plain and xcyshell, every language"
 # widgets: every kind, framed, at every size, must fit inside its card (tools/widget-audit.sh)
 if "$ROOT/tools/widget-audit.sh" >"$TMP/widgets.log" 2>&1; then ok "$(head -1 "$TMP/widgets.log")"; else cat "$TMP/widgets.log" | head -12; bad "widget cards (tools/widget-audit.sh)"; fi
 # visual regression: the picture of every target that does not show the clock against tools/golden.txt
@@ -95,17 +95,17 @@ fi
 step "unit tests"
 "$ROOT/tools/test.sh" >"$TMP/test.log" 2>&1 && ok "cargo test" || { tail -20 "$TMP/test.log"; bad "cargo test"; }
 # a package manager's build (Nix, distro packages): the updater is off (docs/PACKAGING.md)
-"$ROOT/tools/test.sh" --release --locked -p neri-shell --features package-managed --quiet package_manager_owns_updates >"$TMP/managed.log" 2>&1 && ok "cargo test (package-managed)" || { tail -20 "$TMP/managed.log"; bad "cargo test --features package-managed"; }
+"$ROOT/tools/test.sh" --release --locked -p xcyshelld --features package-managed --quiet package_manager_owns_updates >"$TMP/managed.log" 2>&1 && ok "cargo test (package-managed)" || { tail -20 "$TMP/managed.log"; bad "cargo test --features package-managed"; }
 
 step "scripts"
-for f in "$ROOT"/install.sh "$ROOT"/installer/*.sh "$ROOT"/installer/lang/*.sh "$ROOT"/tools/*.sh "$ROOT"/packaging/*.sh; do
+for f in "$ROOT"/tools/*.sh; do
   bash -n "$f" || bad "syntax: ${f#"$ROOT"/}"
 done
 if command -v shellcheck >/dev/null; then
-  shellcheck -S error -x "$ROOT"/install.sh "$ROOT"/installer/*.sh "$ROOT"/installer/lang/*.sh "$ROOT"/tools/*.sh "$ROOT"/packaging/*.sh || bad "shellcheck"
+  shellcheck -S error -x "$ROOT"/tools/*.sh || bad "shellcheck"
 fi
 ok "scripts parsed"
-# the update helper's decisions (neri-fedora-update --when-safe): pure logic, no dnf, no root
+# the update helper's decisions (xcyshell-fedora-update --when-safe): pure logic, no dnf, no root
 python3 -B "$ROOT/tools/test_fedora_update.py" >"$TMP/fedora-update.log" 2>&1 && ok "update helper: when is it safe" || { tail -20 "$TMP/fedora-update.log"; bad "tools/test_fedora_update.py"; }
 
 # checks of a local checkout that are not part of the repository
@@ -116,41 +116,28 @@ fi
 
 step "niri config"
 if command -v niri >/dev/null; then
-  # what a new home gets: the starting config.kdl with neri's part (base, binds, rules) through one
+  # what a new home gets: the starting config.kdl with xcyshell's part (base, binds, rules) through one
   # include, and a config of one's own with the include line added at its top
   h="$TMP/niri-home"
   box=(env -u DBUS_SESSION_BUS_ADDRESS -u NIRI_CONFIG HOME="$h" XDG_CONFIG_HOME= XDG_STATE_HOME= XDG_CACHE_HOME= XDG_DATA_HOME= XDG_RUNTIME_DIR="$h" NIRI_SOCKET= WAYLAND_DISPLAY=)
   mkdir -p "$h"
   if "${box[@]}" "$BIN" niri connect >/dev/null && "${box[@]}" "$BIN" niri write && "${box[@]}" niri validate -c "$h/.config/niri/config.kdl" >/dev/null 2>&1; then
-    ok "the starting config with neri's part validates"
+    ok "the starting config with xcyshell's part validates"
   else
     bad "niri validate: the starting config"
   fi
   printf '// mine\ninput {\n}\nbinds {\n    Mod+Space { spawn "true"; }\n}\n' >"$h/.config/niri/config.kdl"
-  if "${box[@]}" "$BIN" niri connect >/dev/null && grep -q "neri/niri/neri.kdl" "$h/.config/niri/config.kdl" && "${box[@]}" niri validate -c "$h/.config/niri/config.kdl" >/dev/null 2>&1; then
-    ok "a config of one's own with neri's line validates"
+  if "${box[@]}" "$BIN" niri connect >/dev/null && grep -q "xcyshell/niri/xcyshell.kdl" "$h/.config/niri/config.kdl" && "${box[@]}" niri validate -c "$h/.config/niri/config.kdl" >/dev/null 2>&1; then
+    ok "a config of one's own with xcyshell's line validates"
   else
-    bad "niri validate: a config of one's own with neri's line"
+    bad "niri validate: a config of one's own with xcyshell's line"
   fi
 else
   echo "niri not installed, skipped"
 fi
 
-if ((!FAST)); then
-  step "installer dry run (throwaway HOME)"
-  mkdir -p "$TMP/home"
-  # a first install, the same with root (the plan only: --dry-run never asks for it), an update
-  for args in "--no-sudo" "" "--update" "--full" "--apply files\ shot\ agents" "--lang pt-BR --no-sudo" "--lang de --full"; do
-    eval "argv=($args)"
-    if HOME="$TMP/home" NIRI_SOCKET='' XDG_CONFIG_HOME='' XDG_CACHE_HOME='' XDG_STATE_HOME='' XDG_DATA_HOME='' \
-      timeout 60 "$ROOT/install.sh" --yes --dry-run --no-anim --lang en "${argv[@]}" >"$TMP/dry.log" 2>&1; then
-      ok "install.sh --dry-run $args"
-    else
-      tail -20 "$TMP/dry.log"
-      bad "install.sh --dry-run $args"
-    fi
-  done
-fi
+# xcyOS: no installer here (xbps and `xcy install` install xcyshell), so no installer dry run.
+
 
 echo
 if ((fail)); then
