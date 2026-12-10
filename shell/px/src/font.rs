@@ -146,12 +146,24 @@ fn load(file: &str, idx: u32) -> Option<FontRef<'static>> {
     FontRef::try_from_slice_and_index(data, idx).ok()
 }
 
-/// где лежат шрифты набора: $XCYSHELL_FONTS (проверка и CI берут их прямо из репозитория), иначе папка установки
+/// где лежат шрифты набора: $XCYSHELL_FONTS (проверка и CI берут их прямо из репозитория), иначе папка установки в
+/// доме, иначе системная из пакета (xbps на xcyOS и Void кладёт их в /usr/share/fonts/xcyshell)
 fn bundled_dir() -> std::path::PathBuf {
-    match crate::paths::env_os("XCYSHELL_FONTS") {
-        Some(d) if !d.is_empty() => d.into(),
-        _ => crate::paths::home().join(".local/share/fonts/xcyshell"),
+    if let Some(d) = crate::paths::env_os("XCYSHELL_FONTS").filter(|d| !d.is_empty()) {
+        return d.into();
     }
+    let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_default();
+    font_dirs(&crate::paths::home(), &data_dirs).into_iter().find(|d| d.join("Tiny5.ttf").is_file()).unwrap_or_else(|| crate::paths::home().join(".local/share/fonts/xcyshell"))
+}
+
+/// where the bundled fonts may be, in order: the home install, then each `$XDG_DATA_DIRS` entry (default
+/// /usr/local/share:/usr/share), where a distribution package puts them
+pub fn font_dirs(home: &std::path::Path, xdg_data_dirs: &str) -> Vec<std::path::PathBuf> {
+    let mut v = vec![home.join(".local/share/fonts/xcyshell")];
+    let dirs: Vec<&str> = xdg_data_dirs.split(':').filter(|d| d.starts_with('/')).collect();
+    let dirs = if dirs.is_empty() { vec!["/usr/local/share", "/usr/share"] } else { dirs };
+    v.extend(dirs.into_iter().map(|d| std::path::Path::new(d).join("fonts/xcyshell")));
+    v
 }
 
 /// Noto Sans из набора; None — файла нет, берётся системный
@@ -467,6 +479,22 @@ impl Fonts {
 
     pub fn wrap_height(&mut self, face: Face, s: &str, max: i32, max_lines: usize) -> i32 {
         self.wrap(face, s, max, max_lines).len() as i32 * (self.line(face) + 2)
+    }
+}
+
+#[cfg(test)]
+mod font_dir_tests {
+    use std::path::PathBuf;
+
+    // a package install (xbps: /usr/share/fonts/xcyshell) has no home copy: the system one must be found
+    #[test]
+    fn the_package_fonts_are_looked_for_after_the_home_ones() {
+        let h = std::path::Path::new("/home/u");
+        assert_eq!(
+            super::font_dirs(h, ""),
+            vec![PathBuf::from("/home/u/.local/share/fonts/xcyshell"), PathBuf::from("/usr/local/share/fonts/xcyshell"), PathBuf::from("/usr/share/fonts/xcyshell")]
+        );
+        assert_eq!(super::font_dirs(h, "/opt/share:rel")[1], PathBuf::from("/opt/share/fonts/xcyshell"));
     }
 }
 

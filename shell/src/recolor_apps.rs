@@ -993,7 +993,7 @@ pub fn mangohud(cx: &Cx, p: &P) -> Res {
         return Ok(());
     }
     let h = |k: &str| p.g(k).trim_start_matches('#').to_string();
-    let font = [cx.home.join(".local/share/fonts/xcyshell/Tiny5.ttf"), cx.home.join(".local/share/fonts/Tiny5.ttf")].into_iter().find(|f| f.exists());
+    let font = [cx.home.join(".local/share/fonts/xcyshell/Tiny5.ttf"), cx.home.join(".local/share/fonts/Tiny5.ttf"), std::path::PathBuf::from("/usr/share/fonts/xcyshell/Tiny5.ttf")].into_iter().find(|f| f.exists());
     let mut lines: Vec<String> = vec![format!("{} (shell palette; delete this line to keep your own edits)", MANGO_MARKS[0]), "legacy_layout=false".into(), "horizontal".into(), "hud_compact".into(), "round_corners=0".into(), "background_alpha=0.7".into(), format!("background_color={}", h("bg")), format!("text_color={}", h("text")), format!("gpu_color={}", h("accent")), format!("cpu_color={}", h("bright")), format!("vram_color={}", h("deep")), format!("ram_color={}", h("deep")), format!("frametime_color={}", h("accent")), "fps_color_change".into(), format!("fps_color={},{},{}", h("warn"), h("bright"), h("ok")), "fps_value=30,60".into(), "fps".into(), "frametime".into(), "gpu_stats".into(), "cpu_stats".into(), "vram".into(), "ram".into(), "frame_timing".into(), "position=top-left".into(), "toggle_hud=Shift_R+F12".into(), "font_size=16".into()];
     if let Some(f) = font {
         lines.push(format!("font_file={}", f.display()));
