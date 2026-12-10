@@ -83,7 +83,7 @@ pub fn evaluate(p: &Probe) -> Vec<Finding> {
             sev: Sev::Warning,
             what: crate::tf!("Сломались службы сеанса", "Session services failed", "Serviços da sessão falharam"),
             why: p.failed_units.join(", "),
-            fix: "systemctl --user reset-failed; journalctl --user -u <name>".into(),
+            fix: crate::initsys::session_fix_hint(crate::initsys::init()),
         });
     }
     if let Some(f) = p.disk_free {
@@ -129,7 +129,7 @@ pub fn evaluate(p: &Probe) -> Vec<Finding> {
         });
     }
     if p.no_sound {
-        v.push(Finding { id: "sound", sev: Sev::Warning, what: crate::tf!("Нет устройства вывода звука", "No sound output device", "Nenhum dispositivo de saída de som"), why: crate::tf!("Звуковой сервер не знает ни одного выхода", "The sound server knows no output", "O servidor de som não conhece nenhuma saída"), fix: "systemctl --user status pipewire wireplumber".into() });
+        v.push(Finding { id: "sound", sev: Sev::Warning, what: crate::tf!("Нет устройства вывода звука", "No sound output device", "Nenhum dispositivo de saída de som"), why: crate::tf!("Звуковой сервер не знает ни одного выхода", "The sound server knows no output", "O servidor de som não conhece nenhuma saída"), fix: crate::initsys::sound_fix_hint(crate::initsys::init()) });
     }
     if p.agents_down {
         v.push(Finding { id: "agents", sev: Sev::Warning, what: crate::tf!("Службы xcyshell не запущены", "xcyshell's background services are not running", "Os serviços de segundo plano do xcyshell não estão rodando"), why: crate::tf!("Без них не работают окна паролей (polkit), автомонтирование и порталы", "Without them password windows (polkit), automount and the portals do not work", "Sem eles, janelas de senha (polkit), automontagem e portais não funcionam"), fix: "xcyshell restart".into() });
@@ -144,7 +144,7 @@ pub fn evaluate(p: &Probe) -> Vec<Finding> {
         });
     }
     if !p.system_failed.is_empty() {
-        v.push(Finding { id: "sysunits", sev: Sev::Info, what: crate::tf!("Сломались системные службы", "System services failed", "Serviços do sistema falharam"), why: p.system_failed.join(", "), fix: "systemctl --failed".into() });
+        v.push(Finding { id: "sysunits", sev: Sev::Info, what: crate::tf!("Сломались системные службы", "System services failed", "Serviços do sistema falharam"), why: p.system_failed.join(", "), fix: if crate::initsys::init() == crate::initsys::Init::Systemd { "systemctl --failed".into() } else { "sudo sv status /var/service/*".into() } });
     }
     if p.offline {
         v.push(Finding { id: "offline", sev: Sev::Info, what: crate::tf!("Нет сети", "No network connection", "Sem conexão de rede"), why: crate::tf!("Ни один сетевой интерфейс не поднят", "No network interface is up", "Nenhuma interface de rede está ativa"), fix: crate::tf!("Значок сети в баре: выберите Wi-Fi", "The network icon on the bar: choose a Wi-Fi", "O ícone de rede na barra: escolha um Wi-Fi") });
@@ -208,8 +208,14 @@ pub fn probe() -> Probe {
             }
         }
     }
-    if let Ok(o) = std::process::Command::new("systemctl").args(["--user", "--failed", "--no-legend", "--plain"]).output() {
-        p.failed_units = String::from_utf8_lossy(&o.stdout).lines().filter_map(|l| l.split_whitespace().next()).map(unit_name).collect();
+    let init = crate::initsys::init();
+    if init == crate::initsys::Init::Systemd {
+        if let Ok(o) = std::process::Command::new("systemctl").args(["--user", "--failed", "--no-legend", "--plain"]).output() {
+            p.failed_units = String::from_utf8_lossy(&o.stdout).lines().filter_map(|l| l.split_whitespace().next()).map(unit_name).collect();
+        }
+    } else {
+        // runit (xcyOS, Void): Turnstile's user services; the system ones (/var/service) need root to read
+        p.failed_units = crate::initsys::runit_failed(&crate::initsys::user_service_dir());
     }
     let home = xcyshell_px::paths::home();
     p.disk_free = [percent_free("/"), percent_free(&home.to_string_lossy())].into_iter().flatten().min();
@@ -221,7 +227,7 @@ pub fn probe() -> Probe {
     p.no_screen = std::process::Command::new("niri").args(["msg", "--json", "outputs"]).output().ok().filter(|o| o.status.success()).and_then(|o| serde_json::from_slice::<serde_json::Value>(&o.stdout).ok()).map(|v| v.as_object().map(|m| m.is_empty()).unwrap_or(false)).unwrap_or(false);
     p.agents_down = xcyshell_px::paths::pids("xcyshell-agents", "").is_empty();
     p.script_hits = crate::plugins::disabled();
-    if let Ok(o) = std::process::Command::new("systemctl").args(["--failed", "--no-legend", "--plain"]).output() {
+    if let Some(o) = (init == crate::initsys::Init::Systemd).then(|| std::process::Command::new("systemctl").args(["--failed", "--no-legend", "--plain"]).output().ok()).flatten() {
         p.system_failed = String::from_utf8_lossy(&o.stdout).lines().filter_map(|l| l.split_whitespace().next()).map(unit_name).collect();
     }
     p.safe_mode = crate::crashlog::safe() || crate::crashlog::safe_marker();
@@ -248,6 +254,10 @@ fn interface_up() -> bool {
 }
 
 fn crashes_last_day() -> u32 {
+    // only systemd collects cores; elsewhere the shell's own crash log (crashlog::last_day) is the count
+    if crate::initsys::init() != crate::initsys::Init::Systemd {
+        return 0;
+    }
     let Ok(o) = std::process::Command::new("coredumpctl").args(["list", "--no-legend", "--since", "-1d", "xcyshelld"]).output() else { return 0 };
     String::from_utf8_lossy(&o.stdout).lines().filter(|l| !l.trim().is_empty() && !l.contains("No coredumps")).count() as u32
 }

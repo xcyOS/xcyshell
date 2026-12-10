@@ -133,8 +133,15 @@ pub fn run(y: &Sty, args: &[&str]) -> i32 {
     put("status.txt", &out(&me, &["status"]));
     put("update.txt", &out(&me, &["update", "status"]));
     // только эта загрузка: шелл — по имени процесса, niri — по юниту
-    put("journal-shell.txt", &out("journalctl", &["--user", "-b", "--no-pager", "-o", "short-iso", "-n", "3000", "_COMM=xcyshelld"]));
-    put("journal-niri.txt", &out("journalctl", &["--user", "-b", "--no-pager", "-o", "short-iso", "-n", "3000", "-u", "niri"]));
+    if crate::initsys::init() == crate::initsys::Init::Systemd {
+        put("journal-shell.txt", &out("journalctl", &["--user", "-b", "--no-pager", "-o", "short-iso", "-n", "3000", "_COMM=xcyshelld"]));
+        put("journal-niri.txt", &out("journalctl", &["--user", "-b", "--no-pager", "-o", "short-iso", "-n", "3000", "-u", "niri"]));
+    } else {
+        // runit (xcyOS, Void): no journal. Turnstile's user services and, when socklog runs and the user may read it,
+        // the system log's xcyshell and compositor lines
+        put("runit-user-services.txt", &out("sh", &["-c", "sv status \"$HOME\"/.config/service/* 2>&1 || echo 'no user services'"]));
+        put("socklog.txt", &out("sh", &["-c", "grep -hE 'xcyshell|xcywm|niri' /var/log/socklog/everything/current 2>/dev/null | tail -n 3000 || echo 'socklog not readable'"]));
+    }
     let cfg = crate::config::config_dir();
     // свои настройки xcyshell (~/.config/xcyshell/*.json), конфиг niri и часть xcyshell в нём
     let mut files: Vec<PathBuf> = vec![];

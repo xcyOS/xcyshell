@@ -487,6 +487,12 @@ impl App {
                     }
                     self.dirty(&SKind::Modal);
                 }
+                "ups_terminal" => {
+                    // xbps: sudo asks for the password in the terminal, the shell never sees it; the window stays until Enter
+                    let line = format!("{}; printf '\\n[Enter]'; read _", xcyshell_updates::xbps::UPDATE_COMMAND);
+                    App::spawn(&crate::launcher::in_term(vec!["sh".into(), "-c".into(), line]));
+                    self.dirty(&SKind::Modal);
+                }
                 "ups_prepare" | "ups_schedule" | "ups_unschedule" => {
                     let args: &'static [&'static str] = match *k {
                         "ups_prepare" => &["prepare"],
@@ -501,7 +507,7 @@ impl App {
                     // второй щелчок в течение пяти секунд — перезапуск; первый только спрашивает
                     if self.st.ups.confirm_reboot.is_some_and(|t| t.elapsed().as_secs() < 5) {
                         self.st.ups.confirm_reboot = None;
-                        App::spawn(&["systemctl".into(), "reboot".into()]);
+                        App::spawn(&crate::initsys::power("reboot"));
                     } else {
                         self.st.ups.confirm_reboot = Some(std::time::Instant::now());
                     }

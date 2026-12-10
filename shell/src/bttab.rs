@@ -17,7 +17,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let x2 = b.x + half + 20;
     let mut y = title(ui, b.x, b.y, b.w, "адаптер");
     if !s.present {
-        ui.wrap(PX, R::new(b.x, y, b.w, 60), "адаптер не найден: в машине нет bluetooth или не запущена служба bluetooth (systemctl enable --now bluetooth)", t.text_faint, 3);
+        ui.wrap(PX, R::new(b.x, y, b.w, 60), &format!("{} ({})", crate::i18n::tr("адаптер не найден: в машине нет bluetooth или не запущена служба bluetooth"), crate::initsys::enable_hint("bluetooth")), t.text_faint, 3);
         return;
     }
     ui.toggle(R::new(b.x, y, half, 40), "bluetooth", if s.powered { "включён" } else { "выключен" }, s.powered, Act::BtPower(!s.powered));

@@ -822,11 +822,11 @@ impl App {
             "lock" => self.lock_now(),
             "sleep" => {
                 self.lock_now();
-                App::sh("sleep 0.6; systemctl suspend");
+                App::sh(&format!("sleep 0.6; {}", crate::initsys::power("suspend").join(" ")));
             }
             "logout" => self.st.niri.act(serde_json::json!({"Quit": {"skip_confirmation": true}})),
-            "reboot" => App::spawn(&["systemctl".into(), "reboot".into()]),
-            "poweroff" => App::spawn(&["systemctl".into(), "poweroff".into()]),
+            "reboot" => App::spawn(&crate::initsys::power("reboot")),
+            "poweroff" => App::spawn(&crate::initsys::power("poweroff")),
             "settings" => self.toggle_modal(Modal::Settings, false),
             "clipboard" => self.toggle_modal(Modal::Launcher, true),
             "stacking" => self.ipc("stacking"),

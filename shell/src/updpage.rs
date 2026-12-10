@@ -252,7 +252,11 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let busy = u.checking || u.applying || st.upd.busy.is_some();
     let bw = (b.w - 12) / 2;
     let (prepared, scheduled) = u.state.as_ref().map(|s| (s.prepared, s.scheduled)).unwrap_or((false, false));
-    if scheduled {
+    // Void and xcyOS: xbps installs the system live, in a terminal where sudo asks; there is nothing to download first
+    let live = u.state.as_ref().is_some_and(|s| s.live);
+    if live && has(Group::System) {
+        ui.button(R::new(b.x, by, bw, 30), "обновить систему в терминале", "down", Tone::Primary, false, !busy, Act::SCycle("ups_terminal"));
+    } else if scheduled {
         // всё готово: ставится при следующем перезапуске; перезапуск — только вторым щелчком, сам xcyshell не перезапускает
         let sure = u.confirm_reboot.is_some_and(|t| t.elapsed().as_secs() < 5);
         ui.button(R::new(b.x, by, bw, 30), if sure { "точно перезапустить?" } else { "перезапустить сейчас" }, "reboot", Tone::Primary, sure, !busy, Act::SCycle("ups_reboot"));

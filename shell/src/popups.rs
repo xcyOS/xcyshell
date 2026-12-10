@@ -675,7 +675,7 @@ fn profile(ui: &mut Ui, st: &State, b: R) {
         y += 40;
     }
     if !p.present {
-        ui.wrap(PX, R::new(b.x, y, b.w, 60), "power-profiles-daemon не запущен: установи его и включи (systemctl enable --now power-profiles-daemon)", t.text_faint, 3);
+        ui.wrap(PX, R::new(b.x, y, b.w, 60), &format!("{} ({})", crate::i18n::tr("power-profiles-daemon не запущен: установи его и включи"), crate::initsys::enable_hint("power-profiles-daemon")), t.text_faint, 3);
         return;
     }
     for (k, icon, text) in crate::profile::KINDS {

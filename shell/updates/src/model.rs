@@ -64,8 +64,15 @@ pub fn parse_pk_id(id: &str) -> Option<(String, String, String, String)> {
 
 /// packages whose new version only takes effect with a restart of the machine (or of the session)
 pub fn needs_restart(name: &str) -> bool {
-    const RESTART: &[&str] = &["kernel", "kernel-core", "kernel-modules", "glibc", "systemd", "linux-firmware", "dbus", "dbus-broker", "mesa-dri-drivers", "niri", "pipewire", "wireplumber", "xdg-desktop-portal"];
-    RESTART.contains(&name) || name.starts_with("kernel-") || name.starts_with("kmod-") || name.starts_with("akmod-") || name.starts_with("nvidia-") || name.starts_with("xorg-x11-drv-nvidia")
+    const RESTART: &[&str] = &["kernel", "kernel-core", "kernel-modules", "glibc", "systemd", "linux-firmware", "dbus", "dbus-broker", "mesa-dri-drivers", "niri", "pipewire", "wireplumber", "xdg-desktop-portal",
+        // Void and xcyOS: the kernel packages are linux, linuxX.Y and linux-mainline; runit, elogind and the desktop itself
+        "linux", "linux-mainline", "linux-lts", "runit", "runit-void", "elogind", "mesa-dri", "nvidia", "xcywm", "xcyshell"];
+    RESTART.contains(&name) || void_kernel(name) || name.starts_with("kernel-") || name.starts_with("kmod-") || name.starts_with("akmod-") || name.starts_with("nvidia-") || name.starts_with("xorg-x11-drv-nvidia")
+}
+
+/// Void's versioned kernel packages: `linux6.12`, `linux6.12-headers` is not one (no restart for headers)
+fn void_kernel(name: &str) -> bool {
+    name.strip_prefix("linux").is_some_and(|v| !v.is_empty() && v.chars().all(|c| c.is_ascii_digit() || c == '.') && v.starts_with(|c: char| c.is_ascii_digit()))
 }
 
 /// the whole picture the page draws
@@ -148,6 +155,9 @@ pub struct UpdState {
     /// what the last restart-time update did: worked, how many packages, the error text (PackageKit's offline results)
     #[serde(default)]
     pub last: Option<(bool, usize, String)>,
+    /// system updates install live in a terminal (xbps on Void and xcyOS), not at a restart (PackageKit offline updates)
+    #[serde(default)]
+    pub live: bool,
 }
 
 /// the one sentence at the top (English; the shell translates it as usual)

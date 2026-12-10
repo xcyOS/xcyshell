@@ -28,6 +28,11 @@ fn set_flag(on: bool) -> bool {
 pub fn cli(y: &Sty, args: &[&str]) -> i32 {
     match args.first().copied().unwrap_or("status") {
         "enable" => {
+            // systemd user units need systemd: on runit (xcyOS, Void) the session starts the shell and its loop restarts it
+            if crate::initsys::init() != crate::initsys::Init::Systemd {
+                eprintln!(" {} {}", y.bad("✕"), crate::tf!("Здесь нет systemd: шелл запускает сеанс, а его цикл перезапускает шелл при сбое (причины в shell-exits.log).", "There is no systemd here: the session starts the shell, and its loop restarts it after a crash (reasons in shell-exits.log).", "Não há systemd aqui: a sessão inicia o shell, e o laço dela o reinicia após uma falha (motivos em shell-exits.log)."));
+                return 1;
+            }
             let d = unit_dir();
             if std::fs::create_dir_all(&d).is_err() || std::fs::write(d.join("xcyshelld.service"), SERVICE).is_err() || std::fs::write(d.join("xcyshell-session.target"), TARGET).is_err() {
                 eprintln!("{}", crate::tf!("Не могу записать описания служб в {}", "Cannot write the unit files in {}", "Não consigo gravar os arquivos de unidade em {}", d.display()));

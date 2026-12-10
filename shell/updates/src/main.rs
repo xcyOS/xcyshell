@@ -1,5 +1,5 @@
 //! xcyshell-updates: what is waiting, for the page, the bar and the terminal (plan UPD, step 1: read only).
-//!   xcyshell-updates check [--no-refresh]   ask PackageKit (refreshing its lists first), write the state file, print the sentence
+//!   xcyshell-updates check [--no-refresh]   ask xbps (Void, xcyOS) or PackageKit (refreshing its lists first), write the state file, print the sentence
 //!   xcyshell-updates check --json           the same, the state as JSON
 //!   xcyshell-updates status [--json]        the last state, without asking anyone
 //!   xcyshell-updates apply-apps             update the Flatpak apps (system and user), no restart needed
@@ -58,28 +58,56 @@ fn load() -> State {
     std::fs::read_to_string(state_path()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
 }
 
+/// xbps (Void, xcyOS): system updates are read with xbps and installed live; elsewhere PackageKit with offline updates
+fn live() -> bool {
+    xcyshell_updates::xbps::available()
+}
+
+/// the system group: xbps when it is there (its lists are fetched every time, so `refresh` changes nothing), else PackageKit
+fn system_updates(refresh: bool) -> Result<Vec<xcyshell_updates::model::Item>, String> {
+    if live() {
+        return xcyshell_updates::xbps::updates();
+    }
+    let refreshed = if refresh { xcyshell_updates::pk::refresh() } else { Ok(()) };
+    refreshed.and_then(|_| xcyshell_updates::pk::updates()).map_err(|e| e.to_string())
+}
+
+fn offline_state() -> (bool, bool) {
+    if live() {
+        (false, false)
+    } else {
+        xcyshell_updates::pk::offline_state()
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let json = args.iter().any(|a| a == "--json");
     match args.first().map(String::as_str) {
         Some("check") => {
             let mut st: State = std::fs::read_to_string(state_path()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
-            let refreshed = if args.iter().any(|a| a == "--no-refresh") { Ok(()) } else { xcyshell_updates::pk::refresh() };
-            match refreshed.and_then(|_| xcyshell_updates::pk::updates()) {
+            match system_updates(!args.iter().any(|a| a == "--no-refresh")) {
                 Ok(mut items) => {
                     // apps and firmware: their own tools; a missing tool simply adds nothing
                     items.extend(xcyshell_updates::local::flatpak());
                     items.extend(xcyshell_updates::local::firmware());
                     let summary = summarize(&items);
-                    let (prepared, scheduled) = xcyshell_updates::pk::offline_state();
-                    st = State { checked: now(), sentence: sentence(&summary), action: Some(action(&summary)), items, summary, error: None, prepared, scheduled, snapshot: st.snapshot, last: xcyshell_updates::pk::last_result().map(|(ok, p, t)| (ok, p.len(), t)) };
+                    let (prepared, scheduled) = offline_state();
+                    let last = if live() { None } else { xcyshell_updates::pk::last_result().map(|(ok, p, t)| (ok, p.len(), t)) };
+                    st = State { checked: now(), sentence: sentence(&summary), action: Some(action(&summary)), items, summary, error: None, prepared, scheduled, snapshot: st.snapshot, last, live: live() };
                 }
                 // the last good list stays; the page says the check failed and why
-                Err(e) => st.error = Some(e.to_string()),
+                Err(e) => st.error = Some(e),
             }
+            st.live = live();
             save(&st);
             print(&st, json);
             std::process::exit(if st.error.is_some() { 1 } else { 0 });
+        }
+        Some("prepare" | "schedule" | "unschedule") if live() => {
+            // Void and xcyOS: no offline updates; the system is updated live, by the person, in a terminal
+            eprintln!("this system installs updates live: run {}", xcyshell_updates::xbps::UPDATE_COMMAND);
+            std::process::exit(2);
         }
         Some("prepare") => {
             // download the system updates into PackageKit's cache; installs nothing. The list is asked again when the last check is
@@ -162,7 +190,7 @@ fn main() {
             }
             println!("the next restart installs nothing");
         }
-        Some("last") => match xcyshell_updates::pk::last_result() {
+        Some("last") => match (!live()).then(xcyshell_updates::pk::last_result).flatten() {
             Some((ok, pkgs, text)) => println!("{} · {} packages{}", if ok { "the last restart-time update worked" } else { "the last restart-time update failed" }, pkgs.len(), if text.is_empty() { String::new() } else { format!(" · {text}") }),
             None => println!("no restart-time update on record"),
         },

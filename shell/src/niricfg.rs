@@ -260,7 +260,8 @@ fn old_xcyshell(text: &str) -> bool {
 /// on record. With `session_units` on, systemd starts it as a service instead (`xcyshell session enable`): the environment the shell needs is handed
 /// over first, because a service started from the user manager would not have niri's.
 pub fn shell_start_line(set: &Settings) -> String {
-    if set.session_units {
+    // only where systemd is the init: on runit (xcyOS, Void) a leftover setting must not leave the session without a shell
+    if set.session_units && crate::initsys::init() == crate::initsys::Init::Systemd {
         return "spawn-sh-at-startup \"systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DISPLAY; systemctl --user start xcyshell-session.target\"".into();
     }
     "spawn-sh-at-startup \"n=0; until xcyshelld; do rc=$?; [ -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ] || break; mkdir -p $HOME/.local/state/xcyshell; echo $(date +%s) $rc >> $HOME/.local/state/xcyshell/shell-exits.log; n=$((n+1)); [ $n -ge 10 ] && break; sleep 1; done\"".into()

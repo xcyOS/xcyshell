@@ -14,6 +14,8 @@ pub enum Family {
     Arch,
     Debian,
     Suse,
+    /// Void Linux and xcyOS (xbps)
+    Void,
     Other,
 }
 
@@ -30,6 +32,8 @@ pub fn parse_os_release(text: &str) -> (Family, String) {
         Family::Debian
     } else if has("suse") || has("opensuse") {
         Family::Suse
+    } else if has("void") || has("xcyos") {
+        Family::Void
     } else {
         Family::Other
     };
@@ -78,6 +82,8 @@ pub fn count_lines(family: Family, out: &str) -> usize {
         Family::Debian => out.lines().filter(|l| l.starts_with("Inst ")).count(),
         // zypper lu: «v | repo | имя | …», шапка и разделители не считаются
         Family::Suse => out.lines().filter(|l| l.starts_with("v ") || l.starts_with("v|")).count(),
+        // xbps-install -Mun: «pkgver action arch repo isize dsize»; new dependencies say «install», only «update» is waiting
+        Family::Void => out.lines().filter(|l| l.split_whitespace().nth(1) == Some("update")).count(),
         _ => 0,
     }
 }
@@ -130,6 +136,11 @@ fn check_packages(family: Family) -> Found {
             Ok(t) => Found { total: count_lines(family, &t), ..Default::default() },
             Err(e) => fail(e),
         },
+        // -M: the lists in memory, so no root is needed; an unread repository is an error, not «current»
+        Family::Void => match xcyshell_updates::xbps::updates() {
+            Ok(items) => Found { total: items.len(), ..Default::default() },
+            Err(e) => fail(e),
+        },
         Family::Suse => match run("zypper", &["--non-interactive", "--quiet", "list-updates"]) {
             Ok(t) => Found { total: count_lines(family, &t), ..Default::default() },
             Err(e) => fail(e),
@@ -145,6 +156,8 @@ pub fn update_command(family: Family) -> Option<&'static str> {
         Family::Arch => Some("sudo pacman -Syu"),
         Family::Debian => Some("sudo apt update && sudo apt upgrade"),
         Family::Suse => Some("sudo zypper refresh && sudo zypper update"),
+        // xbps updates itself first when it has to, then everything else
+        Family::Void => Some("sudo xbps-install -Su"),
         Family::Other => None,
     }
 }
@@ -183,12 +196,15 @@ mod tests {
     fn the_distribution_is_read_from_os_release() {
         let f = |t: &str| parse_os_release(t).0;
         assert_eq!(f("ID=fedora\nPRETTY_NAME=\"Fedora Linux 45\""), Family::Fedora);
+        assert_eq!(f("ID=void\nPRETTY_NAME=\"Void Linux\""), Family::Void);
+        assert_eq!(f("ID=xcyos\nID_LIKE=\"void\"\nPRETTY_NAME=\"xcyOS\""), Family::Void);
         assert_eq!(f("ID=nobara\nID_LIKE=\"rhel centos fedora\""), Family::Fedora);
         assert_eq!(f("ID=cachyos\nID_LIKE=arch"), Family::Arch);
         assert_eq!(f("ID=ubuntu\nID_LIKE=debian"), Family::Debian);
         assert_eq!(f("ID=linuxmint\nID_LIKE=\"ubuntu debian\""), Family::Debian);
         assert_eq!(f("ID=opensuse-tumbleweed\nID_LIKE=\"opensuse suse\""), Family::Suse);
-        assert_eq!(f("ID=void"), Family::Other);
+        assert_eq!(f("ID=void"), Family::Void);
+        assert_eq!(f("ID=gentoo"), Family::Other);
         assert_eq!(parse_os_release("ID=fedora\nPRETTY_NAME=\"Fedora Linux 45\"").1, "Fedora Linux 45");
     }
 
@@ -217,5 +233,13 @@ mod tests {
         }
         assert!(update_command(Family::Other).is_none());
         assert!(update_command(Family::Fedora).unwrap().starts_with("xcyshell-fedora-update"));
+    }
+
+    #[test]
+    fn xbps_dry_run_counts_only_updates() {
+        let out = "firefox-133.0_1 update x86_64 https://repo-default.voidlinux.org/current 250MB 70MB\nlibnew-1.0_1 install x86_64 https://repo-default.voidlinux.org/current 1MB 300KB\nmesa-24.3.1_1 update x86_64 https://repo-default.voidlinux.org/current 60MB 15MB\n";
+        assert_eq!(count_lines(Family::Void, out), 2);
+        assert_eq!(count_lines(Family::Void, ""), 0);
+        assert_eq!(update_command(Family::Void), Some("sudo xbps-install -Su"));
     }
 }

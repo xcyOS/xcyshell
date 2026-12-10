@@ -8,6 +8,7 @@
 pub use xcyshell_px::{font, gfx, icons, theme};
 
 mod a11y;
+mod initsys;
 mod agents;
 mod barmods;
 mod why;

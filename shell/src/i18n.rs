@@ -191,7 +191,7 @@ const PAIRS: &[(&str, &str)] = &[
     // ── окно пароля polkit ──
     ("отмена", "cancel"),
     ("профиль питания", "power profile"),
-    ("power-profiles-daemon не запущен: установи его и включи (systemctl enable --now power-profiles-daemon)", "power-profiles-daemon is not running: install and enable it (systemctl enable --now power-profiles-daemon)"),
+    ("power-profiles-daemon не запущен: установи его и включи", "power-profiles-daemon is not running: install and enable it"),
     // ── бар: модули, разделители; док ──
     ("модули бара — тащи мышкой, × убрать", "bar modules — drag them, × removes"),
     ("добавить — тащи в бар или кликни:", "add — drag into the bar or click:"),
@@ -1148,7 +1148,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("выключен: устройства появятся, когда включишь", "off: the devices show up once you turn it on"),
     ("ищу… поднеси устройство и включи на нём сопряжение", "looking… bring the device close and put it in pairing mode"),
     ("никого: нажми «искать устройства»", "nobody here: press «find devices»"),
-    ("адаптер не найден: в машине нет bluetooth или не запущена служба bluetooth (systemctl enable --now bluetooth)", "no adapter: this machine has no Bluetooth, or the bluetooth service is not running (systemctl enable --now bluetooth)"),
+    ("адаптер не найден: в машине нет bluetooth или не запущена служба bluetooth", "no adapter: this machine has no Bluetooth, or the bluetooth service is not running"),
     ("где бар и какой", "bar: where and what shape"),
     ("высота, %", "height, %"),
     ("отступ от краёв", "margin from the edges"),

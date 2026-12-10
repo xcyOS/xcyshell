@@ -68,6 +68,9 @@ fn read(p: &Path) -> String {
 
 /// the state of the opt-in systemd unit: "not installed" | active | inactive | failed …
 fn units() -> String {
+    if crate::initsys::init() != crate::initsys::Init::Systemd {
+        return "not installed".into();
+    }
     let o = std::process::Command::new("systemctl").args(["--user", "is-active", "xcyshelld.service"]).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).output();
     let s = o.map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     if s.is_empty() || s == "unknown" {
