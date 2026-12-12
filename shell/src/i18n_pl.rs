@@ -1977,4 +1977,10 @@ const PL: &[(&str, &str)] = &[
     ("the notch works on a top bar", "wycięcie działa na pasku u góry"),
     ("drop-down opacity", "przezroczystość wyskakujących"),
     ("panels and dock like the bar", "panele jak pasek"),
+    ("compositor", "kompozytor"),
+    ("the syndr compositor: canvas, snapping, zoom, input, window decorations", "kompozytor syndr: płótno, przyciąganie, powiększenie, wejście, dekoracje okien"),
+    ("the syndr compositor: everything it does is set here", "kompozytor syndr: wszystko, co potrafi, ustawisz tutaj"),
+    ("syndr is not running: this page is for a syndr session", "syndr nie działa: ta strona jest dla sesji syndr"),
+    ("brings back the value from config.toml or the default", "przywraca wartość z config.toml lub domyślną"),
+    ("color depth", "głębia koloru"),
 ];
