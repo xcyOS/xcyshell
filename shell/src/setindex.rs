@@ -20,7 +20,7 @@ pub struct Entry {
 
 include!("setindex_data.rs");
 
-pub use xcyshell_px::matchx::{spans, words};
+pub use yarro_px::matchx::{spans, words};
 
 /// подходит ли запись: каждое слово есть в подписи (русской или переведённой), синонимах или названии вкладки
 pub fn matches(e: &Entry, q: &str) -> bool {
@@ -30,7 +30,7 @@ pub fn matches(e: &Entry, q: &str) -> bool {
     }
     let tab = crate::settings::find(e.tab).map(|t| format!("{} {}", t.name, crate::i18n::tr(t.name))).unwrap_or_default();
     let hay = format!("{} {} {} {}", e.label, crate::i18n::tr(e.label), e.kw, tab).to_lowercase();
-    xcyshell_px::matchx::all_words_in(&hay, &w)
+    yarro_px::matchx::all_words_in(&hay, &w)
 }
 
 /// найденные настройки: сначала те, где слово в самой подписи, потом по синонимам
@@ -41,7 +41,7 @@ pub fn search(q: &str) -> Vec<&'static Entry> {
         .filter(|e| matches(e, q))
         .map(|e| {
             let label = format!("{} {}", e.label, crate::i18n::tr(e.label)).to_lowercase();
-            (xcyshell_px::matchx::rank(&label, &words(q)), e)
+            (yarro_px::matchx::rank(&label, &words(q)), e)
         })
         .collect();
     v.sort_by_key(|(rank, _)| *rank);
@@ -58,9 +58,9 @@ pub const ROW: i32 = 54;
 pub const ROW_H: i32 = ROW - 6;
 pub const FIRST: i32 = 28;
 
-const GEOM: xcyshell_px::list::Geom = xcyshell_px::list::Geom { row: ROW, row_h: ROW_H, first: FIRST };
+const GEOM: yarro_px::list::Geom = yarro_px::list::Geom { row: ROW, row_h: ROW_H, first: FIRST };
 
-/// куда прокрутить, чтобы строка `i` была видна целиком (the rule is the shared one, xcyshell_px::list)
+/// куда прокрутить, чтобы строка `i` была видна целиком (the rule is the shared one, yarro_px::list)
 pub fn scroll_to_show(i: usize, off: i32, view: i32) -> i32 {
     GEOM.scroll_to_show(i, off, view)
 }
@@ -72,7 +72,7 @@ fn group_of(tab: &str) -> &'static str {
 
 /// какая строка выбрана: Enter открывает её; сбрасывается на первую при новом запросе
 pub fn selected(st: &State, q: &str, n: usize) -> usize {
-    xcyshell_px::list::selected(&st.search_sel.0, st.search_sel.1, q, n)
+    yarro_px::list::selected(&st.search_sel.0, st.search_sel.1, q, n)
 }
 
 /// найденные настройки, по одной на строку: значок вкладки, подпись с подсвеченным совпадением, «группа › вкладка»;
@@ -83,7 +83,7 @@ pub fn draw_results(ui: &mut Ui, st: &State, b: R) {
     let hits = search(&q);
     let mut y = b.y;
     if hits.is_empty() {
-        xcyshell_px::states::empty_state(ui, R::new(b.x, y, b.w, 160), "search", "ничего не нашлось", "попробуй другое слово: кофе, ночь, часы, звук", None);
+        yarro_px::states::empty_state(ui, R::new(b.x, y, b.w, 160), "search", "ничего не нашлось", "попробуй другое слово: кофе, ночь, часы, звук", None);
         return;
     }
     let shown_n = hits.len().min(40);

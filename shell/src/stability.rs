@@ -123,7 +123,7 @@ pub fn read_advisories(json: &str) -> Option<Vec<String>> {
 fn get(url: &str) -> Result<String, String> {
     let o = std::process::Command::new("curl")
         // JUSTIFICATION: url is built in this function from the fixed GitHub API base and a release tag
-        .args(["-sS", "-m", "12", "--fail", "-H", "Accept: application/vnd.github+json", "-H", "User-Agent: xcyshelld", url])
+        .args(["-sS", "-m", "12", "--fail", "-H", "Accept: application/vnd.github+json", "-H", "User-Agent: yarrod", url])
         .output()
         .map_err(|e| e.to_string())?;
     if o.status.success() {
@@ -173,7 +173,7 @@ pub fn check(repo: &str, version: &str, since: &str) -> Report {
 }
 
 pub fn path() -> std::path::PathBuf {
-    xcyshell_px::paths::state_dir().join("update-reports.json")
+    yarro_px::paths::state_dir().join("update-reports.json")
 }
 
 pub fn load() -> Option<Report> {
@@ -204,7 +204,7 @@ mod tests {
 
     #[test]
     fn a_github_address_gives_owner_and_name() {
-        assert_eq!(repo_of("https://github.com/xcyOS/xcyshell.git"), Some(("xcyOS".into(), "xcyshell".into())));
+        assert_eq!(repo_of("https://github.com/xcyOS/yarro.git"), Some(("xcyOS".into(), "yarro".into())));
         assert_eq!(repo_of("git@github.com:a/b"), Some(("a".into(), "b".into())));
         assert_eq!(repo_of("https://example.org/a/b"), None);
         assert_eq!(repo_of("https://github.com/a"), None);

@@ -1,4 +1,4 @@
-//! Установка модуля из одного файла: `xcyshell-x install` спрашивает настройки, показывает, что изменит,
+//! Установка модуля из одного файла: `yarro-x install` спрашивает настройки, показывает, что изменит,
 //! и ставит только после «да». Всё, что модулю нужно на диске (.desktop, порталы, службы D-Bus),
 //! вшито в бинарь. Без терминала и без --yes не ставит ничего.
 
@@ -76,14 +76,14 @@ fn parse(args: &[String]) -> Result<Opts, String> {
             "-y" | "--yes" => o.yes = true,
             "--all" => o.all = true,
             "--look" => match it.next().map(String::as_str) {
-                Some(v @ ("plain" | "xcyshell")) => o.look = Some(v.to_string()),
-                _ => return Err("--look plain|xcyshell".into()),
+                Some(v @ ("plain" | "yarro")) => o.look = Some(v.to_string()),
+                _ => return Err("--look plain|yarro".into()),
             },
             "--lang" => match it.next().map(|v| i18n::normalize(v)) {
                 Some(v) if !v.is_empty() => o.lang = Some(v.to_string()),
                 _ => return Err("--lang ru|en|pt-BR".into()),
             },
-            other => return Err(format!("unknown option: {other} (--yes, --all, --look plain|xcyshell, --lang ru|en|pt-BR)")),
+            other => return Err(format!("unknown option: {other} (--yes, --all, --look plain|yarro, --lang ru|en|pt-BR)")),
         }
     }
     Ok(o)
@@ -212,10 +212,10 @@ fn install(spec: &Spec, o: &Opts) -> i32 {
         let look = match (&o.look, ask) {
             (Some(l), _) => l.clone(),
             (None, false) => "plain".to_string(),
-            (None, true) => ask_pick(tr(&["Вид:", "Look:", "Aparência:"]), &[("plain", ["нейтральный", "neutral", "neutra"]), ("xcyshell", ["пиксельный xcyshell", "the xcyshell pixel look", "o visual em pixels do xcyshell"])]).to_string(),
+            (None, true) => ask_pick(tr(&["Вид:", "Look:", "Aparência:"]), &[("plain", ["нейтральный", "neutral", "neutra"]), ("yarro", ["пиксельный yarro", "the yarro pixel look", "o visual em pixels do yarro"])]).to_string(),
         };
         let mut v = serde_json::json!({ "preset": look });
-        if look == "xcyshell" {
+        if look == "yarro" {
             v["palette"] = "ash".into();
         }
         if !lang.is_empty() {
@@ -343,7 +343,7 @@ mod tests {
 
     #[test]
     fn options() {
-        assert_eq!(parse(&s(&["--yes", "--all", "--look", "xcyshell", "--lang", "pt_BR.UTF-8"])).unwrap(), Opts { yes: true, all: true, look: Some("xcyshell".into()), lang: Some("pt-BR".into()) });
+        assert_eq!(parse(&s(&["--yes", "--all", "--look", "yarro", "--lang", "pt_BR.UTF-8"])).unwrap(), Opts { yes: true, all: true, look: Some("yarro".into()), lang: Some("pt-BR".into()) });
         assert!(parse(&s(&["--look", "shiny"])).is_err());
         assert!(parse(&s(&["--lang", "ja"])).is_err());
         assert!(parse(&s(&["--force"])).is_err());

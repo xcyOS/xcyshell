@@ -1,6 +1,6 @@
 // Выбор обоев (Modal::Walls, #11): сетка миниатюр папки обоев (wallDir; пусто — ~/Pictures/Wallpapers,
 // папка текущих обоев или ~/Pictures), первая клетка — пиксельные из палитры. Папку читает одна
-// нить, миниатюры — другая, через общий с xcy-files кеш (xcyshell-px icons::thumb): сперва видимые
+// нить, миниатюры — другая, через общий с xcy-files кеш (yarro-px icons::thumb): сперва видимые
 // строки, потом по две соседних, в памяти — не больше нескольких десятков. Щелчок ставит обои и
 // возвращает в настройки, если выбор открыли оттуда; закрылся — миниатюры отпущены.
 
@@ -64,7 +64,7 @@ pub struct Walls {
     /// номер открытия: ответы прошлого открытия выбрасываются
     pub gen: u64,
     pub dir: PathBuf,
-    /// клетки: 0 — пиксельные из палитры (state/xcyshell/wallpaper.png), дальше картинки папки; пусто,
+    /// клетки: 0 — пиксельные из палитры (state/yarro/wallpaper.png), дальше картинки папки; пусто,
     /// пока нить читает папку. Тот же список у нити миниатюр
     pub tiles: Arc<[PathBuf]>,
     pub thumbs: HashMap<usize, Option<Rc<Img>>>,
@@ -100,11 +100,11 @@ pub struct Walls {
 /// папка обоев: своя из настроек (wallDir), иначе Wallpapers в «Изображениях», папка текущих
 /// обоев, сами «Изображения», дом. Трогает диск (сетевая папка может думать): только в нити
 fn dir(wall_dir: &str, cur: Option<&Path>) -> PathBuf {
-    let own = xcyshell_px::paths::expand(wall_dir);
+    let own = yarro_px::paths::expand(wall_dir);
     if !wall_dir.trim().is_empty() && own.is_dir() {
         return own;
     }
-    let pics = Some(xcyshell_px::paths::pictures()).filter(|d| d.is_dir()).unwrap_or_else(|| config::home().join("Pictures"));
+    let pics = Some(yarro_px::paths::pictures()).filter(|d| d.is_dir()).unwrap_or_else(|| config::home().join("Pictures"));
     if let Some(d) = ["Wallpapers", "wallpapers", "Wallpaper", "wallpaper"].iter().map(|n| pics.join(n)).find(|d| d.is_dir()) {
         return d;
     }
@@ -128,7 +128,7 @@ fn list(dir: &Path, sort: &str) -> (Vec<PathBuf>, usize) {
     let mut v: Vec<PathBuf> = std::fs::read_dir(dir)
         .map(|rd| rd.flatten().map(|e| e.path()).filter(|p| !file_name(p).starts_with('.') && crate::wall::decodable(p) && p.is_file()).collect())
         .unwrap_or_default();
-    v.sort_by(|a, b| xcyshell_px::paths::natural(&file_name(a), &file_name(b)));
+    v.sort_by(|a, b| yarro_px::paths::natural(&file_name(a), &file_name(b)));
     if sort == "new" {
         // новые первыми: время изменения файла
         let t = |p: &PathBuf| std::fs::metadata(p).and_then(|m| m.modified()).ok();
@@ -189,7 +189,7 @@ fn spawn(tiles: Arc<[PathBuf]>, q: Arc<(Mutex<Q>, Condvar)>, send: impl Fn(usize
                 let Ok(mut g) = m.lock() else { return };
                 loop {
                     if g.stop {
-                        xcyshell_px::trim_heap();
+                        yarro_px::trim_heap();
                         return;
                     }
                     let (front, n) = (g.top, tiles.len());
@@ -200,7 +200,7 @@ fn spawn(tiles: Arc<[PathBuf]>, q: Arc<(Mutex<Q>, Condvar)>, send: impl Fn(usize
                     // делать нечего: память больших декодов — системе, пока ждём
                     if made > 0 {
                         made = 0;
-                        xcyshell_px::trim_heap();
+                        yarro_px::trim_heap();
                     }
                     let Ok(n) = cv.wait(g) else { return };
                     g = n;
@@ -211,16 +211,16 @@ fn spawn(tiles: Arc<[PathBuf]>, q: Arc<(Mutex<Q>, Condvar)>, send: impl Fn(usize
             }
             made += 1;
             if made % 8 == 0 {
-                xcyshell_px::trim_heap();
+                yarro_px::trim_heap();
             }
         }
     });
 }
 
 /// тема, которую дала бы картинка (её акцент), или нынешняя, если акцента нет
-fn card_theme(st: &State, acc: Option<u32>) -> xcyshell_px::theme::Theme {
+fn card_theme(st: &State, acc: Option<u32>) -> yarro_px::theme::Theme {
     match acc {
-        Some(a) => xcyshell_px::theme::Theme::new(a, st.set.tint, st.set.glass, st.set.lift, st.set.inner, st.set.light),
+        Some(a) => yarro_px::theme::Theme::new(a, st.set.tint, st.set.glass, st.set.lift, st.set.inner, st.set.light),
         None => st.t.clone(),
     }
 }
@@ -301,7 +301,7 @@ fn is_live(p: &Path) -> bool {
 
 /// схема стола поверх уменьшенных обоев: бар (его край и толщина), виджеты на своих местах и док — в цветах темы th,
 /// чтобы было видно, как стол будет выглядеть с этими обоями. r — уменьшенный экран w×h
-fn desk_preview(ui: &mut Ui, st: &State, th: &xcyshell_px::theme::Theme, r: R, w: i32, h: i32) {
+fn desk_preview(ui: &mut Ui, st: &State, th: &yarro_px::theme::Theme, r: R, w: i32, h: i32) {
     let k = r.w as f32 / w.max(1) as f32;
     let sc = |v: i32| ((v as f32) * k).round() as i32;
     // бар
@@ -405,7 +405,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
     let face = crate::font::px(20);
     let tw = ui.f.width(face, &title);
     ui.cv.text_in(ui.f, face, R::new(64, 16, tw + 6, 30), &title, t.text_hi);
-    let sub = format!("{count}  ·  {}", xcyshell_px::paths::pretty(&wl.dir));
+    let sub = format!("{count}  ·  {}", yarro_px::paths::pretty(&wl.dir));
     let sub = ui.f.elide(PX, &sub, 360);
     ui.cv.text_in(ui.f, PX, R::new(64, 44, 380, 18), &sub, t.text_dim);
     // справа: кому, порядок, цвета, папка, файл, закрыть — одной плашкой
@@ -697,7 +697,7 @@ impl App {
         }
         let gen = self.st.walls.gen;
         self.st.walls = Walls { gen, ..Default::default() };
-        xcyshell_px::trim_heap();
+        yarro_px::trim_heap();
     }
 
     pub fn walls_thumb(&mut self, gen: u64, i: usize, img: Option<Img>) {
@@ -858,7 +858,7 @@ impl App {
                 self.st.set.greet_wall = "pixel".into();
             } else {
                 self.st.set.greet_wall = "image".into();
-                self.st.set.greet_wall_file = xcyshell_px::paths::expand(p).to_string_lossy().to_string();
+                self.st.set.greet_wall_file = yarro_px::paths::expand(p).to_string_lossy().to_string();
             }
             self.settings_changed();
         }
@@ -904,7 +904,7 @@ impl App {
     /// поверх окон), потом выбор обоев на новой папке и назад в настройки; отмена — сразу назад
     pub fn wall_dir_ask(&mut self) {
         let s = &self.st.set;
-        let from = if s.wall_dir.trim().is_empty() { xcyshell_px::paths::pictures() } else { xcyshell_px::paths::expand(&s.wall_dir) };
+        let from = if s.wall_dir.trim().is_empty() { yarro_px::paths::pictures() } else { yarro_px::paths::expand(&s.wall_dir) };
         self.close_modal();
         let tx = self.tx.clone();
         let title = crate::i18n::tr("папка обоев").to_string();
@@ -927,7 +927,7 @@ impl App {
     /// в поле пути вписали папку: она — папка обоев, и выбор открывается на ней
     pub fn wall_dir_typed(&mut self, p: &str) -> bool {
         let p = p.trim();
-        if p.is_empty() || !xcyshell_px::paths::expand(p).is_dir() {
+        if p.is_empty() || !yarro_px::paths::expand(p).is_dir() {
             return false;
         }
         self.st.set.wall_dir = p.to_string();
@@ -985,7 +985,7 @@ impl App {
             _ => match crate::keys::latin_letter(e) {
                 Some('F') => return self.walls_fav(),
                 Some('S') => return self.walls_sort(),
-                Some('R') if n > 1 => (xcyshell_px::time::unix_now() as usize).wrapping_mul(2654435761) % n,
+                Some('R') if n > 1 => (yarro_px::time::unix_now() as usize).wrapping_mul(2654435761) % n,
                 _ => return,
             },
         };
@@ -1064,7 +1064,7 @@ mod tests {
     use super::*;
 
     fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("xcyshell-walls-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("yarro-walls-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -1094,7 +1094,7 @@ mod tests {
         }
         assert!(make(&v[3]).is_none());
         // второй раз — из кеша
-        assert!(std::fs::read_dir(d.join("cache/xcyshell/thumbs")).unwrap().count() >= 3);
+        assert!(std::fs::read_dir(d.join("cache/yarro/thumbs")).unwrap().count() >= 3);
         match was {
             Some(v) => std::env::set_var("XDG_CACHE_HOME", v),
             None => std::env::remove_var("XDG_CACHE_HOME"),

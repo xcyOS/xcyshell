@@ -94,7 +94,7 @@ impl App {
                 self.theme_rerun();
                 return true;
             }
-            // части xcyshell-agents: их файл настроек, не настройки шелла
+            // части yarro-agents: их файл настроек, не настройки шелла
             Act::SBool(k) if matches!(*k, "agent_polkit" | "agent_cast" | "automount" | "automount_open") => {
                 crate::agents::AgentsCfg::flip(k);
                 crate::agents::write_portals(&self.st.set);
@@ -200,7 +200,7 @@ impl App {
                     "session_restore" => s.session_restore = !s.session_restore,
                     "update_check" => s.update_check = !s.update_check,
                     "terminal_fish" => {
-                        // recolor читает настройки с диска: сохранить, потом переписать kitty/xcyshelld.conf
+                        // recolor читает настройки с диска: сохранить, потом переписать kitty/yarrod.conf
                         s.terminal_fish = !s.terminal_fish;
                         self.settings_changed();
                         self.save_now();
@@ -358,7 +358,7 @@ impl App {
                 }
                 "theme_rerun" => self.theme_rerun(),
                 "templates_open" => {
-                    let d = crate::config::config_dir().join("xcyshell/templates");
+                    let d = crate::config::config_dir().join("yarro/templates");
                     crate::prefs::templates_example(&d);
                     App::open_dir(d.display().to_string());
                 }
@@ -409,7 +409,7 @@ impl App {
                 // стиль тянет за собой то, что без него выглядит чужим: проявление, значки, матовость
                 "preset" => {
                     let plain = s.preset != "plain";
-                    s.preset = if plain { "plain" } else { "xcyshell" }.into();
+                    s.preset = if plain { "plain" } else { "yarro" }.into();
                     s.reveal = if plain { "fade" } else { "dither" }.into();
                     s.icon_pixel = !plain;
                     s.glass = if plain { 1.0 } else { 0.55 };
@@ -479,7 +479,7 @@ impl App {
                     self.dirty(&SKind::Modal);
                 }
                 "ups_now" => {
-                    // приложения — сразу (Flatpak, без перезапуска); есть выпуск xcyshell — его тоже, тем же путём, что раньше
+                    // приложения — сразу (Flatpak, без перезапуска); есть выпуск yarro — его тоже, тем же путём, что раньше
                     let tx = self.tx.clone();
                     crate::updpage::apply_apps(&mut self.st, tx);
                     if self.st.upd.info.as_ref().is_some_and(|i| i.available && i.err.is_empty() && i.sig_ok(&self.st.set.update_verify)) {
@@ -489,7 +489,7 @@ impl App {
                 }
                 "ups_terminal" => {
                     // xbps: sudo asks for the password in the terminal, the shell never sees it; the window stays until Enter
-                    let line = format!("{}; printf '\\n[Enter]'; read _", xcyshell_updates::xbps::UPDATE_COMMAND);
+                    let line = format!("{}; printf '\\n[Enter]'; read _", yarro_updates::xbps::UPDATE_COMMAND);
                     App::spawn(&crate::launcher::in_term(vec!["sh".into(), "-c".into(), line]));
                     self.dirty(&SKind::Modal);
                 }
@@ -518,7 +518,7 @@ impl App {
                     self.dirty(&SKind::Modal);
                 }
                 "ups_open_desktop" | "ups_open_apps" | "ups_open_system" | "ups_open_firmware" => {
-                    use xcyshell_updates::model::Group;
+                    use yarro_updates::model::Group;
                     let g = match *k {
                         "ups_open_desktop" => Group::Desktop,
                         "ups_open_apps" => Group::Apps,
@@ -553,31 +553,31 @@ impl App {
                     }
                 }
                 "diag_refresh" => self.st.diag = Some(crate::diagtab::collect()),
-                "diag_open_cfg" => App::spawn(&["xdg-open".to_string(), xcyshell_px::paths::xcyshell_dir().to_string_lossy().to_string()]),
-                "diag_open_state" => App::spawn(&["xdg-open".to_string(), xcyshell_px::paths::state_dir().to_string_lossy().to_string()]),
+                "diag_open_cfg" => App::spawn(&["xdg-open".to_string(), yarro_px::paths::yarro_dir().to_string_lossy().to_string()]),
+                "diag_open_state" => App::spawn(&["xdg-open".to_string(), yarro_px::paths::state_dir().to_string_lossy().to_string()]),
                 "diag_report" => {
-                    // архив для issue в домашней папке; команда та же, что в терминале: xcyshell report
-                    let tm = xcyshell_px::time::local_now();
-                    let file = xcyshell_px::paths::home().join(format!("xcyshell-report-{:04}{:02}{:02}-{:02}{:02}.tar.gz", tm.year, tm.mon, tm.day, tm.hour, tm.min));
-                    App::spawn(&[xcyshell_px::paths::self_exe().to_string_lossy().to_string(), "report".into(), "-o".into(), file.to_string_lossy().to_string()]);
-                    self.toast_note("состояние", &crate::tf!("отчёт: {}", "report: {}", "relatório: {}", xcyshell_px::paths::pretty(&file)));
+                    // архив для issue в домашней папке; команда та же, что в терминале: yarro report
+                    let tm = yarro_px::time::local_now();
+                    let file = yarro_px::paths::home().join(format!("yarro-report-{:04}{:02}{:02}-{:02}{:02}.tar.gz", tm.year, tm.mon, tm.day, tm.hour, tm.min));
+                    App::spawn(&[yarro_px::paths::self_exe().to_string_lossy().to_string(), "report".into(), "-o".into(), file.to_string_lossy().to_string()]);
+                    self.toast_note("состояние", &crate::tf!("отчёт: {}", "report: {}", "relatório: {}", yarro_px::paths::pretty(&file)));
                 }
                 "sysupd_run_safe" => {
                     // решает сам скрипт: что поставит, что отложит и почему; терминал остаётся открытым, пока читаешь итог
-                    let line = "xcyshell-fedora-update --when-safe; printf '\\n[Enter]'; read _".to_string();
+                    let line = "yarro-fedora-update --when-safe; printf '\\n[Enter]'; read _".to_string();
                     App::spawn(&crate::launcher::in_term(vec!["sh".into(), "-c".into(), line]));
                     self.st.sys_upd.found = None;
                 }
                 "safe_timer" => {
                     // таймер — юнит systemd пользователя; включает и выключает сам скрипт, шелл только смотрит, есть ли файл
                     let arg = if crate::sysupd::safe_timer_on() { "off" } else { "on" };
-                    App::spawn(&["xcyshell-fedora-update".to_string(), "--timer".to_string(), arg.to_string()]);
+                    App::spawn(&["yarro-fedora-update".to_string(), "--timer".to_string(), arg.to_string()]);
                     self.toast_note("обновления", if arg == "on" { "раз в день: ставится то, что безопасно" } else { "таймер выключен" });
                     self.dirty(&SKind::Modal);
                 }
                 "sysupd_run_all" => {
                     // всё, включая удержанное (ядро, драйверы, основа): человек уверен; терминал переспросит, снимок делается
-                    let line = "xcyshell-fedora-update --apply --include-held; printf '\\n[Enter]'; read _".to_string();
+                    let line = "yarro-fedora-update --apply --include-held; printf '\\n[Enter]'; read _".to_string();
                     App::spawn(&crate::launcher::in_term(vec!["sh".into(), "-c".into(), line]));
                     self.st.sys_upd.found = None;
                 }
@@ -799,7 +799,7 @@ impl App {
                     self.settings_changed();
                 }
                 "lang" => {
-                    s.lang = xcyshell_px::i18n::next(&s.lang).into();
+                    s.lang = yarro_px::i18n::next(&s.lang).into();
                     self.settings_changed();
                 }
                 "wall_apply" => {
@@ -1174,7 +1174,7 @@ impl App {
                 if let Some((id, _)) = self.st.game_open.clone() {
                     let (tx, key) = (self.tx.clone(), key.to_string());
                     std::thread::spawn(move || {
-                        let _ = std::process::Command::new("xcyshell-game").args(["next", &id, &key]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status();
+                        let _ = std::process::Command::new("yarro-game").args(["next", &id, &key]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status();
                         let _ = tx.send(crate::app::Msg::GameItems(id.clone(), crate::games::load_items(&id)));
                         let _ = tx.send(crate::app::Msg::GameList(crate::games::load_list()));
                     });
@@ -1182,7 +1182,7 @@ impl App {
             }
             Act::GamePlay(i) => {
                 if let Some(g) = self.st.game_list.get(*i) {
-                    crate::app::App::spawn(&["xcyshell-game".to_string(), "run".to_string(), g.id.clone()]);
+                    crate::app::App::spawn(&["yarro-game".to_string(), "run".to_string(), g.id.clone()]);
                 }
             }
             Act::GamePreset(i) | Act::GameCard(i) => {
@@ -1192,7 +1192,7 @@ impl App {
                     let cmd = crate::games::next_setting(g, card);
                     let tx = self.tx.clone();
                     std::thread::spawn(move || {
-                        let _ = std::process::Command::new("xcyshell-game").args(&cmd).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status();
+                        let _ = std::process::Command::new("yarro-game").args(&cmd).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status();
                         let _ = tx.send(crate::app::Msg::GameList(crate::games::load_list()));
                     });
                 }

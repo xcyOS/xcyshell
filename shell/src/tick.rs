@@ -18,7 +18,7 @@ impl App {
         Duration::from_millis(next.map_or(ms, |n| n.clamp(40, ms)))
     }
 
-    /// знак xcyshell на виду и движение включено: страница «о шелле», мастер первой настройки, экран блокировки
+    /// знак yarro на виду и движение включено: страница «о шелле», мастер первой настройки, экран блокировки
     pub(crate) fn jelly_on(&self) -> bool {
         self.st.set.anim() && (self.st.locked_at.is_some_and(|t| self.st.locked && t.elapsed().as_secs() < 45) || (self.st.modal == Some(Modal::Settings) && (self.st.stab == "about" || self.st.welcome.is_some())))
     }
@@ -70,8 +70,8 @@ impl App {
         // служба с окнами паролей, показом экрана и дисками упала — поднять заново (ей никто больше не следит)
         if now.duration_since(self.agents_seen) >= Duration::from_secs(20) {
             self.agents_seen = now;
-            if crate::proc::have("xcyshell-agents") && !crate::agents::alive() {
-                App::spawn(&["xcyshell-agents".to_string()]);
+            if crate::proc::have("yarro-agents") && !crate::agents::alive() {
+                App::spawn(&["yarro-agents".to_string()]);
             }
         }
         // старт позади (конфиги, темы значков, шрифты, все модули) или окно закрыто полминуты
@@ -83,8 +83,8 @@ impl App {
             let idle = self.tick_interval() >= Duration::from_millis(1000);
             self.shed_at = Some(now + Duration::from_secs(if idle { 180 } else { 20 }));
             if idle {
-                xcyshell_px::shed_code();
-                xcyshell_px::trim_heap();
+                yarro_px::shed_code();
+                yarro_px::trim_heap();
             }
         }
         // текст песни: звучит следующая строка — перерисовать
@@ -95,9 +95,9 @@ impl App {
                 self.dirty(&SKind::Popup);
             }
         }
-        // знак xcyshell покачивается: кадр раз в 125 мс, только пока он на виду
+        // знак yarro покачивается: кадр раз в 125 мс, только пока он на виду
         if self.jelly_on() {
-            let f = (self.st.started.elapsed().as_millis() / 125) as u8 % xcyshell_px::brand::FRAMES;
+            let f = (self.st.started.elapsed().as_millis() / 125) as u8 % yarro_px::brand::FRAMES;
             if f != self.st.jelly {
                 self.st.jelly = f;
                 self.dirty(&SKind::Modal);

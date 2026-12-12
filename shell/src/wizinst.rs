@@ -1,8 +1,8 @@
 // Модули из первой настройки: шелл запускает install.sh --apply со списком и читает его вывод
 // ([k/n] шаги, строки «! …» — почему не вышло). Пароль уходит только sudo и только через askpass:
-// на время установки есть личная папка 0700 с сокетом и ссылкой `xcyshell-askpass` на наш бинарь, её
+// на время установки есть личная папка 0700 с сокетом и ссылкой `yarro-askpass` на наш бинарь, её
 // имя называется в SUDO_ASKPASS. Только запуск под этим именем отдаёт пароль: установщик зовёт
-// `xcyshelld` десятки раз (recolor, stamp), и никакой из этих вызовов askpass'ом стать не может.
+// `yarrod` десятки раз (recolor, stamp), и никакой из этих вызовов askpass'ом стать не может.
 // Своей копии исходников нет — клонируется заново.
 
 use crate::app::Msg;
@@ -25,8 +25,8 @@ pub enum Ev {
 }
 
 /// имя ссылки на наш бинарь: под ним sudo запускает нас как askpass
-const ASKPASS_NAME: &str = "xcyshell-askpass";
-const REPO: &str = "https://github.com/xcyOS/xcyshell.git";
+const ASKPASS_NAME: &str = "yarro-askpass";
+const REPO: &str = "https://github.com/xcyOS/yarro.git";
 
 /// sudo запустил нас, чтобы узнать пароль: true — это он и был, больше ничего делать не надо
 pub fn askpass() -> bool {
@@ -52,9 +52,9 @@ struct Askpass {
 
 impl Askpass {
     fn start(password: &str) -> Option<Askpass> {
-        let dir = xcyshell_px::paths::private_tmp("xcyshell-askpass").ok()?;
+        let dir = yarro_px::paths::private_tmp("yarro-askpass").ok()?;
         let a = Askpass { dir, pass: Arc::new(Mutex::new(password.to_string())), stop: Arc::new(AtomicBool::new(false)) };
-        std::os::unix::fs::symlink(xcyshell_px::paths::self_exe(), a.program()).ok()?;
+        std::os::unix::fs::symlink(yarro_px::paths::self_exe(), a.program()).ok()?;
         let l = UnixListener::bind(a.dir.join("askpass")).ok()?;
         let (pass, stop) = (a.pass.clone(), a.stop.clone());
         std::thread::spawn(move || {
@@ -81,7 +81,7 @@ impl Drop for Askpass {
         // нить ждёт в accept: подключение её будит, и она видит stop
         let _ = UnixStream::connect(self.dir.join("askpass"));
         if let Ok(mut p) = self.pass.lock() {
-            xcyshell_px::ui::wipe(&mut p);
+            yarro_px::ui::wipe(&mut p);
         }
         let _ = std::fs::remove_dir_all(&self.dir);
     }
@@ -89,11 +89,11 @@ impl Drop for Askpass {
 
 /// откуда ставить: папка первой установки (её записал установщик), иначе своя копия
 pub fn source_dir() -> PathBuf {
-    if let Some(d) = xcyshell_px::paths::env_os("XCYSHELL_SRC") {
+    if let Some(d) = yarro_px::paths::env_os("YARRO_SRC") {
         return PathBuf::from(d);
     }
-    let state = xcyshell_px::paths::state_dir().join("source");
-    std::fs::read_to_string(state).ok().map(|s| PathBuf::from(s.trim())).filter(|p| p.join("install.sh").exists()).unwrap_or_else(|| xcyshell_px::paths::data_dir().join("xcyshell/src"))
+    let state = yarro_px::paths::state_dir().join("source");
+    std::fs::read_to_string(state).ok().map(|s| PathBuf::from(s.trim())).filter(|p| p.join("install.sh").exists()).unwrap_or_else(|| yarro_px::paths::data_dir().join("yarro/src"))
 }
 
 /// ставить есть чем: исходники на месте или git, чтобы их взять
@@ -128,10 +128,10 @@ pub fn start(modules: Vec<String>, lang: String, mut password: String, tx: callo
         let script = src.join("install.sh");
         // первая установка шла из папки, которой уже нет (/tmp после перезагрузки): своя копия заново
         if !script.exists() {
-            send(Ev::Line("git clone xcyshell".into()));
+            send(Ev::Line("git clone yarro".into()));
             let ok = Command::new("git").args(["clone", "-q", "--filter=blob:none", REPO]).arg(&src).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
             if !ok {
-                return send(Ev::Done(Err(crate::tf!("нет исходников xcyshell и не удалось их скачать: проверь интернет", "the xcyshell sources are gone and could not be downloaded: check the internet", "os fontes do xcyshell sumiram e não foi possível baixá-los: verifique a internet"))));
+                return send(Ev::Done(Err(crate::tf!("нет исходников yarro и не удалось их скачать: проверь интернет", "the yarro sources are gone and could not be downloaded: check the internet", "os fontes do yarro sumiram e não foi possível baixá-los: verifique a internet"))));
             }
             // свежий клон стоит на main: модули ставятся от той версии, что стоит (её коммит, иначе её тег),
             // а не от новее — её modules.lock и установщик могут ждать другой шелл
@@ -159,7 +159,7 @@ pub fn start(modules: Vec<String>, lang: String, mut password: String, tx: callo
             }
         } else {
             let got = Askpass::start(&password);
-            xcyshell_px::ui::wipe(&mut password);
+            yarro_px::ui::wipe(&mut password);
             let Some(a) = got else { return send(Ev::Done(Err("askpass".into()))) };
             let check = Command::new("sudo").args(["-k", "-A", "true"]).env("SUDO_ASKPASS", a.program()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
             if !check.is_ok_and(|s| s.success()) {
@@ -193,7 +193,7 @@ pub fn start(modules: Vec<String>, lang: String, mut password: String, tx: callo
         }
         let st = child.wait();
         drop(secret);
-        let log = xcyshell_px::paths::pretty(&xcyshell_px::paths::cache_dir().join("xcyshell/install.log"));
+        let log = yarro_px::paths::pretty(&yarro_px::paths::cache_dir().join("yarro/install.log"));
         send(Ev::Done(match st {
             Ok(s) if s.success() => Ok(()),
             Ok(_) => {
@@ -210,7 +210,7 @@ mod tests {
     #[test]
     fn steps_and_lines() {
         assert_eq!(super::step_of("[3/8] xcy-files"), Some((3, 8, "xcy-files".into())));
-        assert_eq!(super::step_of("Compiling xcyshell-px"), None);
+        assert_eq!(super::step_of("Compiling yarro-px"), None);
     }
 
     /// пароль отдаёт только запуск под именем ссылки, и всё исчезает вместе с установкой

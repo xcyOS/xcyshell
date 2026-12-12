@@ -2,12 +2,12 @@
 // действия для поиска в лаунчере (то, что у Unity было «HUD», а у KRunner — «runner»); следующие поля (индикаторы, страницы настроек) встанут
 // рядом в тот же файл. Нет демона и нет разбора на каждом кадре: манифесты читаются при открытии лаунчера.
 //
-// Манифест — JSON в `~/.config/xcyshell/integrations/*.json` (и в `$XDG_DATA_DIRS/xcyshell/integrations`); свои действия шелла и приложений xcyshell
+// Манифест — JSON в `~/.config/yarro/integrations/*.json` (и в `$XDG_DATA_DIRS/yarro/integrations`); свои действия шелла и приложений yarro
 // лежат в config/integrations и вшиты в бинарь тем же форматом:
 //   { "api": 1, "id": "my-tool", "name": "My Tool", "requires": "my-tool",
 //     "actions": [ { "title": "Do it", "keywords": "word word", "icon": "gear", "command": ["my-tool", "--do-it"] } ] }
 // `command` — список аргументов, без оболочки: ничто из набранного в поиске в него не попадает. `requires` — программа в PATH, без которой
-// манифест молчит. Лишние поля игнорируются (манифест новее шелла не ломает его). Проверка: `xcyshell integrations check`.
+// манифест молчит. Лишние поля игнорируются (манифест новее шелла не ломает его). Проверка: `yarro integrations check`.
 
 use std::path::PathBuf;
 
@@ -27,7 +27,7 @@ pub struct Action {
     pub keywords: String,
     pub icon: String,
     pub command: Vec<String>,
-    /// свои действия xcyshell: названия по-русски, переводятся при показе (чужие — как написал автор)
+    /// свои действия yarro: названия по-русски, переводятся при показе (чужие — как написал автор)
     pub builtin: bool,
 }
 
@@ -40,9 +40,9 @@ pub struct Registry {
 
 /// папки с манифестами в порядке приоритета (своя — первой)
 pub fn dirs() -> Vec<PathBuf> {
-    let mut v = vec![xcyshell_px::paths::config_dir().join("xcyshell/integrations")];
+    let mut v = vec![yarro_px::paths::config_dir().join("yarro/integrations")];
     let data = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
-    v.extend(data.split(':').filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("xcyshell/integrations")));
+    v.extend(data.split(':').filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("yarro/integrations")));
     v
 }
 
@@ -88,7 +88,7 @@ pub fn parse(text: &str, builtin: bool) -> Result<(String, Option<String>, Vec<A
 }
 
 const BUILTIN: &[(&str, &str)] = &[
-    ("xcyshelld.json", include_str!("../../config/integrations/xcyshelld.json")),
+    ("yarrod.json", include_str!("../../config/integrations/yarrod.json")),
     ("xcy-shot.json", include_str!("../../config/integrations/xcy-shot.json")),
     ("xcy-files.json", include_str!("../../config/integrations/xcy-files.json")),
     ("xcy-view.json", include_str!("../../config/integrations/xcy-view.json")),
@@ -141,7 +141,7 @@ pub fn load() -> Registry {
     load_with(&dirs(), &|p| crate::proc::have(p))
 }
 
-/// `xcyshell integrations check`: что нашлось и что не так
+/// `yarro integrations check`: что нашлось и что не так
 pub fn check_cli() -> i32 {
     let reg = load();
     let mine = reg.actions.iter().filter(|a| !a.builtin).count();
@@ -202,7 +202,7 @@ mod tests {
         }
         let none = load_with(&[], &|_| false);
         assert!(none.problems.is_empty());
-        assert!(none.actions.iter().all(|a| a.from == "xcyshelld"), "without the apps only the shell's own actions remain");
+        assert!(none.actions.iter().all(|a| a.from == "yarrod"), "without the apps only the shell's own actions remain");
         let all = load_with(&[], &|_| true);
         assert!(all.actions.len() > none.actions.len());
         assert!(all.actions.iter().any(|a| a.from == "xcy-shot" && a.command.last().map(|s| s.as_str()) == Some("record")));
@@ -210,7 +210,7 @@ mod tests {
 
     #[test]
     fn your_own_folder_loads_and_wins_over_a_builtin_with_the_same_id() {
-        let d = std::env::temp_dir().join(format!("xcyshell-integ-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("yarro-integ-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("mine.json"), OK).unwrap();
         std::fs::write(d.join("broken.json"), "{").unwrap();
@@ -226,7 +226,7 @@ mod tests {
 
     #[test]
     fn an_oversized_manifest_is_refused_not_read() {
-        let d = std::env::temp_dir().join(format!("xcyshell-integ-big-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("yarro-integ-big-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("big.json"), vec![b' '; 70000]).unwrap();
         let r = load_with(&[d.clone()], &|_| true);

@@ -1,6 +1,6 @@
-# xcyshell-output: ~/.config/ghostty/themes/xcyshell
-# xcyshell-reload: USR2 ghostty
-# xcyshell: the palette as a ghostty theme; in ~/.config/ghostty/config: theme = xcyshell
+# yarro-output: ~/.config/ghostty/themes/yarro
+# yarro-reload: USR2 ghostty
+# yarro: the palette as a ghostty theme; in ~/.config/ghostty/config: theme = yarro
 background = {{bg}}
 foreground = {{text}}
 cursor-color = {{accent}}

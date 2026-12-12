@@ -1,25 +1,25 @@
 [package]
-name = "xcyshell-game"
+name = "yarro-game"
 version = "3.4.3"
 edition = "2021"
 description = "The game list, the launch wrapper and the table of why games fail (GX3 of the plan)"
 license = "MIT"
-repository = "https://github.com/xcyOS/xcyshell"
+repository = "https://github.com/xcyOS/yarro"
 publish = false
 
 [lib]
-name = "xcyshell_game"
+name = "yarro_game"
 path = "src/lib.rs"
 
 [[bin]]
-name = "xcyshell-game"
+name = "yarro-game"
 path = "src/main.rs"
 
 [dependencies]
-xcyshell-gpu = { path = "../gpu" }
+yarro-gpu = { path = "../gpu" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 libc = "0.2"
 
 [dev-dependencies]
-xcyshell-px = { path = "../px" }
+yarro-px = { path = "../px" }

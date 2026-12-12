@@ -1,5 +1,0 @@
-# xcyshell: what runs with the session when `xcyshell session enable` is on: the shell (and, in time, the other services).
-[Unit]
-Description=xcyshell desktop session
-Wants=xcyshelld.service
-After=graphical-session.target

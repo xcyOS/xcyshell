@@ -147,23 +147,23 @@ fn load(file: &str, idx: u32) -> Option<FontRef<'static>> {
     FontRef::try_from_slice_and_index(data, idx).ok()
 }
 
-/// где лежат шрифты набора: $XCYSHELL_FONTS (проверка и CI берут их прямо из репозитория), иначе папка установки в
-/// доме, иначе системная из пакета (xbps на xcyOS и Void кладёт их в /usr/share/fonts/xcyshell)
+/// где лежат шрифты набора: $YARRO_FONTS (проверка и CI берут их прямо из репозитория), иначе папка установки в
+/// доме, иначе системная из пакета (xbps на xcyOS и Void кладёт их в /usr/share/fonts/yarro)
 fn bundled_dir() -> std::path::PathBuf {
-    if let Some(d) = crate::paths::env_os("XCYSHELL_FONTS").filter(|d| !d.is_empty()) {
+    if let Some(d) = crate::paths::env_os("YARRO_FONTS").filter(|d| !d.is_empty()) {
         return d.into();
     }
     let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_default();
-    font_dirs(&crate::paths::home(), &data_dirs).into_iter().find(|d| d.join("Tiny5.ttf").is_file()).unwrap_or_else(|| crate::paths::home().join(".local/share/fonts/xcyshell"))
+    font_dirs(&crate::paths::home(), &data_dirs).into_iter().find(|d| d.join("Tiny5.ttf").is_file()).unwrap_or_else(|| crate::paths::home().join(".local/share/fonts/yarro"))
 }
 
 /// where the bundled fonts may be, in order: the home install, then each `$XDG_DATA_DIRS` entry (default
 /// /usr/local/share:/usr/share), where a distribution package puts them
 pub fn font_dirs(home: &std::path::Path, xdg_data_dirs: &str) -> Vec<std::path::PathBuf> {
-    let mut v = vec![home.join(".local/share/fonts/xcyshell")];
+    let mut v = vec![home.join(".local/share/fonts/yarro")];
     let dirs: Vec<&str> = xdg_data_dirs.split(':').filter(|d| d.starts_with('/')).collect();
     let dirs = if dirs.is_empty() { vec!["/usr/local/share", "/usr/share"] } else { dirs };
-    v.extend(dirs.into_iter().map(|d| std::path::Path::new(d).join("fonts/xcyshell")));
+    v.extend(dirs.into_iter().map(|d| std::path::Path::new(d).join("fonts/yarro")));
     v
 }
 
@@ -214,7 +214,7 @@ impl Fonts {
         let dot = add("DotGothic16", Some("dotgothic"), true, &mut srcs);
         let mono = add("Monocraft", Some("monocraft"), true, &mut srcs)
             .or_else(|| add("Terminess Nerd Font Mono", Some("terminess"), true, &mut srcs));
-        // основной не-пиксельный: Noto Sans из набора xcyshell (одинаковый у всех, на нём проверяется вёрстка),
+        // основной не-пиксельный: Noto Sans из набора yarro (одинаковый у всех, на нём проверяется вёрстка),
         // а если его нет (модуль в чужой системе) — что fontconfig даст как sans-serif
         let arabic = bundled_file("NotoSansArabic.ttf", &mut srcs);
         // чёрно-белые эмодзи и знаки: движок рисует контуры, а цветной шрифт эмодзи (bitmap/COLR) он не умеет
@@ -487,15 +487,15 @@ impl Fonts {
 mod font_dir_tests {
     use std::path::PathBuf;
 
-    // a package install (xbps: /usr/share/fonts/xcyshell) has no home copy: the system one must be found
+    // a package install (xbps: /usr/share/fonts/yarro) has no home copy: the system one must be found
     #[test]
     fn the_package_fonts_are_looked_for_after_the_home_ones() {
         let h = std::path::Path::new("/home/u");
         assert_eq!(
             super::font_dirs(h, ""),
-            vec![PathBuf::from("/home/u/.local/share/fonts/xcyshell"), PathBuf::from("/usr/local/share/fonts/xcyshell"), PathBuf::from("/usr/share/fonts/xcyshell")]
+            vec![PathBuf::from("/home/u/.local/share/fonts/yarro"), PathBuf::from("/usr/local/share/fonts/yarro"), PathBuf::from("/usr/share/fonts/yarro")]
         );
-        assert_eq!(super::font_dirs(h, "/opt/share:rel")[1], PathBuf::from("/opt/share/fonts/xcyshell"));
+        assert_eq!(super::font_dirs(h, "/opt/share:rel")[1], PathBuf::from("/opt/share/fonts/yarro"));
     }
 }
 

@@ -1,0 +1,5 @@
+# yarro: what runs with the session when `yarro session enable` is on: the shell (and, in time, the other services).
+[Unit]
+Description=yarro desktop session
+Wants=yarrod.service
+After=graphical-session.target

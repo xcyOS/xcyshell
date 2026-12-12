@@ -1,9 +1,9 @@
 // Экран входа (xcy-login) в виде шелла: шелл выкладывает в /var/lib/xcy-login/look то, из
 // чего тот рисуется, — look.json (палитра и тона, язык, проявление, 闇, шрифт, раскладки,
-// мониторы из ~/.config/xcyshell/niri/outputs.kdl, настройки экрана входа greet*) и wall.png (обои: как на столе,
+// мониторы из ~/.config/yarro/niri/outputs.kdl, настройки экрана входа greet*) и wall.png (обои: как на столе,
 // пиксельные из палитры или никаких — greetWall). Папку отдаёт пользователю установщик; нет её или
 // она не наша — ничего не пишется. Экран входа проверяет всё сам: для него это чужие данные.
-// Здесь же вкладка «экран входа» и `xcyshell login` (sync, status, log, preview). Как прошёл его
+// Здесь же вкладка «экран входа» и `yarro login` (sync, status, log, preview). Как прошёл его
 // последний запуск, greet-session пишет в /var/lib/xcy-login/log (читать может каждый).
 
 use crate::app::{App, State};
@@ -12,11 +12,11 @@ use crate::settings::{opt_btn, title};
 use crate::ui::{Act, Ui};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use xcyshell_px::font::PX;
-use xcyshell_px::gfx::{Img, R};
-use xcyshell_px::ui::Tone;
+use yarro_px::font::PX;
+use yarro_px::gfx::{Img, R};
+use yarro_px::ui::Tone;
 
-/// ключи настроек, которые читает экран входа (xcyshell_px::look::Look::from_json, data::Opts, kdl.rs)
+/// ключи настроек, которые читает экран входа (yarro_px::look::Look::from_json, data::Opts, kdl.rs)
 const KEYS: [&str; 26] = [
     "preset", "corners", "radius", "shadow", "palette", "accent", "tint", "glass", "lift", "inner", "light", "lang", "reveal", "revealGrain", "animations", "animSpeed", "lite", "wallKanji", "fontShell", "greetUsers", "greetDim", "greetClock",
     "greetHost", "greetPower", "greetOff", "greetNumlock",
@@ -30,7 +30,7 @@ const LOG_DIR: &str = "/var/lib/xcy-login/log";
 pub fn dir() -> PathBuf {
     // до переименования каталог звался yami-greet: пока установщик его не переименовал, пишем в старый
     let dir = if std::path::Path::new("/var/lib/xcy-login").exists() || !std::path::Path::new("/var/lib/yami-greet").exists() { "/var/lib/xcy-login/look" } else { "/var/lib/yami-greet/look" };
-    xcyshell_px::paths::env_os("XCY_LOGIN_LOOK").map(PathBuf::from).unwrap_or_else(|| dir.into())
+    yarro_px::paths::env_os("XCY_LOGIN_LOOK").map(PathBuf::from).unwrap_or_else(|| dir.into())
 }
 
 /// экран входа установлен и папка вида — наша
@@ -44,7 +44,7 @@ pub fn greet_bin() -> Option<PathBuf> {
     if Path::new(GREET).exists() {
         return Some(GREET.into());
     }
-    let near = xcyshell_px::paths::self_exe().with_file_name("xcy-login");
+    let near = yarro_px::paths::self_exe().with_file_name("xcy-login");
     (!crate::update::enabled() && near.is_file()).then_some(near)
 }
 
@@ -55,7 +55,7 @@ pub fn installed() -> bool {
 pub fn look(set: &Settings) -> String {
     let v = serde_json::to_value(set).unwrap_or_default();
     let mut o = serde_json::Map::new();
-    o.insert("_".into(), "written by xcyshelld for the login screen (xcy-login)".into());
+    o.insert("_".into(), "written by yarrod for the login screen (xcy-login)".into());
     for k in KEYS {
         if let Some(x) = v.get(k) {
             o.insert(k.into(), x.clone());
@@ -105,7 +105,7 @@ fn readable(p: &Path) -> bool {
 
 /// ключ картинки лежит рядом с самой картинкой, а не в состоянии пользователя: так любой, кто записал в папку чужой wall.png (другой шелл,
 /// вложенная сессия проверки), этим сбивает ключ, и настоящий шелл при следующей проверке выложит свои обои. Раньше ключ был в
-/// ~/.local/state/xcyshell, и чужая запись оставалась незамеченной: на экране входа висели обои не с твоего стола
+/// ~/.local/state/yarro, и чужая запись оставалась незамеченной: на экране входа висели обои не с твоего стола
 fn key_file() -> PathBuf {
     dir().join("wall.key")
 }
@@ -123,7 +123,7 @@ pub fn wall_mode(s: &Settings) -> &'static str {
 /// своя картинка экрана входа, если она есть на диске
 pub fn own_file(s: &Settings) -> Option<PathBuf> {
     let p = s.greet_wall_file.trim();
-    (!p.is_empty()).then(|| xcyshell_px::paths::expand(p)).filter(|p| p.is_file())
+    (!p.is_empty()).then(|| yarro_px::paths::expand(p)).filter(|p| p.is_file())
 }
 
 /// экрану входа нужны эти обои: он есть, а картинку с таким ключом (wall::Job::key: всё, от чего
@@ -202,7 +202,7 @@ pub fn dm() -> Option<bool> {
 }
 
 pub fn last_result() -> String {
-    xcyshell_px::paths::read_capped(&Path::new(LOG_DIR).join("last"), 4096).map(|b| String::from_utf8_lossy(&b).lines().next().unwrap_or("").trim().to_string()).unwrap_or_default()
+    yarro_px::paths::read_capped(&Path::new(LOG_DIR).join("last"), 4096).map(|b| String::from_utf8_lossy(&b).lines().next().unwrap_or("").trim().to_string()).unwrap_or_default()
 }
 
 /// «2026-11-07 10:59:43 ok 412» → (время, итог по-людски, хорошо ли)
@@ -244,14 +244,14 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let (lx, rx) = (b.x, b.x + half + 20);
     let mut y = title(ui, b.x, b.y, b.w, "экран входа: greetd + xcy-login");
     if !p.installed {
-        ui.text_in(PX, R::new(b.x, y, b.w, 20), "не установлен: модуль xcy-login ставится из xcyshell setup", t.warn);
+        ui.text_in(PX, R::new(b.x, y, b.w, 20), "не установлен: модуль xcy-login ставится из yarro setup", t.warn);
         y += 22;
         ui.text_in(PX, R::new(b.x, y, b.w, 20), "настройки ниже применятся, когда он появится", t.text_faint);
         y += 30;
     } else {
         let (dm, dc) = match p.dm {
             Some(true) => ("greetd — менеджер входа", t.text_dim),
-            Some(false) => ("greetd не включён: xcyshell setup", t.warn),
+            Some(false) => ("greetd не включён: yarro setup", t.warn),
             None => ("стоит; служба greetd — в твоей системе инициализации", t.text_dim),
         };
         ui.text_in(PX, R::new(b.x, y, b.w, 20), dm, dc);
@@ -278,7 +278,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     y += 48;
     if s.greet_wall == "image" {
         // своя картинка входа: имя файла и выбор в той же сетке, что обои стола (для: вход)
-        let name = if s.greet_wall_file.trim().is_empty() { crate::i18n::tr("не выбрана").to_string() } else { xcyshell_px::paths::pretty(std::path::Path::new(s.greet_wall_file.trim())) };
+        let name = if s.greet_wall_file.trim().is_empty() { crate::i18n::tr("не выбрана").to_string() } else { yarro_px::paths::pretty(std::path::Path::new(s.greet_wall_file.trim())) };
         let ok = own_file(s).is_some();
         ui.text_in(PX, R::new(lx, y + 4, half, 20), &name, if ok { t.text_dim } else { t.warn });
         ui.button(R::new(rx, y, half, 28), "выбрать картинку входа", "image", Tone::Plain, false, true, Act::SWall("pick_login"));
@@ -311,7 +311,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     ui.button(R::new(b.x + bw + 6, y, bw, 28), "отдать вид сейчас", "reboot", Tone::Plain, false, p.look, Act::SCycle("login_sync"));
     ui.button(R::new(b.x + 2 * (bw + 6), y, bw, 28), "журнал", "text", Tone::Plain, false, p.installed, Act::SCycle("login_log"));
     y += 34;
-    ui.text_in(PX, R::new(b.x, y, b.w, 20), "«посмотреть» — экран входа поверх стола: пароль xcyshell или esc", t.text_faint);
+    ui.text_in(PX, R::new(b.x, y, b.w, 20), "«посмотреть» — экран входа поверх стола: пароль yarro или esc", t.text_faint);
 }
 
 impl App {
@@ -326,7 +326,7 @@ impl App {
             "greet_users" => s.greet_users = if s.greet_users == "name" { "list" } else { "name" }.into(),
             "login_sync" => {
                 std::thread::spawn(|| {
-                    let _ = std::process::Command::new(xcyshell_px::paths::self_exe()).args(["login", "sync"]).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status();
+                    let _ = std::process::Command::new(yarro_px::paths::self_exe()).args(["login", "sync"]).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status();
                 });
                 return true;
             }
@@ -352,14 +352,14 @@ impl App {
     }
 }
 
-/// `xcyshell login [sync|status|log|preview]`
+/// `yarro login [sync|status|log|preview]`
 pub fn cli(a: &[&str]) -> i32 {
     match a.first().copied() {
         None | Some("sync") => sync(),
         Some("status") => status(),
         Some("log") => {
             let p = Path::new(LOG_DIR).join("greet.log");
-            match xcyshell_px::paths::read_capped(&p, 1 << 20) {
+            match yarro_px::paths::read_capped(&p, 1 << 20) {
                 Some(b) => {
                     print!("{}", String::from_utf8_lossy(&b));
                     0
@@ -372,14 +372,14 @@ pub fn cli(a: &[&str]) -> i32 {
         }
         Some("preview") => {
             if !installed() {
-                eprintln!("{}", crate::tf!("экран входа xcyshell не установлен", "the xcyshell login screen is not installed", "a tela de login do xcyshell não está instalada"));
+                eprintln!("{}", crate::tf!("экран входа yarro не установлен", "the yarro login screen is not installed", "a tela de login do yarro não está instalada"));
                 return 1;
             }
             publish(&Settings::load());
             std::process::Command::new(greet_bin().unwrap_or_else(|| GREET.into())).arg("--demo").status().map(|s| s.code().unwrap_or(1)).unwrap_or(1)
         }
         _ => {
-            eprintln!("xcyshell login [sync|status|log|preview]");
+            eprintln!("yarro login [sync|status|log|preview]");
             2
         }
     }
@@ -402,7 +402,7 @@ fn status() -> i32 {
         let (when, what, good) = describe(&p.last);
         println!("{} {when}  {what}", yes(good));
     }
-    println!("  {}", crate::tf!("журнал: xcyshell login log ({}/greet.log)", "log: xcyshell login log ({}/greet.log)", "log: xcyshell login log ({}/greet.log)", LOG_DIR));
+    println!("  {}", crate::tf!("журнал: yarro login log ({}/greet.log)", "log: yarro login log ({}/greet.log)", "log: yarro login log ({}/greet.log)", LOG_DIR));
     i32::from(!p.installed)
 }
 
@@ -410,7 +410,7 @@ fn status() -> i32 {
 /// Обои — под размер первого монитора niri
 fn sync() -> i32 {
     if !writable() {
-        eprintln!("{}", crate::tf!("экран входа xcyshell не установлен: {} не открыта на запись", "the xcyshell login screen is not installed: {} is not writable", "a tela de login do xcyshell não está instalada: {} não é gravável", dir().display()));
+        eprintln!("{}", crate::tf!("экран входа yarro не установлен: {} не открыта на запись", "the yarro login screen is not installed: {} is not writable", "a tela de login do yarro não está instalada: {} não é gravável", dir().display()));
         return 1;
     }
     let set = Settings::load();
@@ -450,7 +450,7 @@ mod wall_key_tests {
     /// Раньше ключ лежал в состоянии пользователя, и на экране входа месяцами могли висеть чужие обои
     #[test]
     fn a_wallpaper_written_by_someone_else_is_noticed_and_replaced() {
-        let d = std::env::temp_dir().join(format!("xcyshell-login-key-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("yarro-login-key-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         // SAFETY: единственный тест, что меняет XCY_LOGIN_LOOK
         unsafe { std::env::set_var("XCY_LOGIN_LOOK", &d) };

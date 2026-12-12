@@ -2,30 +2,30 @@
 
 [English](PACKAGING.md) · Русский
 
-Как xcyshell собирается в пакеты, где он ищет системные файлы и что меняет пакетная сборка.
+Как yarro собирается в пакеты, где он ищет системные файлы и что меняет пакетная сборка.
 Шаблоны xbps лежат в [xcyOS/pkgs](https://github.com/xcyOS/pkgs).
 
 ## xcyOS и Void
 
 | Пакет | Шаблон | Что в нём |
 |---|---|---|
-| `xcyshell` | `srcpkgs/xcyshell` | `xcyshelld` (и команда `xcyshell`), `xcyshell-agents` с порталом и службой D-Bus, `xcyshell-updates`, `xcyshell-game`, пиксельные шрифты в `/usr/share/fonts/xcyshell` |
+| `yarro` | `srcpkgs/yarro` | `yarrod` (и команда `yarro`), `yarro-agents` с порталом и службой D-Bus, `yarro-updates`, `yarro-game`, пиксельные шрифты в `/usr/share/fonts/yarro` |
 | `xcy-files`, `xcy-view`, `xcy-play`, `xcy-shot` | `srcpkgs/xcy-apps` | программы из [xcyOS/apps](https://github.com/xcyOS/apps), по подпакету на каждую; `xcy-apps` тянет все четыре |
 | `xcy-login` | `srcpkgs/xcy-login` | экран входа из [xcyOS/login](https://github.com/xcyOS/login) и его `greet-session` |
-| `xcyos-xcywm` | `srcpkgs/xcyos-xcywm` | весь рабочий стол: xcywm, xcyshell, программы и спутники сеанса |
+| `xcyos-syndr` | `srcpkgs/xcyos-syndr` | весь рабочий стол: syndr, yarro, программы и спутники сеанса |
 
 Каждый шаблон закрепляет коммит своего репозитория и контрольную сумму архива GitHub. Пакет
-собирается командой `./xbps-src pkg xcyshell` в дереве void-packages с этим шаблоном.
+собирается командой `./xbps-src pkg yarro` в дереве void-packages с этим шаблоном.
 
 Сборка *пакетная* (функция Cargo по умолчанию): обновление, установщик и загрузка выпусков
-выключены, а шаблон оставляет метку `/usr/share/xcyshell/package-managed`. Записи XDG autostart
+выключены, а шаблон оставляет метку `/usr/share/yarro/package-managed`. Записи XDG autostart
 нет: в xcyOS шелл запускает сеанс (`xcy shell launch`), поэтому он не работает рядом с другим
 выбранным шеллом.
 
 ## Сборка из исходников
 
 ```sh
-cargo build --release --locked --workspace --exclude xcyshell-dev --manifest-path shell/Cargo.toml
+cargo build --release --locked --workspace --exclude yarro-dev --manifest-path shell/Cargo.toml
 ```
 
 Сборка без функции `package-managed` сохраняет обновление из исходного проекта, которое xcyOS не
@@ -33,12 +33,12 @@ cargo build --release --locked --workspace --exclude xcyshell-dev --manifest-pat
 
 ## Runit и система
 
-- Выключение и перезагрузка идут через `loginctl` из elogind; проверки здоровья и `xcyshell report`
+- Выключение и перезагрузка идут через `loginctl` из elogind; проверки здоровья и `yarro report`
   читают состояние служб runit и пользовательских служб Turnstile вместо systemd.
 - Шелл находит помощник polkit и MTP-модуль gvfs без жёстких путей FHS; gvfs ищется через
   `XDG_DATA_DIRS`.
-- Шрифты: сначала `~/.local/share/fonts/xcyshell`, затем `fonts/xcyshell` в `XDG_DATA_DIRS`
-  (`/usr/share/fonts/xcyshell` из пакета).
+- Шрифты: сначала `~/.local/share/fonts/yarro`, затем `fonts/yarro` в `XDG_DATA_DIRS`
+  (`/usr/share/fonts/yarro` из пакета).
 
 ## Системные файлы
 
@@ -52,6 +52,6 @@ cargo build --release --locked --workspace --exclude xcyshell-dev --manifest-pat
 ## Обновления
 
 Обновление и откат — средствами xbps. В пакетной сборке вкладка обновлений показывает, что
-предлагает xbps, и открывает терминал с `sudo xbps-install -Su`; `xcyshell update` печатает
+предлагает xbps, и открывает терминал с `sudo xbps-install -Su`; `yarro update` печатает
 «Updates are managed by your package manager.» и выходит с кодом 1. В первом запуске страница
 модулей только говорит, что установлено.

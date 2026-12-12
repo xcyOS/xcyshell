@@ -1,12 +1,12 @@
 {
   "api": 1,
   "id": "xcy-shot",
-  "name": "xcyshell Shot",
+  "name": "yarro Shot",
   "requires": "xcy-shot",
   "actions": [
-    { "title": "скриншот области", "keywords": "screenshot capture area crop select", "icon": "camera", "command": ["xcyshelld", "msg", "screenshot", "area"] },
-    { "title": "скриншот окна", "keywords": "screenshot capture window", "icon": "camera", "command": ["xcyshelld", "msg", "screenshot", "window"] },
-    { "title": "скриншот всего экрана", "keywords": "screenshot capture screen monitor", "icon": "camera", "command": ["xcyshelld", "msg", "screenshot", "screen"] },
-    { "title": "запись экрана: начать или остановить", "keywords": "record recording video capture screencast", "icon": "screen", "command": ["xcyshelld", "msg", "screenshot", "record"] }
+    { "title": "скриншот области", "keywords": "screenshot capture area crop select", "icon": "camera", "command": ["yarrod", "msg", "screenshot", "area"] },
+    { "title": "скриншот окна", "keywords": "screenshot capture window", "icon": "camera", "command": ["yarrod", "msg", "screenshot", "window"] },
+    { "title": "скриншот всего экрана", "keywords": "screenshot capture screen monitor", "icon": "camera", "command": ["yarrod", "msg", "screenshot", "screen"] },
+    { "title": "запись экрана: начать или остановить", "keywords": "record recording video capture screencast", "icon": "screen", "command": ["yarrod", "msg", "screenshot", "record"] }
   ]
 }

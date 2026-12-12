@@ -1,5 +1,5 @@
 // Службы: что из D-Bus и порталов делает сам шелл (сервер уведомлений, трей, обложки музыки из сети)
-// и модули: окно пароля polkit, выбор экрана, автоподключение (xcyshell-agents, его файл agents.json),
+// и модули: окно пароля polkit, выбор экрана, автоподключение (yarro-agents, его файл agents.json),
 // диалог файлов (xcy-files). Каждую можно выключить и отдать другой программе (mako, waybar,
 // polkit-gnome, GTK-портал).
 // Порталы пишутся в ~/.config/xdg-desktop-portal/niri-portals.conf (только если файл наш).
@@ -10,18 +10,18 @@ use crate::gfx::R;
 use crate::settings::{step_in, title};
 use crate::ui::{Act, Tone, Ui};
 
-const PORTALS_HEAD: &str = "# xcyshell: written by xcyshelld (settings → services); edit it there or in ~/.config/xcyshell/shell.json";
+const PORTALS_HEAD: &str = "# yarro: written by yarrod (settings → services); edit it there or in ~/.config/yarro/shell.json";
 
-/// niri-portals.conf: файлы и показ экрана — xcyshell или GTK/GNOME, остальное — как в niri
+/// niri-portals.conf: файлы и показ экрана — yarro или GTK/GNOME, остальное — как в niri
 pub fn portals_conf(s: &Settings) -> String {
     let fc = if s.portal_files && crate::proc::have("xcy-files") { "xcy-files;gtk;" } else { "gtk;" };
-    let sc = if AgentsCfg::load().screencast && crate::proc::have("xcyshell-agents") { "xcyshell-agents;gnome;" } else { "gnome;" };
+    let sc = if AgentsCfg::load().screencast && crate::proc::have("yarro-agents") { "yarro-agents;gnome;" } else { "gnome;" };
     format!(
-        "{PORTALS_HEAD}\n# file dialogs come from xcy-files, the screen-share picker from xcyshell-agents;\n# the rest as niri ships it\n[preferred]\ndefault=gnome;gtk;\norg.freedesktop.impl.portal.Access=gtk;\norg.freedesktop.impl.portal.Notification=gtk;\norg.freedesktop.impl.portal.Secret=gnome-keyring;\norg.freedesktop.impl.portal.FileChooser={fc}\norg.freedesktop.impl.portal.ScreenCast={sc}\n"
+        "{PORTALS_HEAD}\n# file dialogs come from xcy-files, the screen-share picker from yarro-agents;\n# the rest as niri ships it\n[preferred]\ndefault=gnome;gtk;\norg.freedesktop.impl.portal.Access=gtk;\norg.freedesktop.impl.portal.Notification=gtk;\norg.freedesktop.impl.portal.Secret=gnome-keyring;\norg.freedesktop.impl.portal.FileChooser={fc}\norg.freedesktop.impl.portal.ScreenCast={sc}\n"
     )
 }
 
-/// переписать, если файла нет или он наш; свой (без «# xcyshell:») — не трогаем
+/// переписать, если файла нет или он наш; свой (без «# yarro:») — не трогаем
 pub fn write_portals(s: &Settings) {
     let p = crate::config::config_dir().join("xdg-desktop-portal/niri-portals.conf");
     // файл без нашей метки — свой у человека, не трогаем; тот же текст write_atomic не пишет (а зовут
@@ -29,8 +29,8 @@ pub fn write_portals(s: &Settings) {
     // без наших бэкендов свой файл не заводим (порталы — как их отдаёт niri)
     let mine = match std::fs::read_to_string(&p) {
         // до переименования метка была «# yami:»
-        Ok(t) => t.starts_with("# xcyshell:") || t.starts_with("# yami:"),
-        Err(_) => crate::proc::have("xcy-files") || crate::proc::have("xcyshell-agents"),
+        Ok(t) => t.starts_with("# yarro:") || t.starts_with("# yami:"),
+        Err(_) => crate::proc::have("xcy-files") || crate::proc::have("yarro-agents"),
     };
     if mine {
         let _ = crate::config::write_atomic(&p, &portals_conf(s));
@@ -76,13 +76,13 @@ impl App {
 pub fn alive() -> bool {
     use std::os::fd::AsRawFd;
     let Some(dir) = std::env::var_os("XDG_RUNTIME_DIR") else { return true };
-    let Ok(f) = std::fs::File::open(std::path::PathBuf::from(dir).join("xcyshell-agents.lock")) else { return false };
+    let Ok(f) = std::fs::File::open(std::path::PathBuf::from(dir).join("yarro-agents.lock")) else { return false };
     // замок общий и без ожидания: получили — значит, исключительного держателя нет; не получили — держит служба
     let got = unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_SH | libc::LOCK_NB) } == 0;
     !got
 }
 
-/// файл настроек xcyshell-agents: шелл только правит его и просит службу перечитать
+/// файл настроек yarro-agents: шелл только правит его и просит службу перечитать
 #[derive(serde::Serialize, serde::Deserialize, Clone, Debug)]
 #[serde(default, rename_all = "camelCase")]
 pub struct AgentsCfg {
@@ -100,7 +100,7 @@ impl Default for AgentsCfg {
 
 impl AgentsCfg {
     fn path() -> std::path::PathBuf {
-        crate::config::config_dir().join("xcyshell/agents.json")
+        crate::config::config_dir().join("yarro/agents.json")
     }
 
     pub fn load() -> AgentsCfg {
@@ -118,7 +118,7 @@ impl AgentsCfg {
             _ => return,
         }
         let _ = crate::config::write_atomic(&Self::path(), &(serde_json::to_string_pretty(&c).unwrap_or_default() + "\n"));
-        App::spawn(&["xcyshell-agents".to_string(), "--reload".to_string()]);
+        App::spawn(&["yarro-agents".to_string(), "--reload".to_string()]);
     }
 }
 
@@ -128,7 +128,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let t = ui.t;
     let half = (b.w - 20) / 2;
     let x2 = b.x + half + 20;
-    // части модулей (xcyshell-agents, xcy-files) — только если модуль стоит
+    // части модулей (yarro-agents, xcy-files) — только если модуль стоит
     let here = st.mods_here;
     let mut y = title(ui, b.x, b.y, b.w, if here.agents { "трей и пароли" } else { "трей" });
     ui.toggle(R::new(b.x, y, half, 40), "трей", "значки программ в баре", s.agent_tray, Act::SBool("agent_tray"));
@@ -175,11 +175,11 @@ mod alive_tests {
 
     #[test]
     fn a_held_lock_means_the_service_is_alive_and_a_free_one_means_it_is_gone() {
-        let dir = xcyshell_px::paths::private_tmp("agents-alive").unwrap();
+        let dir = yarro_px::paths::private_tmp("agents-alive").unwrap();
         let old = std::env::var_os("XDG_RUNTIME_DIR");
         std::env::set_var("XDG_RUNTIME_DIR", &dir);
         assert!(!super::alive(), "no lock file: not running");
-        let f = std::fs::File::create(dir.join("xcyshell-agents.lock")).unwrap();
+        let f = std::fs::File::create(dir.join("yarro-agents.lock")).unwrap();
         assert!(!super::alive(), "a file nobody holds: not running (a crashed service leaves one behind)");
         assert_eq!(unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) }, 0);
         assert!(super::alive(), "held exclusively: running");

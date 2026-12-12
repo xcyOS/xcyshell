@@ -1,5 +1,5 @@
-# xcyshell-output: ~/.config/fuzzel/xcyshell.ini
-# xcyshell: the palette for fuzzel; in fuzzel.ini under [main]: include=~/.config/fuzzel/xcyshell.ini
+# yarro-output: ~/.config/fuzzel/yarro.ini
+# yarro: the palette for fuzzel; in fuzzel.ini under [main]: include=~/.config/fuzzel/yarro.ini
 [colors]
 background={{bg.strip}}ff
 text={{text.strip}}ff

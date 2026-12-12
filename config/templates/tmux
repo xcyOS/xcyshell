@@ -1,5 +1,5 @@
-# xcyshell-output: ~/.config/tmux/xcyshell.conf
-# xcyshell: the palette for tmux; in tmux.conf: source-file ~/.config/tmux/xcyshell.conf
+# yarro-output: ~/.config/tmux/yarro.conf
+# yarro: the palette for tmux; in tmux.conf: source-file ~/.config/tmux/yarro.conf
 set -g status-style "bg={{panel}},fg={{text}}"
 set -g status-left-style "bg={{accent}},fg={{onAccent}}"
 set -g window-status-style "fg={{textDim}}"

@@ -12,13 +12,16 @@ mkdir -p "$TMP/greet-look"
 export XCY_LOGIN_LOOK="$TMP/greet-look"
 trap 'rm -rf "$TMP"' EXIT
 # the bundled fonts, straight from the checkout: every machine (CI included) measures text with the same Noto Sans
-export XCYSHELL_FONTS="$ROOT/fonts"
+export YARRO_FONTS="$ROOT/fonts"
 FAST=0
 [[ ${1:-} == --fast ]] && FAST=1
 fail=0
 step() { printf '\e[1m── %s\e[0m\n' "$1"; }
 bad() { printf '\e[31m✗ %s\e[0m\n' "$1"; fail=1; }
 ok() { printf '\e[32m✓ %s\e[0m\n' "$1"; }
+
+step "old names (renamed to yarro and syndr on 2026-12-12)"
+"$ROOT/tools/check-old-names" && ok "no old names" || bad "old names (tools/check-old-names)"
 
 step "build (release, warnings are errors)"
 out="$(cargo build --release --locked --workspace --message-format short --manifest-path "$ROOT/shell/Cargo.toml" 2>&1)"
@@ -31,14 +34,14 @@ elif grep -q 'warning:' <<<"$out"; then
 else
   ok "build"
 fi
-BIN="$ROOT/shell/target/release/xcyshelld"
+BIN="$ROOT/shell/target/release/yarrod"
 
 step "versions"
 want="$(cat "$ROOT/VERSION")"
 vbad=0
 for f in "$ROOT"/shell/Cargo.toml "$ROOT"/shell/*/Cargo.toml; do
   [[ -f $f ]] || continue
-  # xcyshell-px has its own version: the modules take it by the tag px-vX.Y.Z (see shell/px/Cargo.toml)
+  # yarro-px has its own version: the modules take it by the tag px-vX.Y.Z (see shell/px/Cargo.toml)
   [[ $f == */shell/px/Cargo.toml ]] && continue
   v="$(sed -n '0,/^version = "\(.*\)"/s//\1/p' "$f")"
   [[ $v == "$want" ]] || { echo "${f#"$ROOT"/}: $v, VERSION: $want"; vbad=1; }
@@ -46,10 +49,10 @@ done
 ((vbad)) && bad "crate versions differ from VERSION (tools/release.sh sets them)" || ok "every crate is $want"
 
 step "i18n"
-DEV="$ROOT/shell/target/release/xcyshell-dev"
+DEV="$ROOT/shell/target/release/yarro-dev"
 "$DEV" check-i18n || bad "static i18n"
 # README, CHANGELOG, docs/* and their .ru.md twins: one skeleton, links, anchors
-"$DEV" check-docs && ok "docs: English and Russian in step" || bad "docs EN/RU (xcyshell-dev check-docs)"
+"$DEV" check-docs && ok "docs: English and Russian in step" || bad "docs EN/RU (yarro-dev check-docs)"
 if [[ -x $BIN ]]; then
   # every panel drawn offscreen in English: any Russian text left on screen fails
   "$BIN" shot --defaults --lang en -o "$TMP/en" | grep untranslated
@@ -58,24 +61,24 @@ if [[ -x $BIN ]]; then
 fi
 # the shell in Brazilian Portuguese: nothing left in Russian or English from the catalogs
 "$BIN" shot --lang pt-BR -o "$TMP/pt" --defaults | grep untranslated
-[[ ${PIPESTATUS[0]} -eq 0 ]] && ok "xcyshelld shot --lang pt-BR" || bad "xcyshelld shot --lang pt-BR"
+[[ ${PIPESTATUS[0]} -eq 0 ]] && ok "yarrod shot --lang pt-BR" || bad "yarrod shot --lang pt-BR"
 # every language (a missing line shows in English): every text fits its place, nothing cut
 fit=0
 for lang in ru en pt-BR es de fr uk pl ar; do
   "$BIN" shot --defaults --fit --lang "$lang" -o "$TMP/$lang" >"$TMP/fit.log" 2>&1 || { grep -E "layout:|untranslated" "$TMP/fit.log" | head -10; fit=1; }
 done
-((fit)) && bad "xcyshelld shot --fit (shorten the translation or give the text room)" || ok "xcyshelld shot --fit: all eight languages, every text fits"
-# the services' windows (xcyshell-agents): both looks, three languages, nothing left untranslated
-AG="$ROOT/shell/target/release/xcyshell-agents"
+((fit)) && bad "yarrod shot --fit (shorten the translation or give the text room)" || ok "yarrod shot --fit: all eight languages, every text fits"
+# the services' windows (yarro-agents): both looks, three languages, nothing left untranslated
+AG="$ROOT/shell/target/release/yarro-agents"
 printf '{"preset":"plain"}\n' >"$TMP/plain.json"
-printf '{"preset":"xcyshell","palette":"ash"}\n' >"$TMP/xcyshell.json"
+printf '{"preset":"yarro","palette":"ash"}\n' >"$TMP/yarro.json"
 ag=0
-for look in plain xcyshell; do
+for look in plain yarro; do
   for lang in en ru pt-BR es de fr uk pl ar; do
-    XCYSHELL_STYLE="$TMP/$look.json" "$AG" shot --lang "$lang" -o "$TMP/ag-$look-$lang" >"$TMP/ag.log" 2>&1 || { tail -5 "$TMP/ag.log"; ag=1; }
+    YARRO_STYLE="$TMP/$look.json" "$AG" shot --lang "$lang" -o "$TMP/ag-$look-$lang" >"$TMP/ag.log" 2>&1 || { tail -5 "$TMP/ag.log"; ag=1; }
   done
 done
-((ag)) && bad "xcyshell-agents shot" || ok "xcyshell-agents shot: plain and xcyshell, every language"
+((ag)) && bad "yarro-agents shot" || ok "yarro-agents shot: plain and yarro, every language"
 # widgets: every kind, framed, at every size, must fit inside its card (tools/widget-audit.sh)
 if "$ROOT/tools/widget-audit.sh" >"$TMP/widgets.log" 2>&1; then ok "$(head -1 "$TMP/widgets.log")"; else cat "$TMP/widgets.log" | head -12; bad "widget cards (tools/widget-audit.sh)"; fi
 # visual regression: the picture of every target that does not show the clock against tools/golden.txt
@@ -95,7 +98,7 @@ fi
 step "unit tests"
 "$ROOT/tools/test.sh" >"$TMP/test.log" 2>&1 && ok "cargo test" || { tail -20 "$TMP/test.log"; bad "cargo test"; }
 # a package manager's build (Nix, distro packages): the updater is off (docs/PACKAGING.md)
-"$ROOT/tools/test.sh" --release --locked -p xcyshelld --features package-managed --quiet package_manager_owns_updates >"$TMP/managed.log" 2>&1 && ok "cargo test (package-managed)" || { tail -20 "$TMP/managed.log"; bad "cargo test --features package-managed"; }
+"$ROOT/tools/test.sh" --release --locked -p yarrod --features package-managed --quiet package_manager_owns_updates >"$TMP/managed.log" 2>&1 && ok "cargo test (package-managed)" || { tail -20 "$TMP/managed.log"; bad "cargo test --features package-managed"; }
 
 step "scripts"
 for f in "$ROOT"/tools/*.sh; do
@@ -105,7 +108,7 @@ if command -v shellcheck >/dev/null; then
   shellcheck -S error -x "$ROOT"/tools/*.sh || bad "shellcheck"
 fi
 ok "scripts parsed"
-# the update helper's decisions (xcyshell-fedora-update --when-safe): pure logic, no dnf, no root
+# the update helper's decisions (yarro-fedora-update --when-safe): pure logic, no dnf, no root
 python3 -B "$ROOT/tools/test_fedora_update.py" >"$TMP/fedora-update.log" 2>&1 && ok "update helper: when is it safe" || { tail -20 "$TMP/fedora-update.log"; bad "tools/test_fedora_update.py"; }
 
 # checks of a local checkout that are not part of the repository
@@ -116,27 +119,27 @@ fi
 
 step "niri config"
 if command -v niri >/dev/null; then
-  # what a new home gets: the starting config.kdl with xcyshell's part (base, binds, rules) through one
+  # what a new home gets: the starting config.kdl with yarro's part (base, binds, rules) through one
   # include, and a config of one's own with the include line added at its top
   h="$TMP/niri-home"
   box=(env -u DBUS_SESSION_BUS_ADDRESS -u NIRI_CONFIG HOME="$h" XDG_CONFIG_HOME= XDG_STATE_HOME= XDG_CACHE_HOME= XDG_DATA_HOME= XDG_RUNTIME_DIR="$h" NIRI_SOCKET= WAYLAND_DISPLAY=)
   mkdir -p "$h"
   if "${box[@]}" "$BIN" niri connect >/dev/null && "${box[@]}" "$BIN" niri write && "${box[@]}" niri validate -c "$h/.config/niri/config.kdl" >/dev/null 2>&1; then
-    ok "the starting config with xcyshell's part validates"
+    ok "the starting config with yarro's part validates"
   else
     bad "niri validate: the starting config"
   fi
   printf '// mine\ninput {\n}\nbinds {\n    Mod+Space { spawn "true"; }\n}\n' >"$h/.config/niri/config.kdl"
-  if "${box[@]}" "$BIN" niri connect >/dev/null && grep -q "xcyshell/niri/xcyshell.kdl" "$h/.config/niri/config.kdl" && "${box[@]}" niri validate -c "$h/.config/niri/config.kdl" >/dev/null 2>&1; then
-    ok "a config of one's own with xcyshell's line validates"
+  if "${box[@]}" "$BIN" niri connect >/dev/null && grep -q "yarro/niri/yarro.kdl" "$h/.config/niri/config.kdl" && "${box[@]}" niri validate -c "$h/.config/niri/config.kdl" >/dev/null 2>&1; then
+    ok "a config of one's own with yarro's line validates"
   else
-    bad "niri validate: a config of one's own with xcyshell's line"
+    bad "niri validate: a config of one's own with yarro's line"
   fi
 else
   echo "niri not installed, skipped"
 fi
 
-# xcyOS: no installer here (xbps and `xcy install` install xcyshell), so no installer dry run.
+# xcyOS: no installer here (xbps and `xcy install` install yarro), so no installer dry run.
 
 
 echo

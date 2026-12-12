@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # `cargo test` for the shell workspace in a throwaway home: HOME and every XDG folder point into a temporary directory, so no test can
-# touch the real ~/.config/xcyshell, ~/.local/state/xcyshell or ~/.cache (finding #6: tests used to write the update keys into the real state
+# touch the real ~/.config/yarro, ~/.local/state/yarro or ~/.cache (finding #6: tests used to write the update keys into the real state
 # folder). Afterwards it checks that the real state folder's files did not change under us and that the tests really wrote into the
 # throwaway home (so a test that bypasses the environment is noticed).
 #   tools/test.sh [cargo test arguments...]     default: --release --locked --workspace --quiet
@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REAL_HOME="$HOME"
 export CARGO_HOME="${CARGO_HOME:-$REAL_HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$REAL_HOME/.rustup}"
 # the real files that only a test (never the running desktop) would rewrite: the update key list
-real_keys="$REAL_HOME/.local/state/xcyshell/update-keys"
+real_keys="$REAL_HOME/.local/state/yarro/update-keys"
 before=""; [[ -e $real_keys ]] && before="$(stat -c '%Y %s' "$real_keys")"
 TH="$(mktemp -d)"
 trap 'rm -rf "$TH"' EXIT

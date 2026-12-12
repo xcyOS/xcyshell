@@ -1,10 +1,10 @@
 # Games
 
-`xcyshell-game` is the game list and the launcher (P2 of the plan). It never downloads or installs anything by itself; what is missing is shown by
-`xcyshell doctor games`, with the command that adds it.
+`yarro-game` is the game list and the launcher (P2 of the plan). It never downloads or installs anything by itself; what is missing is shown by
+`yarro doctor games`, with the command that adds it.
 
 ## The list
-One file per game in `~/.local/share/xcyshell/games/ID.json`:
+One file per game in `~/.local/share/yarro/games/ID.json`:
 
 ```json
 { "id": "being-a-dik", "name": "Being a DIK", "kind": "native", "exe": "/home/me/Games/BeingADIK/BeingADIK.sh",
@@ -20,23 +20,23 @@ One file per game in `~/.local/share/xcyshell/games/ID.json`:
 | `runner` | a Proton runner by folder name; empty means the newest found |
 
 ```
-xcyshell-game list                                  the games on the list
-xcyshell-game scan                                  add the games of Steam's library
-xcyshell-game add "Name" /path/to/program [--windows|--native]
-xcyshell-game info ID                               the file, the variables it starts with, the command, or why it cannot start
-xcyshell-game run ID                                start it
-xcyshell-game wrap %command%                        Steam's launch option for a Steam game (card, fixes, log, retry)
-xcyshell-game diagnose LOGFILE                      what the table of failures says about a log
+yarro-game list                                  the games on the list
+yarro-game scan                                  add the games of Steam's library
+yarro-game add "Name" /path/to/program [--windows|--native]
+yarro-game info ID                               the file, the variables it starts with, the command, or why it cannot start
+yarro-game run ID                                start it
+yarro-game wrap %command%                        Steam's launch option for a Steam game (card, fixes, log, retry)
+yarro-game diagnose LOGFILE                      what the table of failures says about a log
 ```
 
-The log of each game is `~/.local/state/xcyshell/games/ID.log`.
+The log of each game is `~/.local/state/yarro/games/ID.log`.
 
 ## Settings per game, and presets
-`xcyshell-game set ID KEY VALUE` (or the games page in settings: click a game's name to open all its settings, play, preset and card on its row) changes one game; `xcyshell-game set ID help` lists the keys.
+`yarro-game set ID KEY VALUE` (or the games page in settings: click a game's name to open all its settings, play, preset and card on its row) changes one game; `yarro-game set ID help` lists the keys.
 
 | Key | Values | What it does |
 |---|---|---|
-| `gpu` | auto, integrated, discrete | the card (see `xcyshell doctor games`) |
+| `gpu` | auto, integrated, discrete | the card (see `yarro doctor games`) |
 | `window` | default, fullscreen, borderless, windowed | through gamescope |
 | `scale`, `upscale` | 25..100 %, fsr / nis / integer | drawn smaller and scaled up |
 | `fps` | 0, 10..500 | frame cap (gamescope; MangoHud when there is no gamescope) |
@@ -46,50 +46,50 @@ The log of each game is `~/.local/state/xcyshell/games/ID.log`.
 | `gamemode`, `backup_saves` | on, off | GameMode; copy the saves after the game ends |
 | `runner` | a folder name | which Proton runner |
 
-`xcyshell-game preset ID NAME` sets several at once and leaves the card, the runner, your own variables and the saves alone:
+`yarro-game preset ID NAME` sets several at once and leaves the card, the runner, your own variables and the saves alone:
 **balanced** (GameMode on, a cache of its own), **performance** (fullscreen through gamescope at 85 % with FSR, NT sync),
 **quality** (the picture as the game makes it), **compatibility** (a window, no tricks, the old sync, no GameMode: for a game that will not start).
 A tool that is not installed (gamescope, MangoHud, GameMode) is said, never fatal: the game starts plain.
 
 ## Why a game will not start
-`xcyshell-game check ID` runs the steps of a start one by one and names the first that fails (program, permission, umu, runner, 32-bit Vulkan, display,
-the dedicated card, what the last log said); `xcyshell-game doctor` does it for every game, and the games page shows the failing step under the game.
+`yarro-game check ID` runs the steps of a start one by one and names the first that fails (program, permission, umu, runner, 32-bit Vulkan, display,
+the dedicated card, what the last log said); `yarro-game doctor` does it for every game, and the games page shows the failing step under the game.
 
 ## Installers
-`xcyshell-game install SETUP.exe [NAME]` runs an installer in a sandbox (bubblewrap): the system is read-only, your home folder is hidden, only a prefix
+`yarro-game install SETUP.exe [NAME]` runs an installer in a sandbox (bubblewrap): the system is read-only, your home folder is hidden, only a prefix
 of its own is writable, the network is off unless `--net`, and the window is shown through the Wayland socket only (no session bus, no sound server,
 no keyring). Before it runs, the SHA-256 of the installer is shown and any checksum list next to it (`SHA256SUMS`, `*.sha256`, `MD5SUMS`) is checked:
 a changed or missing file stops it (`--force` to run anyway). When it ends well, the programs it left in the prefix are listed and the biggest is put
 on the game list with that prefix. A sandbox limits the harm a bad installer can do; it does not make a bad one good.
 
 ## Recording, saves, a desk for games
-- `xcyshell-game record start [SECONDS]|save|pause|toggle|stop|status`: with gpu-screen-recorder an instant replay (the last seconds are kept in memory;
-  `save` writes them to `~/Videos/xcyshell-replays`; a replay buffer cannot be paused, per the program's manual), with only wf-recorder a plain recording.
+- `yarro-game record start [SECONDS]|save|pause|toggle|stop|status`: with gpu-screen-recorder an instant replay (the last seconds are kept in memory;
+  `save` writes them to `~/Videos/yarro-replays`; a replay buffer cannot be paused, per the program's manual), with only wf-recorder a plain recording.
   The shell shows its red dot while one runs and stops it when the screen locks. Starting is always your own act. Keys: `Mod+Alt+R` saves the
   replay, `Mod+Alt+Shift+R` starts or stops it (settings → keys). The flags and signals were taken from `gpu-screen-recorder`'s manual and tested
   against a stand-in process; a real recording was not made on this machine, because it would record the live screen.
-- `xcyshell-game saves ID backup|restore|list` and `backup_saves`: Ludusavi copies the saves (it knows where thousands of games keep them). Not installed
-  by xcyshell: `flatpak install flathub com.mtkennerly.ludusavi`.
+- `yarro-game saves ID backup|restore|list` and `backup_saves`: Ludusavi copies the saves (it knows where thousands of games keep them). Not installed
+  by yarro: `flatpak install flathub com.mtkennerly.ludusavi`.
 - settings → games → «games on a desk of their own»: games open on a workspace named `games`; do-not-disturb and the performance profile already
   follow the focused game.
 
 ## Any Windows program: just click it
-A `.exe` opens with `xcyshell-game open` from the file manager, the browser's download list and the launcher, with no question asked. A Windows
-program cannot run natively on Linux: something has to translate it. xcyshell uses Proton (Wine with the graphics and compatibility fixes games need)
-through umu-launcher, and hides all of it: one shared hidden Windows folder (`~/.local/share/xcyshell/prefixes/default`) for programs you only click, a
+A `.exe` opens with `yarro-game open` from the file manager, the browser's download list and the launcher, with no question asked. A Windows
+program cannot run natively on Linux: something has to translate it. yarro uses Proton (Wine with the graphics and compatibility fixes games need)
+through umu-launcher, and hides all of it: one shared hidden Windows folder (`~/.local/share/yarro/prefixes/default`) for programs you only click, a
 folder of its own for each program you add to the list. If it fails you get a notification with the cause.
 
 ```
-xcyshell-game prepare      once: fetches the Proton-GE runner (about 600 MB, checked against the release's checksum, which shows the file is whole
+yarro-game prepare      once: fetches the Proton-GE runner (about 600 MB, checked against the release's checksum, which shows the file is whole
                        but not who made it) and installs nothing else; umu fetches its own small runtime the first time it runs
-xcyshell-game register     makes .exe open with xcyshell-game (the installer does it; a program you chose yourself for them is left alone)
+yarro-game register     makes .exe open with yarro-game (the installer does it; a program you chose yourself for them is left alone)
 ```
 
 **What runs with which rights.** A program you click that lives in your own folders (your games, your tools) runs with all your rights, in the shared
 prefix: Wine can read your files, as any program you start can. A program that **looks like an installer or came from the internet** (its name says
 `setup` or `install`, it is a `.msi`, or it lies in `~/Downloads`) is sent through the sandboxed install flow instead: your home folder hidden, a prefix of
-its own, checksums checked. `.msi` files are not claimed by xcyshell yet (no one has seen `umu-run` run one here).
-`xcyshell-game install SETUP.exe NAME -- /S` runs an installer silently (everything after `--` goes to it) and, when it ends well, puts what it installed
+its own, checksums checked. `.msi` files are not claimed by yarro yet (no one has seen `umu-run` run one here).
+`yarro-game install SETUP.exe NAME -- /S` runs an installer silently (everything after `--` goes to it) and, when it ends well, puts what it installed
 on the game list with its prefix.
 
 ## When a game does not start
@@ -121,6 +121,6 @@ A new failure is one row in `shell/game/src/rules.rs` and one line in its test.
 `tools/game-faults.sh` proves this: fake games fail in every way of the table while a real shell runs on a headless sway, and it checks each exit
 code, the sentence, the fix and the notification, and that the shell still answers (`tools/game-faults.sh` needs sway, dbus and the release builds).
 
-## What xcyshell does not do
+## What yarro does not do
 No cracks, no key generators, no patched executables, and no help with taking a repacked installer apart. A game you own runs through Steam or its
 own installer.

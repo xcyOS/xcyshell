@@ -1,4 +1,4 @@
-// Обои: своя картинка или пиксельные из палитры (xcyshelld recolor пишет wallpaper.png). Своя
+// Обои: своя картинка или пиксельные из палитры (yarrod recolor пишет wallpaper.png). Своя
 // готовится в нити — декод, обрезка или вписывание под экран, клетки, окраска в палитру,
 // затемнение — и приходит в Msg::Wall уже готовой: экран рисует её без пересчёта. Тот же
 // результат идёт и экрану входа (login.rs → /var/lib/xcy-login/look/wall.png). Здесь же вкладка «обои».
@@ -38,7 +38,7 @@ pub fn cover_rect(sw: u32, sh: u32, tw: u32, th: u32) -> (u32, u32, u32, u32) {
 
 /// обои по умолчанию: рифовые, с рыбкой-логотипом (config/wallpapers; установщик кладёт их сюда). Только у тех, у кого
 /// в настройках нет своего выбора; пустая строка — по-прежнему «пиксельные из палитры»
-pub const DEFAULT_WALL: &str = "~/.local/share/xcyshell/wallpapers/xcyshell-reef.png";
+pub const DEFAULT_WALL: &str = "~/.local/share/yarro/wallpapers/yarro-reef.png";
 
 /// своя картинка (с раскрытым ~) или None — пиксельные из палитры; обои по умолчанию, которых нет на диске, — тоже None
 pub fn own(s: &Settings) -> Option<PathBuf> {
@@ -46,7 +46,7 @@ pub fn own(s: &Settings) -> Option<PathBuf> {
     if p.is_empty() {
         return None;
     }
-    let path = xcyshell_px::paths::expand(p);
+    let path = yarro_px::paths::expand(p);
     (p != DEFAULT_WALL || path.exists()).then_some(path)
 }
 
@@ -129,7 +129,7 @@ impl Job {
 /// готовая картинка и (если просили) акцент из неё
 pub fn prepare(j: &Job) -> (Option<Img>, Option<u32>) {
     // свой JPEG — сразу не меньше экрана (4K-обои на экране 1080p декодируются вдвое меньшими: вчетверо дешевле)
-    let scaled = if j.own { xcyshell_px::icons::jpeg_scaled(&j.path, (j.w / j.cell).max(1), (j.h / j.cell).max(1)).map(image::DynamicImage::ImageRgba8) } else { None };
+    let scaled = if j.own { yarro_px::icons::jpeg_scaled(&j.path, (j.w / j.cell).max(1), (j.h / j.cell).max(1)).map(image::DynamicImage::ImageRgba8) } else { None };
     let Some(src) = scaled.or_else(|| image::open(&j.path).ok()) else { return (None, None) };
     let bg = C(j.ramp[0]);
     if !j.own {
@@ -167,7 +167,7 @@ pub fn prepare(j: &Job) -> (Option<Img>, Option<u32>) {
     };
     dim(&mut out, bg, j.dim);
     // большой декод уже не нужен: вернуть память системе
-    xcyshell_px::trim_heap();
+    yarro_px::trim_heap();
     (Some(crate::icons::from_rgba(&out)), accent)
 }
 
@@ -411,7 +411,7 @@ pub fn cover_in(ui: &mut Ui, img: &Img, r: R) {
 }
 
 pub fn cover(ui: &mut Ui, img: &Img, w: i32, h: i32) {
-    xcyshell_px::face::cover(ui, img, w, h);
+    yarro_px::face::cover(ui, img, w, h);
 }
 
 pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
@@ -440,14 +440,14 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
         }
     }
     if st.set.wall_kanji {
-        // знак xcyshell в правом нижнем углу: рыбка и слово (раньше здесь был иероглиф 闇); ключ
+        // знак yarro в правом нижнем углу: рыбка и слово (раньше здесь был иероглиф 闇); ключ
         // wallKanji остался как был, чтобы настройки не потерялись
         let face = font::px(32);
-        let word = xcyshell_px::brand::NAME.to_lowercase();
+        let word = yarro_px::brand::NAME.to_lowercase();
         let (tw, th) = (ui.w(face, &word), ui.f.line(face));
-        let (fw, fh) = xcyshell_px::brand::mark_size(4);
+        let (fw, fh) = yarro_px::brand::mark_size(4);
         let (x, y) = (w - 40 - tw - 14 - fw, h - 32 - th.max(fh));
-        xcyshell_px::brand::mark(ui, x, y + (th.max(fh) - fh) / 2, 4, 0.55);
+        yarro_px::brand::mark(ui, x, y + (th.max(fh) - fh) / 2, 4, 0.55);
         ui.text(face, x + fw + 14, y + (th.max(fh) - th) / 2, &word, t.red.fade(0.45));
     }
 }
@@ -528,7 +528,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
         ui.text_in(PX, pr, "авто: Pictures/Wallpapers", t.text_dim);
     } else {
         ui.cv.push_clip(pr);
-        ui.cv.text_in(ui.f, PX, pr, &xcyshell_px::paths::pretty(&xcyshell_px::paths::expand(&s.wall_dir)), t.text);
+        ui.cv.text_in(ui.f, PX, pr, &yarro_px::paths::pretty(&yarro_px::paths::expand(&s.wall_dir)), t.text);
         ui.cv.pop_clip();
     }
     let mut bx = b.right() - bw;
@@ -553,7 +553,7 @@ pub fn tab(ui: &mut Ui, st: &State, b: R) {
     let (lx, rx2) = (b.x, b.x + half + 20);
     let ph = if s.wall_skwd && s.wall_skwd_colors { "палитру ведёт skwd-wall" } else { "акцент из картинки" };
     ui.toggle(R::new(lx, y, half, 40), "палитра из обоев", ph, s.wall_accent, Act::SWall("accent"));
-    ui.toggle(R::new(rx2, y, half, 40), "знак xcyshell на обоях", "в правом нижнем углу", s.wall_kanji, Act::SBool("wall_kanji"));
+    ui.toggle(R::new(rx2, y, half, 40), "знак yarro на обоях", "в правом нижнем углу", s.wall_kanji, Act::SBool("wall_kanji"));
     y += 46;
     if has_skwd {
         // кто рисует: skwd-paper (видео, сцены, переходы) или шелл (картинка в клетках и тонах)
@@ -668,7 +668,7 @@ impl App {
         if let Some(a) = a {
             s.accent = format!("#{a:06x}");
         }
-        self.st.t = xcyshell_px::look::Look::from_json(&s.style_value(), Some(s.light)).theme;
+        self.st.t = yarro_px::look::Look::from_json(&s.style_value(), Some(s.light)).theme;
         self.res.icons.set_style(self.st.t.icon_ramp(), s.icon_pixel, s.icon_tint);
         self.dirty_all();
     }
@@ -688,7 +688,7 @@ impl App {
         let small = shrink(img, PARK);
         self.st.wall = Some(std::rc::Rc::new(small));
         self.st.wall_parked = true;
-        xcyshell_px::trim_heap();
+        yarro_px::trim_heap();
     }
 
     /// полная картинка снова нужна (обои перерисовать, блокировка, шторка): пересчитать её в нити.
@@ -705,7 +705,7 @@ impl App {
     /// новый путь (пусто — пиксельные из палитры): из настроек, IPC и диалога выбора
     pub fn set_wall(&mut self, p: &str) {
         let p = p.trim();
-        let p = if p.is_empty() { String::new() } else { xcyshell_px::paths::expand(p).to_string_lossy().to_string() };
+        let p = if p.is_empty() { String::new() } else { yarro_px::paths::expand(p).to_string_lossy().to_string() };
         self.st.set.wallpaper = p.clone();
         self.st.wall_field.set(&p);
         self.st.field_focus = None;
@@ -781,7 +781,7 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use xcyshell_px::gfx::Img;
+    use yarro_px::gfx::Img;
     #[test]
     fn shrink_odd_sizes() {
         for (w, h) in [(4000, 3), (3, 4000), (1, 1), (1920, 1080), (641, 2)] {
@@ -856,11 +856,11 @@ mod tests {
         assert!(sat(super::dominant(&img, "mono").unwrap()) < 0.12);
     }
 
-    /// `XCYSHELL_TEST_WALL=/path/a.png cargo test -p xcyshelld live_wallpaper -- --ignored --nocapture`: что выбрано для настоящей картинки
+    /// `YARRO_TEST_WALL=/path/a.png cargo test -p yarrod live_wallpaper -- --ignored --nocapture`: что выбрано для настоящей картинки
     #[test]
     #[ignore]
     fn live_wallpaper() {
-        let Ok(path) = std::env::var("XCYSHELL_TEST_WALL") else { return };
+        let Ok(path) = std::env::var("YARRO_TEST_WALL") else { return };
         for p in path.split(':') {
             let src = image::open(p).expect("image").to_rgba8();
             let small = image::imageops::thumbnail(&src, 64, 64);

@@ -186,7 +186,7 @@ impl App {
     }
 }
 
-/// для `xcyshelld shot displays`: ноутбук и HDMI, сейчас «расширить»
+/// для `yarrod shot displays`: ноутбук и HDMI, сейчас «расширить»
 pub fn mock() -> Dm {
     let outs = crate::displays::mock();
     Dm { now: Some(DMode::Extend), mirror_ok: false, cur: 2, outs }

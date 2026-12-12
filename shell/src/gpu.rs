@@ -4,10 +4,10 @@
 // переключать режим без ведома человека нельзя: Eco — это батарея, и выбор его. Всё читается по корню `root`, поэтому проверяется
 // на поддельных деревьях sysfs.
 
-// the scan, the verdict, the choice and the variables of a game live in the library `xcyshell-gpu` (the game launcher uses it too); here are the words
-pub use xcyshell_gpu::*;
+// the scan, the verdict, the choice and the variables of a game live in the library `yarro-gpu` (the game launcher uses it too); here are the words
+pub use yarro_gpu::*;
 
-/// (важность, текст) для страницы игр и `xcyshell doctor games`; None — говорить нечего
+/// (важность, текст) для страницы игр и `yarro doctor games`; None — говорить нечего
 pub fn message(v: &Verdict, asusctl: bool, chosen: bool) -> Option<(bool, String)> {
     Some(match v {
         Verdict::NoDiscrete => return None,
@@ -66,7 +66,7 @@ mod tests {
 
     /// дерево sysfs: (адрес PCI, vendor, class, драйвер)
     fn tree(devs: &[(&str, &str, &str, Option<&str>)], asus: Option<&str>) -> std::path::PathBuf {
-        let d = xcyshell_px::paths::private_tmp("xcyshell-gpu").unwrap();
+        let d = yarro_px::paths::private_tmp("yarro-gpu").unwrap();
         let pci = d.join("sys/bus/pci/devices");
         std::fs::create_dir_all(&pci).unwrap();
         for (addr, vendor, class, drv) in devs {
@@ -134,7 +134,7 @@ mod tests {
         // две карты AMD (встроенная и дискретная) — дискретная есть; пустое дерево — не падаем
         let amd = tree(&[("0000:00:08.1", "0x1002", "0x030000", Some("amdgpu")), ("0000:03:00.0", "0x1002", "0x030000", Some("amdgpu"))], None);
         assert_eq!(verdict(&scan(&amd), None), Verdict::Ok("amd"));
-        let empty = xcyshell_px::paths::private_tmp("xcyshell-gpu-empty").unwrap();
+        let empty = yarro_px::paths::private_tmp("yarro-gpu-empty").unwrap();
         assert_eq!(scan(&empty), Report::default());
         assert_eq!(verdict(&Report::default(), None), Verdict::NoDiscrete);
         for p in [d, amd, empty] {

@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Visual regression: every screenshot target of `xcyshelld shot` is rendered with default settings and its SHA-256 is compared with
+# Visual regression: every screenshot target of `yarrod shot` is rendered with default settings and its SHA-256 is compared with
 # tools/golden.txt. A change in the shared drawing code, a theme, a font or one app's layout shows up as the list of targets whose
-# picture changed, and the new pictures are kept for a look. The clock is frozen (XCYSHELL_FROZEN_NOW), so pictures with the time and date are compared too; tools/golden-skip.txt lists any target that is still unstable.
+# picture changed, and the new pictures are kept for a look. The clock is frozen (YARRO_FROZEN_NOW), so pictures with the time and date are compared too; tools/golden-skip.txt lists any target that is still unstable.
 #   tools/golden.sh            compare (exit 1 and the list on a difference)
 #   tools/golden.sh --update   after looking at the changes: take the current pictures as the reference
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BIN="$ROOT/shell/target/release/xcyshelld"
+BIN="$ROOT/shell/target/release/yarrod"
 # --update records what the binary draws: a binary older than the sources would record stale pictures (it did, more than once),
 # so --update rebuilds the release shell first
-if [[ ${1:-} == --update && -z ${XCYSHELL_GOLDEN_NO_BUILD:-} ]]; then
-  echo "golden: building the release shell first (XCYSHELL_GOLDEN_NO_BUILD=1 skips)" >&2
-  cargo build --release --locked -p xcyshelld --manifest-path "$ROOT/shell/Cargo.toml" -q || { echo "golden: the build failed" >&2; exit 2; }
+if [[ ${1:-} == --update && -z ${YARRO_GOLDEN_NO_BUILD:-} ]]; then
+  echo "golden: building the release shell first (YARRO_GOLDEN_NO_BUILD=1 skips)" >&2
+  cargo build --release --locked -p yarrod --manifest-path "$ROOT/shell/Cargo.toml" -q || { echo "golden: the build failed" >&2; exit 2; }
 fi
-[[ -x $BIN ]] || BIN="$ROOT/shell/target/debug/xcyshelld"
-[[ -x $BIN ]] || { echo "golden: no xcyshelld binary: build the shell first" >&2; exit 2; }
+[[ -x $BIN ]] || BIN="$ROOT/shell/target/debug/yarrod"
+[[ -x $BIN ]] || { echo "golden: no yarrod binary: build the shell first" >&2; exit 2; }
 # a comparison against a stale binary reports differences that are not real: say so
 if [[ -x $BIN ]] && [[ -n "$(find "$ROOT/shell/src" "$ROOT/shell/px/src" -name '*.rs' -newer "$BIN" -print -quit 2>/dev/null)" ]]; then
   echo "golden: warning: sources are newer than $BIN; differences may only mean it needs a rebuild" >&2
@@ -34,7 +34,7 @@ cat >"$TMP/fonts.conf" <<FC
 <fontconfig><dir>$ROOT/fonts</dir><cachedir>$TMP/fc-cache</cachedir></fontconfig>
 FC
 # an empty environment: user, host, locale and the check's own variables must not leak into a picture
-env -i TZ=UTC FONTCONFIG_FILE="$TMP/fonts.conf" HOME="$TMP/home" PATH="/usr/bin:/bin" LANG=C.UTF-8 XCYSHELL_FONTS="$ROOT/fonts" XCYSHELL_FROZEN_NOW=1795000000 XCYSHELL_NO_KBD=1 "$BIN" shot --defaults -o "$TMP/out" >/dev/null 2>&1 || { echo "golden: the screenshot run failed" >&2; exit 2; }
+env -i TZ=UTC FONTCONFIG_FILE="$TMP/fonts.conf" HOME="$TMP/home" PATH="/usr/bin:/bin" LANG=C.UTF-8 YARRO_FONTS="$ROOT/fonts" YARRO_FROZEN_NOW=1795000000 YARRO_NO_KBD=1 "$BIN" shot --defaults -o "$TMP/out" >/dev/null 2>&1 || { echo "golden: the screenshot run failed" >&2; exit 2; }
 now="$TMP/now.txt"
 (cd "$TMP/out" && for f in *.png; do grep -qxF "$f" "$SKIP" 2>/dev/null || sha256sum "$f"; done) >"$now"
 if [[ ${1:-} == --update ]]; then
@@ -48,7 +48,7 @@ if [[ -z $changed ]]; then
   echo "golden: $(wc -l <"$GOLD") pictures unchanged"
   exit 0
 fi
-keep="${XDG_CACHE_HOME:-$HOME/.cache}/xcyshell/golden-changed"
+keep="${XDG_CACHE_HOME:-$HOME/.cache}/yarro/golden-changed"
 rm -rf "$keep" && mkdir -p "$keep"
 n=0
 while read -r f; do [[ -n $f && -f $TMP/out/$f ]] && cp "$TMP/out/$f" "$keep/" && n=$((n + 1)); done <<<"$changed"

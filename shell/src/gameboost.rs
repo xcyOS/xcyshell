@@ -3,7 +3,7 @@
 // - GameMode (gamemoded на сессионной шине): pid игры в фокусе регистрируется, пока она в
 //   фокусе, — без `gamemoderun %command%` в каждой игре.
 // Системное (планировщик, лимиты кадров) не трогаем: это дело игры, MangoHud и самой системы.
-// `xcyshell doctor games` показывает, что есть, и одну команду, которая добавит недостающее.
+// `yarro doctor games` показывает, что есть, и одну команду, которая добавит недостающее.
 // i18n: inline pairs
 
 use crate::cmd::Sty;
@@ -116,7 +116,7 @@ pub struct Runtime {
     pub xwayland_satellite: bool,
     /// the 32-bit Vulkan loader: many Windows games (and Steam itself) are 32-bit
     pub lib32_vulkan: bool,
-    /// the newest Proton runner found: Steam's compatibilitytools.d or xcyshell's own folder
+    /// the newest Proton runner found: Steam's compatibilitytools.d or yarro's own folder
     pub runner: Option<String>,
 }
 
@@ -125,7 +125,7 @@ pub fn runtime_at(root: &Path, home: &Path, on_path: &dyn Fn(&str) -> bool) -> R
     let lib32 = ["usr/lib/libvulkan.so.1", "usr/lib32/libvulkan.so.1", "usr/lib/i386-linux-gnu/libvulkan.so.1", "lib/i386-linux-gnu/libvulkan.so.1"].iter().any(|p| root.join(p).exists());
     // a runner is a folder with a `proton` file in it; the newest name wins (GE-Proton10-4 over GE-Proton10-3)
     let mut runners: Vec<String> = vec![];
-    for d in [".local/share/Steam/compatibilitytools.d", ".steam/root/compatibilitytools.d", ".local/share/xcyshell/runners"] {
+    for d in [".local/share/Steam/compatibilitytools.d", ".steam/root/compatibilitytools.d", ".local/share/yarro/runners"] {
         if let Ok(rd) = std::fs::read_dir(home.join(d)) {
             for e in rd.flatten() {
                 if e.path().join("proton").exists() {
@@ -140,7 +140,7 @@ pub fn runtime_at(root: &Path, home: &Path, on_path: &dyn Fn(&str) -> bool) -> R
 }
 
 /// packages that make up the missing parts, for the family of the package manager `pm` ("pacman", "dnf", "apt", …); umu and the runner are not
-/// packages everywhere: they come from xcyshell's own signed download (asked first), so they are not in this list
+/// packages everywhere: they come from yarro's own signed download (asked first), so they are not in this list
 pub fn runtime_packages(rt: &Runtime, pm: &str) -> Vec<&'static str> {
     let mut v = vec![];
     let fam = |arch: &'static str, fedora: &'static str, debian: &'static str| match pm {
@@ -170,7 +170,7 @@ fn pm() -> Option<(&'static str, &'static str)> {
         .find(|(b, _)| w(b))
 }
 
-/// имена пакетов: одинаковые во всех семействах, куда ставится xcyshell
+/// имена пакетов: одинаковые во всех семействах, куда ставится yarro
 fn pkg(what: &str) -> &'static str {
     match what {
         "gamemode" => "gamemode",
@@ -179,7 +179,7 @@ fn pkg(what: &str) -> &'static str {
     }
 }
 
-/// `xcyshell doctor games`
+/// `yarro doctor games`
 pub fn doctor(y: &Sty) -> i32 {
     let p = probe();
     let set = crate::config::Settings::load();
@@ -212,7 +212,7 @@ pub fn doctor(y: &Sty) -> i32 {
     }
     // what a game gets for each choice (the launcher sets exactly these): the system's own table when switcheroo-control answers
     let sw = crate::gpu::switcheroo();
-    println!("   {} {}", y.dim(&crate::tf!("на какой карте идёт игра:", "which card a game runs on:", "em que placa o jogo roda:")), y.dim(&if sw.is_some() { "switcheroo-control" } else { "xcyshell" }.to_string()));
+    println!("   {} {}", y.dim(&crate::tf!("на какой карте идёт игра:", "which card a game runs on:", "em que placa o jogo roda:")), y.dim(&if sw.is_some() { "switcheroo-control" } else { "yarro" }.to_string()));
     for c in [crate::gpu::Choice::Auto, crate::gpu::Choice::Integrated, crate::gpu::Choice::Discrete] {
         let e = crate::gpu::launch_env(&p.gpu, &gv, c, sw.as_deref());
         let what = match (&e.why, e.vars.is_empty()) {
@@ -236,20 +236,20 @@ pub fn doctor(y: &Sty) -> i32 {
     row(p.ppd, "power profiles", if p.ppd { crate::tf!("«производительность» на время игры", "«performance» while you play", "«desempenho» enquanto você joga") } else { crate::tf!("нет power-profiles-daemon или tuned-ppd", "no power-profiles-daemon or tuned-ppd", "power-profiles-daemon ou tuned-ppd ausente") });
     row(p.mangohud, "MangoHud", if p.mangohud { crate::tf!("конфиг в цветах палитры (если он не твой)", "a config in the palette colours (unless it is your own)", "uma configuração com as cores da paleta (exceto se for personalizada)") } else { missing.push("mangohud"); crate::tf!("не установлен", "not installed", "não instalado") });
     // your games: the first step that fails for each (the launcher answers; nothing here knows how a game starts)
-    if crate::doctor::which("xcyshell-game") {
+    if crate::doctor::which("yarro-game") {
         println!("   {}", y.dim(&crate::tf!("твои игры:", "your games:", "seus jogos:")));
-        let o = std::process::Command::new("xcyshell-game").arg("doctor").stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).output();
+        let o = std::process::Command::new("yarro-game").arg("doctor").stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).output();
         for l in o.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default().lines() {
             println!("   {l}");
         }
         println!();
     }
     // Windows games: what Proton needs (found by looking, nothing is run or downloaded)
-    let rt = runtime_at(Path::new("/"), &xcyshell_px::paths::home(), &crate::doctor::which);
+    let rt = runtime_at(Path::new("/"), &yarro_px::paths::home(), &crate::doctor::which);
     println!("   {}", y.dim(&crate::tf!("Windows-игры (Proton):", "Windows games (Proton):", "jogos de Windows (Proton):")));
     let no = || crate::tf!("не найдено", "not found", "não encontrado");
     row(rt.steam, "Steam", if rt.steam { crate::tf!("найден", "found", "encontrado") } else { no() });
-    row(rt.umu, "umu-launcher", if rt.umu { crate::tf!("найден", "found", "encontrado") } else { crate::tf!("не найден: xcyshell скачает сам, с проверкой подписи, спросив тебя", "not found: xcyshell downloads it, signature-checked, after asking you", "não encontrado: o xcyshell baixa, com verificação de assinatura, depois de perguntar") });
+    row(rt.umu, "umu-launcher", if rt.umu { crate::tf!("найден", "found", "encontrado") } else { crate::tf!("не найден: yarro скачает сам, с проверкой подписи, спросив тебя", "not found: yarro downloads it, signature-checked, after asking you", "não encontrado: o yarro baixa, com verificação de assinatura, depois de perguntar") });
     row(rt.runner.is_some(), "Proton", rt.runner.clone().unwrap_or_else(|| crate::tf!("нет раннера (Proton-GE): скачивается так же, с твоего согласия", "no runner (Proton-GE): downloaded the same way, with your consent", "sem runner (Proton-GE): baixado do mesmo modo, com o seu consentimento")));
     row(rt.gamescope, "gamescope", if rt.gamescope { crate::tf!("найден", "found", "encontrado") } else { no() });
     row(rt.lib32_vulkan, "32-bit Vulkan", if rt.lib32_vulkan { crate::tf!("найден", "found", "encontrado") } else { crate::tf!("нет 32-битного Vulkan: многие игры и сам Steam не запустятся", "no 32-bit Vulkan: many games and Steam itself will not start", "sem Vulkan de 32 bits: muitos jogos e o próprio Steam não iniciam") });
@@ -275,7 +275,7 @@ mod runtime_tests {
     use super::*;
 
     fn dir(tag: &str) -> std::path::PathBuf {
-        xcyshell_px::paths::private_tmp(tag).unwrap()
+        yarro_px::paths::private_tmp(tag).unwrap()
     }
     fn touch(root: &Path, rel: &str) {
         let p = root.join(rel);
@@ -285,7 +285,7 @@ mod runtime_tests {
 
     #[test]
     fn a_bare_system_lacks_everything_and_the_packages_are_named_per_family() {
-        let (root, home) = (dir("xcyshell-rt-root"), dir("xcyshell-rt-home"));
+        let (root, home) = (dir("yarro-rt-root"), dir("yarro-rt-home"));
         let rt = runtime_at(&root, &home, &|_| false);
         assert_eq!(rt, Runtime::default());
         assert_eq!(runtime_packages(&rt, "dnf"), vec!["gamescope", "vulkan-loader.i686 mesa-vulkan-drivers.i686 mesa-dri-drivers.i686", "steam"]);
@@ -300,7 +300,7 @@ mod runtime_tests {
 
     #[test]
     fn what_is_there_is_found_and_the_newest_runner_wins() {
-        let (root, home) = (dir("xcyshell-rt-root2"), dir("xcyshell-rt-home2"));
+        let (root, home) = (dir("yarro-rt-root2"), dir("yarro-rt-home2"));
         touch(&root, "usr/lib/libvulkan.so.1");
         touch(&home, ".local/share/Steam/compatibilitytools.d/GE-Proton9-27/proton");
         touch(&home, ".local/share/Steam/compatibilitytools.d/GE-Proton10-4/proton");

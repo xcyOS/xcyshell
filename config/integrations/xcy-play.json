@@ -1,2 +1,2 @@
-{ "api": 1, "id": "xcy-play", "name": "xcyshell Play", "requires": "xcy-play",
+{ "api": 1, "id": "xcy-play", "name": "yarro Play", "requires": "xcy-play",
   "actions": [ { "title": "плеер видео и музыки", "keywords": "player video music media audio", "icon": "play", "command": ["xcy-play"] } ] }

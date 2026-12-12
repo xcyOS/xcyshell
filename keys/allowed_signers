@@ -1,2 +1,2 @@
 # Release signing keys (ssh allowed_signers format).
-# xcyshell is updated by xbps on xcyOS (the package-managed build), so this file is empty on purpose.
+# yarro is updated by xbps on xcyOS (the package-managed build), so this file is empty on purpose.

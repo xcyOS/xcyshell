@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Fails when a pre-rename name turns up: xcywm (now syndr) or xcyshell (now
+# yarro), in a file's text or in its path. The rename on 2026-12-12 missed
+# nothing on purpose; this keeps it that way. Files that must keep an old
+# name (the one-time migration of old config dirs, the rename record) are
+# listed, one git pathspec glob per line, in .old-names-allow.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+pattern='xcywm|xcyshell'
+excludes=()
+if [[ -f .old-names-allow ]]; then
+	while IFS= read -r line; do
+		line="${line%%#*}"
+		line="${line%"${line##*[![:space:]]}"}"
+		[[ -n $line ]] && excludes+=(":(exclude,glob)$line")
+	done <.old-names-allow
+fi
+
+status=0
+if git grep -nIiE "$pattern" -- . "${excludes[@]}"; then
+	status=1
+fi
+if git ls-files -- . "${excludes[@]}" | grep -iE "$pattern"; then
+	status=1
+fi
+if ((status)); then
+	echo "check-old-names: old names above; rename them, or list the file in .old-names-allow if it must keep one" >&2
+fi
+exit $status

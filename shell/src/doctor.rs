@@ -1,9 +1,9 @@
-// `xcyshell doctor` и `xcyshell status`: что есть в системе и что работает. Шелл без внешних программ не
+// `yarro doctor` и `yarro status`: что есть в системе и что работает. Шелл без внешних программ не
 // падает — просто гаснет то, чему они нужны; doctor говорит, что именно и почему.
 // Службы D-Bus — кто держит имя (процесс по pid), а не «есть ли пакет».
 // i18n: inline pairs
 
-use xcyshell_px::paths::pids;
+use yarro_px::paths::pids;
 use crate::cmd::Sty;
 
 /// программа → для чего (RU, EN); true — без неё не работает основное
@@ -35,15 +35,15 @@ pub(crate) const DEPS: &[(&str, &str, &str, bool)] = &[
 ];
 
 pub fn which(c: &str) -> bool {
-    // pictures (XCYSHELL_FROZEN_NOW) must not depend on the programs installed on the machine they are made on
-    if std::env::var_os("XCYSHELL_FROZEN_NOW").is_some() {
+    // pictures (YARRO_FROZEN_NOW) must not depend on the programs installed on the machine they are made on
+    if std::env::var_os("YARRO_FROZEN_NOW").is_some() {
         return false;
     }
-    xcyshell_px::paths::find_exe(c).is_some()
+    yarro_px::paths::find_exe(c).is_some()
 }
 
-/// сам шелл: xcyshelld (или xcyshell) без команды либо с `run`; `xcyshell update apply` и прочие команды
-/// CLI — тоже процессы xcyshelld, их за шелл не считаем
+/// сам шелл: yarrod (или yarro) без команды либо с `run`; `yarro update apply` и прочие команды
+/// CLI — тоже процессы yarrod, их за шелл не считаем
 pub(crate) fn shell_pids() -> Vec<u32> {
     let Ok(rd) = std::fs::read_dir("/proc") else { return vec![] };
     rd.flatten()
@@ -52,7 +52,7 @@ pub(crate) fn shell_pids() -> Vec<u32> {
             let c = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
             let parts: Vec<String> = c.split(|b| *b == 0).filter(|s| !s.is_empty()).map(|s| String::from_utf8_lossy(s).to_string()).collect();
             let exe = parts.first().map(|f| f.rsplit('/').next().unwrap_or("").to_string()).unwrap_or_default();
-            (exe == "xcyshelld" || exe == "xcyshell") && (parts.len() == 1 || (parts.len() == 2 && parts[1] == "run"))
+            (exe == "yarrod" || exe == "yarro") && (parts.len() == 1 || (parts.len() == 2 && parts[1] == "run"))
         })
         .collect()
 }
@@ -85,7 +85,7 @@ fn activatable(c: &zbus::blocking::Connection, name: &str) -> bool {
     zbus::blocking::fdo::DBusProxy::new(c).ok().and_then(|p| p.list_activatable_names().ok()).map(|l| l.iter().any(|n| n.as_str() == name)).unwrap_or(false)
 }
 
-// ── the same rows, as data: `xcyshell doctor --json` (the monitor reads it). One code path: the rows of every check go through `line` and
+// ── the same rows, as data: `yarro doctor --json` (the monitor reads it). One code path: the rows of every check go through `line` and
 // `sec`, which print them or, when a collector is set, keep them. The text and the JSON can therefore never disagree.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
@@ -189,7 +189,7 @@ pub fn gather_rows(y: &Sty) -> (Vec<Sec>, u32) {
     (v.into_iter().filter(|s| !s.rows.is_empty()).collect(), problems)
 }
 
-/// the JSON of `xcyshell doctor --json` (schema 1)
+/// the JSON of `yarro doctor --json` (schema 1)
 pub fn to_json(sections: &[Sec], problems: u32, at: u64, lang: &str) -> serde_json::Value {
     serde_json::json!({
         "schema": 1,
@@ -214,17 +214,17 @@ pub fn run_json(y: &Sty) -> i32 {
 /// последний запуск (greet-session пишет его в /var/lib/xcy-login/log)
 fn login(y: &Sty) {
     let greet = crate::login::installed();
-    if !greet && !std::path::Path::new("/usr/share/sddm/themes/xcyshell").exists() {
+    if !greet && !std::path::Path::new("/usr/share/sddm/themes/yarro").exists() {
         return;
     }
     sec(y, &crate::tf!("экран входа", "login screen", "tela de login"));
     if !greet {
-        line(y, &y.warn("·"), "SDDM", &crate::tf!("тема xcyshell до 2.6; свой экран входа: xcyshell setup", "the xcyshell theme of before 2.6; our own login screen: xcyshell setup", "o tema xcyshell de antes da 2.6; nossa própria tela de login: xcyshell setup"));
+        line(y, &y.warn("·"), "SDDM", &crate::tf!("тема yarro до 2.6; свой экран входа: yarro setup", "the yarro theme of before 2.6; our own login screen: yarro setup", "o tema yarro de antes da 2.6; nossa própria tela de login: yarro setup"));
         return;
     }
     line(y, &y.ok("✓"), "xcy-login", &crate::login::greet_bin().map(|p| p.display().to_string()).unwrap_or_default());
     match crate::login::dm() {
-        Some(false) => line(y, &y.warn("·"), "greetd", &crate::tf!("не менеджер входа: xcyshell setup", "not the login manager: xcyshell setup", "não é o gerenciador de login: xcyshell setup")),
+        Some(false) => line(y, &y.warn("·"), "greetd", &crate::tf!("не менеджер входа: yarro setup", "not the login manager: yarro setup", "não é o gerenciador de login: yarro setup")),
         _ => line(y, &y.ok("✓"), "greetd", &crate::tf!("менеджер входа", "the login manager", "o gerenciador de login")),
     }
     if crate::login::writable() {
@@ -236,7 +236,7 @@ fn login(y: &Sty) {
     if !last.is_empty() {
         let bad = last.split(' ').nth(2).is_some_and(|w| w == "fail" || w == "text");
         let mark = if bad { y.warn("·") } else { y.ok("✓") };
-        line(y, &mark, &crate::tf!("последний запуск", "last start", "última inicialização"), &format!("{last} · xcyshell login log"));
+        line(y, &mark, &crate::tf!("последний запуск", "last start", "última inicialização"), &format!("{last} · yarro login log"));
     }
     if let Some(cmd) = sddm_unused(&last) {
         line(y, &y.warn("·"), "SDDM", &crate::tf!("стоит, но не нужен: убери, если им не пользуется KDE или другой стол", "installed but unused: remove it unless KDE or another desktop uses it", "instalado, mas sem uso: remova se o KDE ou outra área de trabalho não o usar"));
@@ -271,8 +271,8 @@ fn services(y: &Sty, problems: &mut u32) {
     sec(y, &crate::tf!("службы", "services", "serviços"));
     if let Ok(c) = zbus::blocking::Connection::session() {
         for (name, ru, en, want) in [
-            ("org.freedesktop.Notifications", "уведомления", "notifications", set.agent_notif.then_some("xcyshelld")),
-            ("org.kde.StatusNotifierWatcher", "трей", "tray", set.agent_tray.then_some("xcyshelld")),
+            ("org.freedesktop.Notifications", "уведомления", "notifications", set.agent_notif.then_some("yarrod")),
+            ("org.kde.StatusNotifierWatcher", "трей", "tray", set.agent_tray.then_some("yarrod")),
             ("org.freedesktop.portal.Desktop", "порталы", "portals", None),
         ] {
             let label = crate::i18n::select(ru, en);
@@ -320,8 +320,8 @@ fn services(y: &Sty, problems: &mut u32) {
             }
         }
     }
-    if !which("xcyshell-agents") {
-        line(y, &y.dim("·"), "xcyshell-agents", &crate::tf!("нет: окон пароля polkit и автоподключения нет — это часть шелла, вернёт ./install.sh", "missing: no polkit password window and no automount; it is part of the shell, ./install.sh brings it back", "ausente: sem janela de senha do polkit e sem montagem automática; faz parte do shell, o ./install.sh traz de volta"));
+    if !which("yarro-agents") {
+        line(y, &y.dim("·"), "yarro-agents", &crate::tf!("нет: окон пароля polkit и автоподключения нет — это часть шелла, вернёт ./install.sh", "missing: no polkit password window and no automount; it is part of the shell, ./install.sh brings it back", "ausente: sem janela de senha do polkit e sem montagem automática; faz parte do shell, o ./install.sh traz de volta"));
     }
 }
 
@@ -330,19 +330,19 @@ fn path_of(c: &str) -> Option<std::path::PathBuf> {
     std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(c)).find(|p| p.is_file())
 }
 
-/// собственные части xcyshell: команда `xcyshell`, fish для kitty, место по часовому поясу, файл экрана входа.
+/// собственные части yarro: команда `yarro`, fish для kitty, место по часовому поясу, файл экрана входа.
 /// Только предупреждения: ничего из этого не мешает работать, но подсказывает, что не договорено
-fn xcyshell_parts(y: &Sty) {
-    sec(y, "xcyshell");
-    // команда xcyshell: наша ссылка, чужая программа с тем же именем (файловый менеджер Cinnamon) или нет вовсе
-    let me = std::fs::canonicalize(xcyshell_px::paths::self_exe()).ok();
-    match path_of("xcyshell") {
-        Some(p) if std::fs::canonicalize(&p).ok() == me => line(y, &y.ok("✓"), "xcyshell", &crate::tf!("команда: {}", "the command: {}", "o comando: {}", p.display())),
-        Some(p) => line(y, &y.warn("·"), "xcyshell", &crate::tf!("это другая программа ({}): команда шелла — xcyshell", "another program owns the name ({}): the shell's command is xcyshell", "outro programa usa o nome ({}): o comando do shell é xcyshell", p.display())),
-        None => line(y, &y.warn("·"), "xcyshell", &crate::tf!("нет ссылки: ln -s xcyshelld ~/.local/bin/xcyshell", "no link: ln -s xcyshelld ~/.local/bin/xcyshell", "sem link: ln -s xcyshelld ~/.local/bin/xcyshell")),
+fn yarro_parts(y: &Sty) {
+    sec(y, "yarro");
+    // команда yarro: наша ссылка, чужая программа с тем же именем (файловый менеджер Cinnamon) или нет вовсе
+    let me = std::fs::canonicalize(yarro_px::paths::self_exe()).ok();
+    match path_of("yarro") {
+        Some(p) if std::fs::canonicalize(&p).ok() == me => line(y, &y.ok("✓"), "yarro", &crate::tf!("команда: {}", "the command: {}", "o comando: {}", p.display())),
+        Some(p) => line(y, &y.warn("·"), "yarro", &crate::tf!("это другая программа ({}): команда шелла — yarro", "another program owns the name ({}): the shell's command is yarro", "outro programa usa o nome ({}): o comando do shell é yarro", p.display())),
+        None => line(y, &y.warn("·"), "yarro", &crate::tf!("нет ссылки: ln -s yarrod ~/.local/bin/yarro", "no link: ln -s yarrod ~/.local/bin/yarro", "sem link: ln -s yarrod ~/.local/bin/yarro")),
     }
     // fish: kitty запускает его ради подсказок, если он стоит и включён
-    let conf = std::fs::read_to_string(crate::config::config_dir().join("kitty/xcyshelld.conf")).unwrap_or_default();
+    let conf = std::fs::read_to_string(crate::config::config_dir().join("kitty/yarrod.conf")).unwrap_or_default();
     if !which("fish") {
         line(y, &y.dim("·"), "fish", &crate::tf!("нет: подсказок команд в kitty не будет", "missing: no command suggestions in kitty", "ausente: sem sugestões de comandos no kitty"));
     } else if conf.lines().any(|l| l.trim() == "shell fish") {
@@ -362,7 +362,7 @@ fn xcyshell_parts(y: &Sty) {
         if look.contains("\"clock12\"") && look.contains("\"nightOn\"") {
             line(y, &y.ok("✓"), &crate::tf!("экран входа", "login screen", "tela de login"), &crate::tf!("часы и ночной свет — как на столе", "clock and night light follow the desktop", "relógio e luz noturna seguem a área de trabalho"));
         } else {
-            line(y, &y.warn("·"), &crate::tf!("экран входа", "login screen", "tela de login"), &crate::tf!("файл вида без часов и ночного света: xcyshell login sync (и свежий экран входа)", "its look file lacks the clock and night light: xcyshell login sync (and a current login screen)", "o arquivo de aparência não tem relógio nem luz noturna: xcyshell login sync (e uma tela de login atual)"));
+            line(y, &y.warn("·"), &crate::tf!("экран входа", "login screen", "tela de login"), &crate::tf!("файл вида без часов и ночного света: yarro login sync (и свежий экран входа)", "its look file lacks the clock and night light: yarro login sync (and a current login screen)", "o arquivo de aparência não tem relógio nem luz noturna: yarro login sync (e uma tela de login atual)"));
         }
     }
 }
@@ -382,7 +382,7 @@ fn gather(y: &Sty, problems: &mut u32) {
         }
     }
     services(y, problems);
-    xcyshell_parts(y);
+    yarro_parts(y);
     // новым функциям не хватает пакетов (установщик записал, обновление без sudo не поставило)
     if let Some(n) = crate::need::load() {
         sec(y, &crate::tf!("не поставлено из выбранного при установке", "not installed of what the install chose", "não instalado do que a instalação escolheu"));
@@ -403,7 +403,7 @@ fn gather(y: &Sty, problems: &mut u32) {
     }
     if which("niri") {
         let cfg = crate::niricfg::config_path();
-        let name = xcyshell_px::paths::pretty(&cfg);
+        let name = yarro_px::paths::pretty(&cfg);
         let ok = std::process::Command::new("niri").arg("validate").arg("-c").arg(&cfg).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status().map(|s| s.success()).unwrap_or(false);
         if ok {
             line(y, &y.ok("✓"), &name, &crate::tf!("проходит проверку", "validates", "válido"));
@@ -411,12 +411,12 @@ fn gather(y: &Sty, problems: &mut u32) {
             *problems += 1;
             line(y, &y.bad("✕"), &name, &crate::tf!("не проходит: niri validate", "fails: niri validate", "falhou: niri validate"));
         }
-        // клавиши, правила и вид xcyshell приходят в niri одной строкой include
+        // клавиши, правила и вид yarro приходят в niri одной строкой include
         if crate::niricfg::status().connected {
-            line(y, &y.ok("✓"), "xcyshell ↔ niri", &crate::tf!("часть xcyshell подключена", "xcyshell's part is connected", "a parte do xcyshell está conectada"));
+            line(y, &y.ok("✓"), "yarro ↔ niri", &crate::tf!("часть yarro подключена", "yarro's part is connected", "a parte do yarro está conectada"));
         } else {
             *problems += 1;
-            line(y, &y.warn("·"), "xcyshell ↔ niri", &crate::tf!("не подключён: xcyshell niri connect (клавиш шелла пока нет)", "not connected: xcyshell niri connect (the shell's keys are missing)", "não conectado: xcyshell niri connect (faltam os atalhos do shell)"));
+            line(y, &y.warn("·"), "yarro ↔ niri", &crate::tf!("не подключён: yarro niri connect (клавиш шелла пока нет)", "not connected: yarro niri connect (the shell's keys are missing)", "não conectado: yarro niri connect (faltam os atalhos do shell)"));
         }
     }
     login(y);
@@ -424,14 +424,14 @@ fn gather(y: &Sty, problems: &mut u32) {
     if let Some(why) = crate::lite::reason() {
         let set = crate::config::Settings::load();
         sec(y, &crate::tf!("машина", "machine", "máquina"));
-        let note = if set.lite { crate::tf!("лёгкий режим включён", "lite mode is on", "o modo leve está ativado") } else { crate::tf!("включи лёгкий режим: xcyshell config set lite true (настройки → вид)", "turn on lite mode: xcyshell config set lite true (settings → look)", "ative o modo leve: xcyshell config set lite true (configurações → visual)") };
+        let note = if set.lite { crate::tf!("лёгкий режим включён", "lite mode is on", "o modo leve está ativado") } else { crate::tf!("включи лёгкий режим: yarro config set lite true (настройки → вид)", "turn on lite mode: yarro config set lite true (settings → look)", "ative o modo leve: yarro config set lite true (configurações → visual)") };
         line(y, &if set.lite { y.ok("✓") } else { y.warn("·") }, &why, &note);
     }
     // кеш сборки лежит на диске, пока его не уберут: не проблема, но гигабайты стоит показать
     let cache = crate::clean::total();
     if cache >= 100 << 20 {
         sec(y, &crate::tf!("диск", "disk", "disco"));
-        line(y, &y.dim("·"), &crate::tf!("кеш сборки", "build cache", "cache de compilação"), &crate::tf!("{} — xcyshell clean убирает (нужен только следующей сборке)", "{}: xcyshell clean removes it (only the next build needs it)", "{}: xcyshell clean remove (necessário apenas na próxima compilação)", crate::clean::human(cache)));
+        line(y, &y.dim("·"), &crate::tf!("кеш сборки", "build cache", "cache de compilação"), &crate::tf!("{} — yarro clean убирает (нужен только следующей сборке)", "{}: yarro clean removes it (only the next build needs it)", "{}: yarro clean remove (necessário apenas na próxima compilação)", crate::clean::human(cache)));
     }
     snapshots(y);
 }
@@ -439,7 +439,7 @@ fn gather(y: &Sty, problems: &mut u32) {
 pub fn run(y: &Sty) -> i32 {
     let mut problems = 0u32;
     gather(y, &mut problems);
-    println!("   {}", y.dim(&crate::tf!("игры: xcyshell doctor games", "games: xcyshell doctor games", "jogos: xcyshell doctor games")));
+    println!("   {}", y.dim(&crate::tf!("игры: yarro doctor games", "games: yarro doctor games", "jogos: yarro doctor games")));
     println!();
     if problems == 0 {
         println!(" {} {}\n", y.ok("✓"), crate::tf!("всё в порядке", "all good", "tudo certo"));
@@ -453,8 +453,8 @@ pub fn run(y: &Sty) -> i32 {
 pub fn status(y: &Sty) {
     sec(y, &crate::tf!("работает", "running", "em execução"));
     match shell_pids().into_iter().find(|p| *p != std::process::id()) {
-        Some(pid) => line(y, &y.ok("✓"), "xcyshelld", &crate::tf!("pid {}, {:.1} МБ", "pid {}, {:.1} MB", "pid {}, {:.1} MB", pid, pss_mb(pid))),
-        None => line(y, &y.bad("✕"), "xcyshelld", &crate::tf!("не запущен", "not running", "fora de execução")),
+        Some(pid) => line(y, &y.ok("✓"), "yarrod", &crate::tf!("pid {}, {:.1} МБ", "pid {}, {:.1} MB", "pid {}, {:.1} MB", pid, pss_mb(pid))),
+        None => line(y, &y.bad("✕"), "yarrod", &crate::tf!("не запущен", "not running", "fora de execução")),
     }
     match pids("xcy-files", "--portal").first() {
         Some(pid) => line(y, &y.ok("✓"), &crate::tf!("портал файлов", "file portal", "portal de arquivos"), &crate::tf!("pid {}, {:.1} МБ", "pid {}, {:.1} MB", "pid {}, {:.1} MB", pid, pss_mb(*pid))),
@@ -474,7 +474,7 @@ pub fn status(y: &Sty) {
     let last = crate::update::last();
     let upd = match last {
         Some(i) if !i.err.is_empty() => y.warn(&i.err),
-        Some(i) if i.available => y.acc(&crate::tf!("доступно {} (xcyshell update)", "{} available (xcyshell update)", "{} disponível (xcyshell update)", i.latest)),
+        Some(i) if i.available => y.acc(&crate::tf!("доступно {} (yarro update)", "{} available (yarro update)", "{} disponível (yarro update)", i.latest)),
         Some(i) if i.reference.is_empty() => crate::tf!("выпусков ещё нет", "no releases yet", "ainda sem versões publicadas"),
         Some(_) => crate::tf!("свежее", "up to date", "atualizado"),
         None => crate::tf!("не проверялось", "never checked", "nunca verificado"),
@@ -482,7 +482,7 @@ pub fn status(y: &Sty) {
     line(y, &y.ok("✓"), &crate::tf!("версия", "version", "versão"), &format!("{}  ·  {upd}", if u.version.is_empty() { env!("CARGO_PKG_VERSION") } else { &u.version }));
 }
 
-/// снимки системы: xcyshell сам откатывает только свои бинари (xcyshell update rollback); всю систему
+/// снимки системы: yarro сам откатывает только свои бинари (yarro update rollback); всю систему
 /// откатывают снимки btrfs (snapper, timeshift) или zfs — показать, есть ли они и как сделать
 fn snapshots(y: &Sty) {
     let fs = std::process::Command::new("findmnt").args(["-no", "FSTYPE", "/"]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
@@ -492,9 +492,9 @@ fn snapshots(y: &Sty) {
     sec(y, &crate::tf!("снимки системы", "system snapshots", "instantâneos do sistema"));
     let tool = ["snapper", "timeshift", "zfs"].into_iter().find(|t| which(t));
     let (mark, note) = match tool {
-        Some("snapper") => (y.ok("✓"), crate::tf!("перед большим обновлением: sudo snapper create -d 'before xcyshell update'", "before a big update: sudo snapper create -d 'before xcyshell update'", "antes de uma atualização grande: sudo snapper create -d 'before xcyshell update'")),
-        Some("timeshift") => (y.ok("✓"), crate::tf!("перед большим обновлением: sudo timeshift --create --comments 'before xcyshell update'", "before a big update: sudo timeshift --create --comments 'before xcyshell update'", "antes de uma atualização grande: sudo timeshift --create --comments 'before xcyshell update'")),
-        Some(_) => (y.ok("✓"), crate::tf!("перед большим обновлением: sudo zfs snapshot <пул>/ROOT@xcyshell", "before a big update: sudo zfs snapshot <pool>/ROOT@xcyshell", "antes de uma atualização grande: sudo zfs snapshot <pool>/ROOT@xcyshell")),
+        Some("snapper") => (y.ok("✓"), crate::tf!("перед большим обновлением: sudo snapper create -d 'before yarro update'", "before a big update: sudo snapper create -d 'before yarro update'", "antes de uma atualização grande: sudo snapper create -d 'before yarro update'")),
+        Some("timeshift") => (y.ok("✓"), crate::tf!("перед большим обновлением: sudo timeshift --create --comments 'before yarro update'", "before a big update: sudo timeshift --create --comments 'before yarro update'", "antes de uma atualização grande: sudo timeshift --create --comments 'before yarro update'")),
+        Some(_) => (y.ok("✓"), crate::tf!("перед большим обновлением: sudo zfs snapshot <пул>/ROOT@yarro", "before a big update: sudo zfs snapshot <pool>/ROOT@yarro", "antes de uma atualização grande: sudo zfs snapshot <pool>/ROOT@yarro")),
         None => (y.dim("·"), crate::tf!("корень на {}, но нет snapper или timeshift: систему откатить нечем", "the root is {} but there is no snapper or timeshift: nothing rolls the system back", "a raiz é {}, mas não há snapper nem timeshift: não é possível reverter o sistema", fs)),
     };
     line(y, &mark, &fs, &note);
@@ -511,7 +511,7 @@ mod json_tests {
         assert_eq!(status_of("✕"), "bad");
         assert_eq!(status_of("!"), "warn");
         assert_eq!(status_of("·"), "note");
-        assert_eq!(plain("\u{1b}[1mxcyshell update need --run\u{1b}[0m"), "xcyshell update need --run");
+        assert_eq!(plain("\u{1b}[1myarro update need --run\u{1b}[0m"), "yarro update need --run");
     }
 
     #[test]

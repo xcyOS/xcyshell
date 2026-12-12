@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """End-to-end checks of the real shell in a nested niri (tools/e2e.sh drives it). Clicks go through the shell's own click path
-(testdrive.rs, XCYSHELL_TEST_IPC=1, nested sessions only); pictures come from grim on the nested output, so nothing touches your desktop."""
+(testdrive.rs, YARRO_TEST_IPC=1, nested sessions only); pictures come from grim on the nested output, so nothing touches your desktop."""
 import json, os, socket, subprocess, sys, time
 
 RUN = os.environ["E2E_RUN"]          # the nested XDG_RUNTIME_DIR
@@ -14,7 +14,7 @@ fails = []
 def send(cmd, wait=0.35):
     s = socket.socket(socket.AF_UNIX)
     s.settimeout(3)
-    s.connect(os.path.join(RUN, "xcyshelld.sock"))
+    s.connect(os.path.join(RUN, "yarrod.sock"))
     s.sendall((cmd + "\n").encode())
     s.close()
     time.sleep(wait)
@@ -22,7 +22,7 @@ def send(cmd, wait=0.35):
 
 def out():
     try:
-        return open(os.path.join(RUN, "xcyshell-test-out.txt")).read()
+        return open(os.path.join(RUN, "yarro-test-out.txt")).read()
     except OSError:
         return ""
 
@@ -43,7 +43,7 @@ def zones(kind):
 
 def cfg():
     try:
-        return json.load(open(os.path.join(HOME, ".config/xcyshell/shell.json")))
+        return json.load(open(os.path.join(HOME, ".config/yarro/shell.json")))
     except Exception:
         return {}
 

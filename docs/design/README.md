@@ -1,13 +1,13 @@
 # Design tokens
 
-What the look of every xcyshell program is made of. The values live in `xcyshell-px` (`shell/px/src/theme.rs`, `gfx.rs`, `font.rs`); this page names
+What the look of every yarro program is made of. The values live in `yarro-px` (`shell/px/src/theme.rs`, `gfx.rs`, `font.rs`); this page names
 them, says what each is for, and is the place to check before writing a colour or a size into code (a colour written into the code cannot be
 changed from the Look editor: `tools/exposure.sh` counts them and may only go down).
 
 ## Colour: one accent, every shade derived
 
 A theme is made from a single accent (`Preset { id, name, accent }`); the palette is derived from it for dark and light. The same set goes to
-`~/.local/state/xcyshell/palette.json`, from which `xcyshell recolor` colours terminals, editors, GTK/Qt and niri's borders.
+`~/.local/state/yarro/palette.json`, from which `yarro recolor` colours terminals, editors, GTK/Qt and niri's borders.
 
 | Token (`Theme` field) | Role |
 |---|---|
@@ -20,13 +20,13 @@ A theme is made from a single accent (`Preset { id, name, accent }`); the palett
 | `glass` | how transparent the panels are (0 opaque … 1 glass); blur comes from the compositor |
 | `light` | the theme is light |
 
-Presets: `xcyshell` (violet on graphite, the default), `blood`, `ash`, `sakura`, `amber`, `venom`, `ice`, `dusk`. Text size follows the font scale.
+Presets: `yarro` (violet on graphite, the default), `blood`, `ash`, `sakura`, `amber`, `venom`, `ice`, `dusk`. Text size follows the font scale.
 
 ## Type
 
 | Face | Use |
 |---|---|
-| `PX` (16 px) | all text: Tiny5 (pixel) with the `xcyshell` look, Noto Sans with `plain`; set per module in settings → look |
+| `PX` (16 px) | all text: Tiny5 (pixel) with the `yarro` look, Noto Sans with `plain`; set per module in settings → look |
 | `PX24` (24 px) | large headings and clocks |
 | Noto Emoji, Noto Sans Arabic, DotGothic16 | bundled fallbacks (symbols, Arabic, Japanese) so a picture looks the same on every machine |
 
@@ -44,7 +44,7 @@ Presets: `xcyshell` (violet on graphite, the default), `blood`, `ash`, `sakura`,
 Animations respect "reduce motion" (settings → accessibility) and the lite mode; transitions are short and never carry
 information alone. A signature sound set is planned (P9).
 
-## Shared widgets (`xcyshell-px`)
+## Shared widgets (`yarro-px`)
 
 | Module | What it gives | Used by |
 |---|---|---|
@@ -58,10 +58,10 @@ Every pure rule has a unit test in the module. A screen is moved to a shared wid
 
 ## The gallery
 
-`xcyshelld shot gallery` (and `gallery:light`, `gallery:sakura`) draws every component in every state on one sheet with the same code the
+`yarrod shot gallery` (and `gallery:light`, `gallery:sakura`) draws every component in every state on one sheet with the same code the
 shell uses: buttons (plain, primary, danger, ghost; normal, selected, disabled, with an icon), toggles, sliders, fields (empty, filled,
-focused, masked), a header, frames, the text roles, the palette swatches, and the shared widgets of `xcyshell-px`: empty, loading and error states, key hints and the scale of alerts. The three sheets are golden pictures, so restyling a component
-changes exactly these pictures. Source: `shell/src/gallery.rs`; add a component there when you add one to `xcyshell-px`.
+focused, masked), a header, frames, the text roles, the palette swatches, and the shared widgets of `yarro-px`: empty, loading and error states, key hints and the scale of alerts. The three sheets are golden pictures, so restyling a component
+changes exactly these pictures. Source: `shell/src/gallery.rs`; add a component there when you add one to `yarro-px`.
 
 What the sheets showed when they were first drawn (findings, to be fixed in P3 with the popups and settings pass):
 - the *danger* button and the *selected* button share the same fill, so a selected danger button cannot be told from an unselected one;

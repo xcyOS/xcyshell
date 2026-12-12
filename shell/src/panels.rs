@@ -94,18 +94,18 @@ impl App {
         // колода обоев — во весь экран и без затемнения: за ней на самом столе примеряется передняя карта
         let deck = m == Modal::Walls;
         if !deck {
-            self.mk(SKind::Dim, &out, Layer::Overlay, "xcyshell-dim", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
+            self.mk(SKind::Dim, &out, Layer::Overlay, "yarro-dim", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
         }
         let (anchor, size) = if deck { (Anchor::all(), (0, 0)) } else { (Anchor::empty(), (w, h + 12)) };
         self.mk(SKind::Modal, &out, Layer::Overlay, match m {
-            Modal::Launcher => "xcyshell-launcher",
-            Modal::Power => "xcyshell-power",
-            Modal::Displays => "xcyshell-displays",
-            Modal::Settings => "xcyshell-settings",
-            Modal::Reply => "xcyshell-reply",
-            Modal::Walls => "xcyshell-walls",
-            Modal::Cheat => "xcyshell-cheat",
-            Modal::Gallery => "xcyshell-gallery",
+            Modal::Launcher => "yarro-launcher",
+            Modal::Power => "yarro-power",
+            Modal::Displays => "yarro-displays",
+            Modal::Settings => "yarro-settings",
+            Modal::Reply => "yarro-reply",
+            Modal::Walls => "yarro-walls",
+            Modal::Cheat => "yarro-cheat",
+            Modal::Gallery => "yarro-gallery",
         }, anchor, size, (0, 0, 0, 0), -1, KeyboardInteractivity::Exclusive);
         // мастер, который закрыли не пройдя: настройки возвращают в него
         if m == Modal::Settings {
@@ -201,7 +201,7 @@ impl App {
         let (w, h) = popups::size(kind, &self.st);
         self.mk_catcher(out);
         let (x, top) = self.popup_place(out, at, w, h);
-        let id = self.mk(SKind::Popup, out, Layer::Top, "xcyshell-popup", Anchor::TOP | Anchor::LEFT, (w, h + 12), (top, 0, 0, x), -1, KeyboardInteractivity::OnDemand);
+        let id = self.mk(SKind::Popup, out, Layer::Top, "yarro-popup", Anchor::TOP | Anchor::LEFT, (w, h + 12), (top, 0, 0, x), -1, KeyboardInteractivity::OnDemand);
         if let Some(s) = self.surfs.get_mut(&id) {
             s.margin = (x, top);
             s.applied = s.margin;
@@ -259,7 +259,7 @@ impl App {
     /// прозрачный ловец кликов мимо всплывашки (бар остаётся живым)
     pub fn mk_catcher(&mut self, out: &str) {
         if self.find(&SKind::Catcher).is_empty() {
-            let id = self.mk(SKind::Catcher, out, Layer::Top, "xcyshell-catch", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
+            let id = self.mk(SKind::Catcher, out, Layer::Top, "yarro-catch", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
             // ловит всё, кроме самого бара: бар живой, а поля вокруг плавающего — нет
             let (w, h) = self.output_size(out);
             let mut rs = vec![R::new(0, 0, w, h)];
@@ -285,7 +285,7 @@ impl App {
         let y = m.y.clamp(4.max(bt - 4), (oh - h - 8 - bb).max(4));
         self.st.menu = Some(m);
         self.mk_catcher(&out);
-        self.mk(SKind::Menu, &out, Layer::Overlay, "xcyshell-menu", Anchor::TOP | Anchor::LEFT, (w, h + 4), (y, 0, 0, x), -1, KeyboardInteractivity::OnDemand);
+        self.mk(SKind::Menu, &out, Layer::Overlay, "yarro-menu", Anchor::TOP | Anchor::LEFT, (w, h + 4), (y, 0, 0, x), -1, KeyboardInteractivity::OnDemand);
     }
     pub fn close_menu(&mut self) {
         if self.st.menu.take().is_some() {

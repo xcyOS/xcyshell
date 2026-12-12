@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=yarro
+Comment=The yarro shell, for a session whose niri config does not start it yet
+Exec=yarrod autostart
+OnlyShowIn=niri;
+NoDisplay=true

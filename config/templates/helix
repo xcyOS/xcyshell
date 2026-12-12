@@ -1,6 +1,6 @@
-# xcyshell-output: ~/.config/helix/themes/xcyshell.toml
-# xcyshell-reload: USR1 hx
-# xcyshell: the palette as a helix theme; in config.toml: theme = "xcyshell"
+# yarro-output: ~/.config/helix/themes/yarro.toml
+# yarro-reload: USR1 hx
+# yarro: the palette as a helix theme; in config.toml: theme = "yarro"
 
 "ui.background" = { bg = "bg" }
 "ui.text" = "text"

@@ -65,7 +65,7 @@ pub fn enable_hint(unit: &str) -> String {
 
 /// Turnstile's runit user services: `~/.config/service`
 pub fn user_service_dir() -> PathBuf {
-    xcyshell_px::paths::config_dir().join("service")
+    yarro_px::paths::config_dir().join("service")
 }
 
 /// a runit service is failed when it is down although nothing asked it to be (no `down` file): runsv's
@@ -123,7 +123,7 @@ mod tests {
         impl Dir {
             pub fn new() -> Dir {
                 static N: AtomicU32 = AtomicU32::new(0);
-                let p = std::env::temp_dir().join(format!("xcyshell-initsys-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+                let p = std::env::temp_dir().join(format!("yarro-initsys-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
                 let _ = std::fs::remove_dir_all(&p);
                 std::fs::create_dir_all(&p).unwrap();
                 Dir(p)

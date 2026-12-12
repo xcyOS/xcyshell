@@ -1,7 +1,7 @@
 // Виджеты рабочего стола: свой слой bottom (над обоями, под окнами). Каждый — со своими
 // настройками (вид графика, анимация, размер, цвет, подложка…): ПКМ по виджету или
 // настройки → виджеты. В режиме расстановки таскаются мышью: видимая часть липнет к краям монитора,
-// кресту посередине, барам, соседям и сетке GRID (snap, из xcyshell-lite; с Shift — свободно), сетка — своя
+// кресту посередине, барам, соседям и сетке GRID (snap, из yarro-lite; с Shift — свободно), сетка — своя
 // поверхность под ними (SKind::EditGrid, draw_grid).
 
 use crate::app::{App, SKind, State};
@@ -55,7 +55,7 @@ pub fn readable(c: C, bg: C, min: f32) -> C {
 pub fn color(t: &Theme, c: &str) -> C {
     // свой цвет — «#rrggbb»
     if c.starts_with('#') {
-        if let Some(v) = xcyshell_px::theme::parse_hex(c) {
+        if let Some(v) = yarro_px::theme::parse_hex(c) {
             return C::hex(v);
         }
     }
@@ -138,7 +138,7 @@ pub fn widget_menu(w: &Widget) -> Vec<MItem> {
                 items.push(MItem::sub(&format!("{}: {}", crate::i18n::tr(label), crate::i18n::tr(name_of(values, cur))), icon, list));
             }
             Opt::Script => {
-                // скрипты — те же, что модули бара: ~/.config/xcyshell/scripts
+                // скрипты — те же, что модули бара: ~/.config/yarro/scripts
                 let names: Vec<MItem> = crate::plugins::scripts().into_iter().map(|n| MItem::new(&n, "", MAct::Widget(id, "source", n.clone())).check(n == w.source)).collect();
                 if !names.is_empty() {
                     items.push(MItem::sub(&crate::tf!("скрипт: {}", "script: {}", "script: {}", if w.source.is_empty() { "—" } else { &w.source }), "term", names));
@@ -233,7 +233,7 @@ fn bt(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
     }
 }
 
-/// вывод скрипта из ~/.config/xcyshell/scripts на столе: значок и строки текста (как модуль бара,
+/// вывод скрипта из ~/.config/yarro/scripts на столе: значок и строки текста (как модуль бара,
 /// «\n» в JSON-поле text — новая строка); click — по щелчку
 fn script(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
     let t = ui.t;
@@ -531,7 +531,7 @@ fn sky_body(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
         ui.text(PX, x + 8, r.y + 6, p, t.text_dim);
     }
     let mut y = r.y + ui.f.line(face) + 4;
-    let s = xcyshell_px::i18n::long_date(crate::i18n::tr(RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(RU_MON[(tm.mon - 1) as usize]));
+    let s = yarro_px::i18n::long_date(crate::i18n::tr(RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(RU_MON[(tm.mon - 1) as usize]));
     ui.text(PX, r.x, y, &s, t.text_dim);
     y += 24;
     let Some(wt) = crate::weather::ready(st) else { return };
@@ -693,7 +693,7 @@ pub(crate) fn draw_clock(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
     }
     let mut yy = y + ui.f.line(face) + 6;
     if w.date {
-        let s = xcyshell_px::i18n::long_date(crate::i18n::tr(RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(RU_MON[(tm.mon - 1) as usize]));
+        let s = yarro_px::i18n::long_date(crate::i18n::tr(RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(RU_MON[(tm.mon - 1) as usize]));
         ui.text(PX, pad, yy, &s, t.text_dim);
         yy += 24;
     }
@@ -821,8 +821,8 @@ pub(crate) fn draw_week(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
 /// нарисовать часть виджета другим шрифтом (семейство ищется один раз и кэшируется): тонкие иероглифы и жирные цифры одного дизайна
 pub(crate) fn with_family<R>(ui: &mut Ui, family: &str, f: impl FnOnce(&mut Ui) -> R) -> R {
     let mut own = widget_fonts(family);
-    let p: *mut xcyshell_px::font::Fonts = &mut *own;
-    let old: *mut xcyshell_px::font::Fonts = &mut *ui.f;
+    let p: *mut yarro_px::font::Fonts = &mut *own;
+    let old: *mut yarro_px::font::Fonts = &mut *ui.f;
     // Box живёт до конца функции; прежний шрифт возвращается на место до выхода
     ui.f = unsafe { &mut *p };
     let r = f(ui);
@@ -853,7 +853,7 @@ fn draw_scaled(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
     let mut tmp = vec![0u32; (pw * ph) as usize];
     // буфер живёт до конца функции; холст на нём подменяет холст окна на время рисования и возвращается на место
     let slice: &mut [u32] = unsafe { std::slice::from_raw_parts_mut(tmp.as_mut_ptr(), tmp.len()) };
-    let mut small = xcyshell_px::gfx::Canvas::new(slice, pw, ph);
+    let mut small = yarro_px::gfx::Canvas::new(slice, pw, ph);
     small.shade = ui.cv.shade;
     small.text_shade = ui.cv.text_shade;
     let saved = std::mem::replace(&mut ui.cv, small);
@@ -890,7 +890,7 @@ fn draw_scaled(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
         z.r = R::new(x0, y0, (x1 - x0).max(1), (y1 - y0).max(1));
     }
     if crisp {
-        let img = xcyshell_px::gfx::Img { w: pw, h: ph, px: tmp };
+        let img = yarro_px::gfx::Img { w: pw, h: ph, px: tmp };
         ui.cv.image_scaled(&img, R::new(ox, oy, dw, dh), 1.0);
     } else {
         ui.cv.image_smooth(&tmp, pw, ph, R::new(ox, oy, dw, dh));
@@ -899,14 +899,14 @@ fn draw_scaled(ui: &mut Ui, st: &State, w: &Widget, r: R, c: C) {
 
 // шрифты семейства для виджета: собираются один раз и ходят туда-обратно (на время рисования виджет забирает их, потом возвращает)
 thread_local! {
-    static WIDGET_FONTS: std::cell::RefCell<std::collections::HashMap<String, Box<xcyshell_px::font::Fonts>>> = std::cell::RefCell::new(std::collections::HashMap::new());
+    static WIDGET_FONTS: std::cell::RefCell<std::collections::HashMap<String, Box<yarro_px::font::Fonts>>> = std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
-pub(crate) fn widget_fonts(family: &str) -> Box<xcyshell_px::font::Fonts> {
-    WIDGET_FONTS.with(|m| m.borrow_mut().remove(family)).unwrap_or_else(|| Box::new(xcyshell_px::font::Fonts::with(family)))
+pub(crate) fn widget_fonts(family: &str) -> Box<yarro_px::font::Fonts> {
+    WIDGET_FONTS.with(|m| m.borrow_mut().remove(family)).unwrap_or_else(|| Box::new(yarro_px::font::Fonts::with(family)))
 }
 
-pub(crate) fn return_widget_fonts(family: &str, f: Box<xcyshell_px::font::Fonts>) {
+pub(crate) fn return_widget_fonts(family: &str, f: Box<yarro_px::font::Fonts>) {
     WIDGET_FONTS.with(|m| m.borrow_mut().insert(family.to_string(), f));
 }
 
@@ -924,8 +924,8 @@ fn draw_widget(ui: &mut Ui, st: &State, w: &Widget, sw: i32, sh: i32) {
     }
     // свои цвет текста, шрифт и формат часов виджета: действуют только на время его рисования
     let saved_t = ui.t;
-    let saved_h12 = xcyshell_px::time::hour12();
-    if let Some(v) = xcyshell_px::theme::parse_hex(&w.ink).filter(|_| !w.ink.is_empty()) {
+    let saved_h12 = yarro_px::time::hour12();
+    if let Some(v) = yarro_px::theme::parse_hex(&w.ink).filter(|_| !w.ink.is_empty()) {
         let ink = C::hex(v);
         ui.t.text = ink;
         ui.t.text_hi = ink;
@@ -933,7 +933,7 @@ fn draw_widget(ui: &mut Ui, st: &State, w: &Widget, sw: i32, sh: i32) {
         ui.t.text_faint = ink.lerp(saved_t.bg, 0.55);
     }
     if matches!(w.hours.as_str(), "12" | "24") {
-        xcyshell_px::time::set_hour12(w.hours == "12");
+        yarro_px::time::set_hour12(w.hours == "12");
     }
     // японские дизайны: иероглифы гладким Noto Sans CJK, а не пиксельным шрифтом (у часов своя пара шрифтов)
     let fam: &str = if !w.font.is_empty() {
@@ -944,9 +944,9 @@ fn draw_widget(ui: &mut Ui, st: &State, w: &Widget, sw: i32, sh: i32) {
         ""
     };
     let mut own_fonts = if fam.is_empty() { None } else { Some(widget_fonts(fam)) };
-    let saved_f: Option<*mut xcyshell_px::font::Fonts> = own_fonts.as_mut().map(|f| {
-        let p: *mut xcyshell_px::font::Fonts = &mut **f;
-        let old: *mut xcyshell_px::font::Fonts = &mut *ui.f;
+    let saved_f: Option<*mut yarro_px::font::Fonts> = own_fonts.as_mut().map(|f| {
+        let p: *mut yarro_px::font::Fonts = &mut **f;
+        let old: *mut yarro_px::font::Fonts = &mut *ui.f;
         // шрифт на время рисования этого виджета: Fonts лежит в Box, который живёт до конца функции
         ui.f = unsafe { &mut *p };
         old
@@ -971,7 +971,7 @@ fn draw_widget(ui: &mut Ui, st: &State, w: &Widget, sw: i32, sh: i32) {
     if let Some(f) = own_fonts {
         return_widget_fonts(&w.font, f);
     }
-    xcyshell_px::time::set_hour12(saved_h12);
+    yarro_px::time::set_hour12(saved_h12);
     ui.t = saved_t;
 
     // режим расстановки: рамка, весь виджет — ручка; ПКМ — настройки
@@ -1230,7 +1230,7 @@ pub fn draw_editbar(ui: &mut Ui, st: &State, w: i32, _h: i32) {
     ui.text_in(PX, R::new(34, 0, x - 40, 40), hint, t.text);
 }
 
-/// шаг сетки расстановки, px; линии идут от креста посередине монитора (из xcyshell-lite)
+/// шаг сетки расстановки, px; линии идут от креста посередине монитора (из yarro-lite)
 pub const GRID: i32 = 32;
 /// откуда притягивают края монитора, крест, бары и соседи; сетка — слабее
 const MAGNET: i32 = 12;
@@ -1402,7 +1402,7 @@ impl App {
             let sid = have.iter().find(|(_, id)| *id == w.id).map(|(s, _)| *s);
             match sid {
                 None => {
-                    let s = self.mk(SKind::Widget(w.id), &out, if raised { Layer::Top } else { Layer::Bottom }, "xcyshell-widget", Anchor::TOP | Anchor::LEFT, (ww, wh), (y, 0, 0, x), -1, KeyboardInteractivity::None);
+                    let s = self.mk(SKind::Widget(w.id), &out, if raised { Layer::Top } else { Layer::Bottom }, "yarro-widget", Anchor::TOP | Anchor::LEFT, (ww, wh), (y, 0, 0, x), -1, KeyboardInteractivity::None);
                     if let Some(s) = self.surfs.get_mut(&s) {
                         s.margin = (x, y);
                         s.applied = (x, y);
@@ -1518,7 +1518,7 @@ impl App {
         self.settings_changed();
     }
 
-    /// сохранить включённые виджеты как свою раскладку «My layout N» в ~/.config/xcyshell/layouts
+    /// сохранить включённые виджеты как свою раскладку «My layout N» в ~/.config/yarro/layouts
     pub fn save_layout(&mut self) {
         let out = self.focus_out();
         if out.is_empty() {
@@ -1543,7 +1543,7 @@ impl App {
             let out = self.focus_out();
             if self.find(&SKind::EditBar).is_empty() {
                 let top = self.bar_bottom(&out) + 12;
-                self.mk(SKind::EditBar, &out, Layer::Overlay, "xcyshell-menu", Anchor::TOP, (EDITBAR_W, 52), (top, 0, 0, 0), -1, KeyboardInteractivity::Exclusive);
+                self.mk(SKind::EditBar, &out, Layer::Overlay, "yarro-menu", Anchor::TOP, (EDITBAR_W, 52), (top, 0, 0, 0), -1, KeyboardInteractivity::Exclusive);
             }
         } else if !self.st.editing {
             self.close_kind(&SKind::EditBar);
@@ -1557,14 +1557,14 @@ impl App {
             let out = self.focus_out();
             if self.find(&SKind::EditGrid).is_empty() {
                 // над обоями, под окнами и под поднятыми виджетами; мышь проходит насквозь
-                let id = self.mk(SKind::EditGrid, &out, Layer::Bottom, "xcyshell-grid", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
+                let id = self.mk(SKind::EditGrid, &out, Layer::Bottom, "yarro-grid", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
                 if let Some(s) = self.surfs.get_mut(&id) {
                     s.input = Some(vec![]);
                 }
             }
             if self.find(&SKind::EditBar).is_empty() {
                 let top = self.bar_bottom(&out) + 12;
-                self.mk(SKind::EditBar, &out, Layer::Overlay, "xcyshell-menu", Anchor::TOP, (EDITBAR_W, 52), (top, 0, 0, 0), -1, KeyboardInteractivity::Exclusive);
+                self.mk(SKind::EditBar, &out, Layer::Overlay, "yarro-menu", Anchor::TOP, (EDITBAR_W, 52), (top, 0, 0, 0), -1, KeyboardInteractivity::Exclusive);
             }
         } else {
             if !self.st.bar_editing {

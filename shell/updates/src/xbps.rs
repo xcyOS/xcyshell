@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn pkgver_splits_at_the_version() {
-        assert_eq!(split_pkgver("xcyshell-3.4.3.1_1"), Some(("xcyshell".into(), "3.4.3.1_1".into())));
+        assert_eq!(split_pkgver("yarro-3.4.3.1_1"), Some(("yarro".into(), "3.4.3.1_1".into())));
         assert_eq!(split_pkgver("linux6.12-6.12.9_1"), Some(("linux6.12".into(), "6.12.9_1".into())));
         assert_eq!(split_pkgver("mesa-dri-24.3.1_1"), Some(("mesa-dri".into(), "24.3.1_1".into())));
         assert_eq!(split_pkgver("noversion"), None);
@@ -95,7 +95,7 @@ mod tests {
     // the kernel and the session's own parts need a restart on Void too
     #[test]
     fn void_packages_that_need_a_restart() {
-        for n in ["linux6.12", "linux", "glibc", "runit-void", "elogind", "xcywm", "xcyshell", "mesa-dri", "nvidia"] {
+        for n in ["linux6.12", "linux", "glibc", "runit-void", "elogind", "syndr", "yarro", "mesa-dri", "nvidia"] {
             assert!(crate::model::needs_restart(n), "{n}");
         }
         assert!(!crate::model::needs_restart("firefox"));

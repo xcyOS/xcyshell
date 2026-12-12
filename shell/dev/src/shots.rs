@@ -55,11 +55,11 @@ fn demo(dir: &str, root: &Path) -> Result<(), String> {
         crate::art::save_best(&image::DynamicImage::ImageRgb8(big), &d.join(format!("{id}.png")))?;
     }
     let w = |n: &str, b: Vec<u8>| std::fs::write(d.join(n), b).map_err(|e| e.to_string());
-    w("notes.md", b"# xcyshell\n\nPixel-art desktop for niri.\n".to_vec())?;
+    w("notes.md", b"# yarro\n\nPixel-art desktop for niri.\n".to_vec())?;
     w("todo.txt", b"ship 2.1.0\n".to_vec())?;
     let mut gz = vec![0x1f, 0x8b];
     gz.resize(4002, 0);
-    w("Projects/xcyshell.tar.gz", gz)?;
+    w("Projects/yarro.tar.gz", gz)?;
     w("Music/night.flac", vec![0; 9000])
 }
 
@@ -151,7 +151,7 @@ pub fn run(args: &[String]) -> i32 {
     match r {
         Ok(()) => 0,
         Err(e) => {
-            eprintln!("xcyshell-dev shots: {e}");
+            eprintln!("yarro-dev shots: {e}");
             1
         }
     }

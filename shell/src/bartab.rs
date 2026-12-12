@@ -200,7 +200,7 @@ pub(crate) fn tab_bar(ui: &mut Ui, st: &State, b: R) {
     ui.text_in(PX, R::new(b.x, y, b.w, 20), "добавить — тащи в бар или кликни:", t.text_dim);
     y += 22;
     let all: Vec<&String> = s.bar_left.iter().chain(&s.bar_center).chain(&s.bar_right).chain(&s.bar_notch_mods).collect();
-    // и модули-скрипты из ~/.config/xcyshell/scripts
+    // и модули-скрипты из ~/.config/yarro/scripts
     let plugs = crate::plugins::available();
     let mut free: Vec<&str> = crate::barmods::ids().collect();
     free.extend(plugs.iter().map(|p| p.as_str()));
@@ -214,14 +214,14 @@ pub(crate) fn tab_bar(ui: &mut Ui, st: &State, b: R) {
     }
     // фишка в руке — поверх всего
     if let Some(d) = drag {
-        xcyshell_px::gfx::text_layer();
+        yarro_px::gfx::text_layer();
         let w = chip_w(ui, &d.name);
         chip(ui, R::new(d.x - d.off.0, d.y - d.off.1 - 2, w, 24), &d.name, true);
     }
 }
 
 /// вкладка «бар» → вид: форма бара, отступы, разделители, вид часов и процессора
-/// раздел «дизайны»: режим бара («по умолчанию» — как задумано xcyshell; «свободно» — модули тянутся мышью куда угодно и запоминают место) и список
+/// раздел «дизайны»: режим бара («по умолчанию» — как задумано yarro; «свободно» — модули тянутся мышью куда угодно и запоминают место) и список
 /// дизайнов: встроенные только читаются, свои можно изменить, из любого можно сделать копию, прежний вид возвращается кнопкой
 fn tab_bar_designs(ui: &mut Ui, st: &State, b: R) {
     let t = ui.t;
@@ -237,7 +237,7 @@ fn tab_bar_designs(ui: &mut Ui, st: &State, b: R) {
         y += 36;
         y += ui.wrap(PX, R::new(b.x, y, b.w, 40), "у каждого модуля рамка: тяни за неё, где хочешь; Shift — без привязки к сетке. «По умолчанию» вернёт обычное место, положения запомнятся", t.text_faint, 2) + 6;
     } else {
-        y += ui.wrap(PX, R::new(b.x, y, b.w, 40), "по умолчанию: бар xcyshell как задуман. «Свободно»: модули можно перетаскивать куда угодно прямо на баре", t.text_faint, 2) + 6;
+        y += ui.wrap(PX, R::new(b.x, y, b.w, 40), "по умолчанию: бар yarro как задуман. «Свободно»: модули можно перетаскивать куда угодно прямо на баре", t.text_faint, 2) + 6;
     }
     y = title(ui, b.x, y, b.w, "дизайны");
     // имя дизайна: напиши и нажми Enter или кнопку; у своего дизайна «имя» кладёт его название сюда, и кнопка переименовывает

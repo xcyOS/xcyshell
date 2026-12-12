@@ -1,12 +1,12 @@
 {
-  "format": "xcyshell-bundle",
+  "format": "yarro-bundle",
   "version": 1,
   "kind": "theme",
-  "xcyshell": "3.0.0",
-  "name": "xcyshell",
+  "yarro": "3.0.0",
+  "name": "yarro",
   "keepWallpaper": true,
   "settings": {
-    "preset": "xcyshell",
+    "preset": "yarro",
     "corners": "notch",
     "radius": -1,
     "shadow": "soft",
@@ -17,7 +17,7 @@
     "fontMono": "",
     "iconPixel": true,
     "iconStyle": "normal",
-    "cursor": "xcyshell",
+    "cursor": "yarro",
     "reveal": "dither",
     "revealGrain": 1
   }

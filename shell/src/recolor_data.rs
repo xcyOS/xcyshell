@@ -1,8 +1,8 @@
 // Данные перекраски: рисунки клетками (курсор, значки программ, 闇) и большие текстовые заготовки QSS,
 // меню браузера и цветов niri. В заготовках {p['ключ']} и {выражение} подставляет recolor::pyf, {{ и }} — скобки.
 
-pub const QSS: &str = r###"/* XCYSHELL: written by xcyshell recolor. Пиксельный вид шелла поверх Fusion: фаски, рамки и
-   флажки — картинки 9-slice из палитры (qss/xcyshell/), всё остальное — палитра qt6ct. */
+pub const QSS: &str = r###"/* YARRO: written by yarro recolor. Пиксельный вид шелла поверх Fusion: фаски, рамки и
+   флажки — картинки 9-slice из палитры (qss/yarro/), всё остальное — палитра qt6ct. */
 QToolTip {{ background: {p['panel']}; color: {p['text']}; border: 1px solid {p['accent']}; padding: 3px; }}
 QMenu {{ background: {p['panel']}; border: 1px solid {p['border']}; padding: 2px; }}
 QMenu::item {{ padding: 4px 18px 4px 10px; }}
@@ -54,7 +54,7 @@ QGroupBox {{ border: 1px solid {p['border']}; margin-top: 14px; padding-top: 4px
 QGroupBox::title {{ subcontrol-origin: margin; left: 8px; padding: 0 4px; color: {p['bright']}; }}
 "###;
 
-pub const FF_MENUS: &str = r###"/* XCYSHELL: written by xcyshell recolor (settings → fonts → browser). Delete the file to drop it.
+pub const FF_MENUS: &str = r###"/* YARRO: written by yarro recolor (settings → fonts → browser). Delete the file to drop it.
    Only the browser's menus: its theme, toolbars and tabs stay as they are. */
 :root {{
   --menu-background-color: {p['panel']} !important;
@@ -102,7 +102,7 @@ findbar, #statuspanel-label, .tab-label, .toolbarbutton-text, #identity-box, men
 menu, menuitem, menucaption {{ min-height: {px + 8}px !important; }}
 "###;
 
-pub const NIRI_KDL: &str = r###"// XCYSHELL: пишет xcyshell recolor по палитре шелла. Руками не править.
+pub const NIRI_KDL: &str = r###"// YARRO: пишет yarro recolor по палитре шелла. Руками не править.
 layout {{
     border {{
         active-color   "{p['accent']}"
@@ -129,7 +129,7 @@ recent-windows {{
 }}
 "###;
 
-// the shell itself now draws the xcyshell fish; the glyph stays for xcyshell-dev's README art
+// the shell itself now draws the yarro fish; the glyph stays for yarro-dev's README art
 #[allow(dead_code)]
 pub const KANJI: [&str; 16] = [
     "######..######",

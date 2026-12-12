@@ -1,8 +1,8 @@
-// Свои шаблоны перекраски: файлы в ~/.config/xcyshell/templates. Строка «xcyshell-output: ~/путь» — куда писать,
-// «xcyshell-reload: USR1 программа» — кому послать сигнал (USR1, USR2 или HUP); {{accent}}, {{bg}}, {{color4}}…
+// Свои шаблоны перекраски: файлы в ~/.config/yarro/templates. Строка «yarro-output: ~/путь» — куда писать,
+// «yarro-reload: USR1 программа» — кому послать сигнал (USR1, USR2 или HUP); {{accent}}, {{bg}}, {{color4}}…
 // — цвета (.strip — без «#», .rgb — «r, g, b»). Пишем только в ~/.config, ~/.local/share и ~/.cache и
 // только в свой файл: изменённый руками не перезаписываем, пока не попросят (force: прежний файл
-// остаётся как *.bak-xcyshell). Шаблон с неизвестным {{именем}} не пишется: опечатка не должна ломать
+// остаётся как *.bak-yarro). Шаблон с неизвестным {{именем}} не пишется: опечатка не должна ломать
 // конфиг программы. Итог каждого — в restyle.json.
 
 use crate::recolor::*;
@@ -50,9 +50,9 @@ fn keys_map(s: &str, mut f: impl FnMut(&str, Option<&str>) -> String) -> String 
     out
 }
 
-/// «xcyshell-output: X» или «xcyshell-reload: X» в строке: (output?, X без пробелов по краям)
+/// «yarro-output: X» или «yarro-reload: X» в строке: (output?, X без пробелов по краям)
 fn directive(line: &str) -> Option<(bool, &str)> {
-    const MARK: &str = "xcyshell-";
+    const MARK: &str = "yarro-";
     let mut from = 0;
     while let Some(at) = line[from..].find(MARK) {
         let at = from + at;
@@ -129,7 +129,7 @@ fn good_prog(s: &str) -> bool {
 }
 
 pub fn templates(cx: &Cx, p: &P, force: Option<&str>) -> Res {
-    let d = cx.cfg.join("xcyshell/templates");
+    let d = cx.cfg.join("yarro/templates");
     if !d.is_dir() {
         return cx.status("templates", Some(json!([])));
     }
@@ -229,7 +229,7 @@ fn one(cx: &Cx, f: &Path, name: &str, cols: &HashMap<String, String>, sums: &mut
                 mark(&mut row, "hand");
                 return row;
             }
-            let bak = real.with_file_name(format!("{}.bak-xcyshell", real.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()));
+            let bak = real.with_file_name(format!("{}.bak-yarro", real.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()));
             let _ = std::fs::copy(&real, bak);
         }
     }
@@ -260,8 +260,8 @@ mod tests {
         assert_eq!(key_at("{{ accent.strip }}x", 0).map(|(a, b, c)| (a.to_string(), b.map(String::from), c)), Some(("accent".into(), Some("strip".into()), 18)));
         assert!(key_at("{{1a}}", 0).is_none());
         assert_eq!(keys_map("a{{b}}c {{ b.foo }}", |n, _| n.to_uppercase()), "aBc {{ b.foo }}");
-        assert_eq!(directive("# xcyshell-output: ~/.config/x  \n"), Some((true, "~/.config/x")));
-        assert_eq!(directive("-- xcyshell-reload:   USR1 foot"), Some((false, "USR1 foot")));
-        assert_eq!(directive("xcyshell-output:   "), None);
+        assert_eq!(directive("# yarro-output: ~/.config/x  \n"), Some((true, "~/.config/x")));
+        assert_eq!(directive("-- yarro-reload:   USR1 foot"), Some((false, "USR1 foot")));
+        assert_eq!(directive("yarro-output:   "), None);
     }
 }

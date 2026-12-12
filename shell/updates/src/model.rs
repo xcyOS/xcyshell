@@ -66,7 +66,7 @@ pub fn parse_pk_id(id: &str) -> Option<(String, String, String, String)> {
 pub fn needs_restart(name: &str) -> bool {
     const RESTART: &[&str] = &["kernel", "kernel-core", "kernel-modules", "glibc", "systemd", "linux-firmware", "dbus", "dbus-broker", "mesa-dri-drivers", "niri", "pipewire", "wireplumber", "xdg-desktop-portal",
         // Void and xcyOS: the kernel packages are linux, linuxX.Y and linux-mainline; runit, elogind and the desktop itself
-        "linux", "linux-mainline", "linux-lts", "runit", "runit-void", "elogind", "mesa-dri", "nvidia", "xcywm", "xcyshell"];
+        "linux", "linux-mainline", "linux-lts", "runit", "runit-void", "elogind", "mesa-dri", "nvidia", "syndr", "yarro"];
     RESTART.contains(&name) || void_kernel(name) || name.starts_with("kernel-") || name.starts_with("kmod-") || name.starts_with("akmod-") || name.starts_with("nvidia-") || name.starts_with("xorg-x11-drv-nvidia")
 }
 
@@ -132,7 +132,7 @@ pub fn action(s: &Summary) -> Action {
     }
 }
 
-/// what `xcyshell-updates` writes and prints; the shell, the bar and the CLI read the same
+/// what `yarro-updates` writes and prints; the shell, the bar and the CLI read the same
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct UpdState {
     /// seconds since 1970 of the last successful check

@@ -1,0 +1,4 @@
+# Files allowed to name xcywm/xcyshell; see tools/check-old-names.
+.old-names-allow
+tools/check-old-names
+NOTICE
