@@ -59,7 +59,7 @@ pub enum Modal {
     Walls,
     /// шпаргалка по клавишам (cheat.rs)
     Cheat,
-    /// галерея компонентов (gallery.rs): `xcyshell open gallery`
+    /// галерея компонентов (gallery.rs): `yarro open gallery`
     Gallery,
     /// режимы экранов (displaymode.rs): Super+P
     Displays,
@@ -153,8 +153,8 @@ pub struct LockSurf {
 pub enum Msg {
     /// итог проверки обновлений дистрибутива (sysupd.rs)
     SysUpd(crate::sysupd::Found),
-    /// ответ xcyshell-updates (updpage.rs): что ждёт обновления, или почему не вышло спросить
-    Ups(Result<xcyshell_updates::model::UpdState, String>),
+    /// ответ yarro-updates (updpage.rs): что ждёт обновления, или почему не вышло спросить
+    Ups(Result<yarro_updates::model::UpdState, String>),
     /// what the health service found (health.rs): every five minutes and on request
     Health(Vec<crate::health::Finding>),
     /// список устройств KDE Connect (phone.rs)
@@ -208,7 +208,7 @@ pub enum Msg {
     Weather(crate::weather::Weather),
     /// свои темы (themetab.rs): список, что сделано, применена ли тема (перечитать настройки)
     Themes(Vec<crate::bundle::Card>, String, bool),
-    /// xcyshell подключён к конфигу niri или убран из него (нить кнопки во вкладке «система»)
+    /// yarro подключён к конфигу niri или убран из него (нить кнопки во вкладке «система»)
     NiriLink(crate::niricfg::Status, String),
     /// ход установки модулей из первой настройки (wizinst.rs)
     Install(crate::wizinst::Ev),
@@ -310,7 +310,7 @@ pub struct State {
     pub health: Vec<crate::health::Finding>,
     /// телефон через KDE Connect (phone.rs)
     pub phone: crate::phone::Phone,
-    /// страница «обновлений»: 0 — рабочий стол (сам xcyshell), 1 — софт (пакеты дистрибутива)
+    /// страница «обновлений»: 0 — рабочий стол (сам yarro), 1 — софт (пакеты дистрибутива)
     pub upd_page: u8,
     /// шпаргалка по клавишам: поиск и прокрутка
     pub cheat: crate::cheat::Cheat,
@@ -333,11 +333,11 @@ pub struct State {
     pub notif_open: Option<String>,
     /// «не беспокоить» на прошлой проверке (с учётом расписания): сменилось — перерисовать значки
     pub dnd_shown: bool,
-    /// дерево доступности последней отрисовки окна настроек (xcyshell_px::a11y) и выбранный клавишей Tab узел; кольцо фокуса рисует settings.rs
-    pub a11y_nodes: std::cell::RefCell<Vec<xcyshell_px::a11y::Node>>,
+    /// дерево доступности последней отрисовки окна настроек (yarro_px::a11y) и выбранный клавишей Tab узел; кольцо фокуса рисует settings.rs
+    pub a11y_nodes: std::cell::RefCell<Vec<yarro_px::a11y::Node>>,
     pub a11y_focus: Option<usize>,
     /// где кольцо фокуса нарисовано в этом кадре: расходится с рамкой узла (прокрутка) — нужен ещё кадр
-    pub a11y_ring: std::cell::Cell<Option<xcyshell_px::gfx::R>>,
+    pub a11y_ring: std::cell::Cell<Option<yarro_px::gfx::R>>,
     /// снимки настроек до каждого изменения, последний — перед самым свежим (отмена в окне настроек, Ctrl+Z); в памяти, до 40
     pub set_history: Vec<String>,
     /// доля яркости экрана (ноутбук; None — подсветки нет или ещё не менялась)
@@ -390,7 +390,7 @@ pub struct State {
     pub lock_shake: Option<Instant>,
     pub cal_month: i32,
     pub blink: bool,
-    /// кадр движения знака xcyshell (0..brand::FRAMES): идёт только там, где знак виден (tick.rs)
+    /// кадр движения знака yarro (0..brand::FRAMES): идёт только там, где знак виден (tick.rs)
     pub jelly: u8,
     pub wall: Option<std::rc::Rc<crate::gfx::Img>>,
     /// прежние обои на время перехода к новым (DH2): клетки старой картинки тают узором Байера; после перехода — None
@@ -415,11 +415,11 @@ pub struct State {
     pub game: crate::games::GameMode,
     /// что есть для игр (проверяется при открытии вкладки «игры»)
     pub game_probe: crate::gameboost::Probe,
-    /// the games of the list (xcyshell-game), read when the games page opens
+    /// the games of the list (yarro-game), read when the games page opens
     pub game_list: Vec<crate::games::GameRow>,
     /// the game whose settings are open on the page (its id) and the settings: (key, value)
     pub game_open: Option<(String, Vec<(String, String)>)>,
-    /// конфиг niri: подключён ли xcyshell (вкладка «система» открылась — tab_probe) и что вышло из кнопки
+    /// конфиг niri: подключён ли yarro (вкладка «система» открылась — tab_probe) и что вышло из кнопки
     pub niri_link: crate::niricfg::Status,
     /// первая настройка открыта (окно настроек в виде шагов) и пора ли её открыть (первый вход)
     pub welcome: Option<crate::welcome::Welcome>,
@@ -431,7 +431,7 @@ pub struct State {
     pub niri_note: String,
     pub night: crate::night::Night,
     pub caffeine: crate::caffeine::Caffeine,
-    /// модули бара из скриптов (~/.config/xcyshell/scripts)
+    /// модули бара из скриптов (~/.config/yarro/scripts)
     pub plugins: crate::plugins::Plugins,
     pub session: crate::session::Session,
     /// skwd-wall: что выбрано, его палитра, где рисует сам (skwd.rs)
@@ -480,7 +480,7 @@ pub struct State {
     pub dock_hov: std::cell::Cell<(Option<usize>, Option<usize>, Instant)>,
     pub trash_full: bool,
     pub upd: crate::update::Upd,
-    /// новая страница обновлений (updpage.rs): ответ xcyshell-updates, раскрытая группа
+    /// новая страница обновлений (updpage.rs): ответ yarro-updates, раскрытая группа
     pub ups: crate::updpage::Ups,
     /// выбор обоев: папка, клетки, миниатюры видимых строк
     pub walls: crate::walls::Walls,
@@ -527,13 +527,13 @@ pub struct App {
     pub(crate) frac_mgr: Option<frac_mgr::WpFractionalScaleManagerV1>,
     /// логический холст перед увеличением (HiDPI); большой — освобождается сразу
     pub(crate) scratch: Vec<u32>,
-    /// когда отдать ядру код, который больше не исполняется (xcyshell_px::shed_code): через 30 с после
+    /// когда отдать ядру код, который больше не исполняется (yarro_px::shed_code): через 30 с после
     /// старта и после закрытия настроек или выбора обоев (их код велик, а нужен изредка)
     pub(crate) shed_at: Option<Instant>,
-    /// когда в последний раз проверяли, жива ли служба xcyshell-agents
+    /// когда в последний раз проверяли, жива ли служба yarro-agents
     pub(crate) agents_seen: Instant,
-    /// копилка шагов колеса и тачпада (xcyshell_px::wheel)
-    pub(crate) wheel: xcyshell_px::wheel::Steps,
+    /// копилка шагов колеса и тачпада (yarro_px::wheel)
+    pub(crate) wheel: yarro_px::wheel::Steps,
     /// нить сна ждёт здесь «заперто», чтобы отпустить сон (sleep.rs)
     pub(crate) sleep_ack: Option<std::sync::mpsc::Sender<()>>,
     pub(crate) lock_state: SessionLockState,
@@ -558,7 +558,7 @@ pub struct App {
     pub set_saved: String,
     /// мост к экранному диктору (a11y.rs, feature `a11y`)
     #[cfg(feature = "a11y")]
-    pub a11y: xcyshell_px::a11y_bridge::Sync,
+    pub a11y: yarro_px::a11y_bridge::Sync,
     /// следующая запись настроек — это сама отмена: её состояние в историю не кладём
     pub(crate) set_undoing: bool,
     /// настройки на момент последней сверки с файлом: пока они те же, JSON не собирается
@@ -597,7 +597,7 @@ pub(crate) const LOCK_BASE: u32 = u32::MAX - 64;
 
 impl State {
     pub fn new(set: Settings, niri: Niri) -> State {
-        let _ = xcyshell_px::look::Look::from_json(&set.style_value(), Some(set.light));
+        let _ = yarro_px::look::Look::from_json(&set.style_value(), Some(set.light));
         State {
             t: set.theme().apply(),
             niri,
@@ -768,22 +768,22 @@ pub fn run() {
     crate::proc::note_inherited();
     // настроек ещё нет совсем (шелл поставлен пакетом, установщик не запускался): первый вход —
     // с первой настройкой, как после install.sh
-    if !xcyshell_px::paths::shell_settings().exists() && !crate::config::state_dir().join("install.json").exists() {
+    if !yarro_px::paths::shell_settings().exists() && !crate::config::state_dir().join("install.json").exists() {
         let _ = std::fs::create_dir_all(crate::config::state_dir());
         let _ = std::fs::write(crate::config::state_dir().join("first-run"), "");
     }
-    // файлы старых версий — в ~/.config/xcyshell (dirs.rs); команды читают и старые, пока шелл их не перенёс
+    // файлы старых версий — в ~/.config/yarro (dirs.rs); команды читают и старые, пока шелл их не перенёс
     crate::dirs::migrate();
     // из TTY или по ssh: понятная строка вместо паники
     // No compositor to run in (a TTY, ssh, or a logout that left the socket FILE behind with nobody listening) is not a crash: the shell
     // ends cleanly, so niri's start loop stops and nothing is recorded that would later start the next session in safe mode.
     let Ok(conn) = Connection::connect_to_env() else {
-        eprintln!("xcyshelld: no Wayland display (start it inside niri, or set WAYLAND_DISPLAY)");
+        eprintln!("yarrod: no Wayland display (start it inside niri, or set WAYLAND_DISPLAY)");
         std::process::exit(0);
     };
     // the compositor can also go away between the connection and the first answer
     let Ok((globals, mut queue)) = registry_queue_init::<App>(&conn) else {
-        eprintln!("xcyshelld: the compositor went away");
+        eprintln!("yarrod: the compositor went away");
         std::process::exit(0);
     };
     let qh = queue.handle();
@@ -811,9 +811,9 @@ pub fn run() {
 
     let set = Settings::load();
     crate::i18n::set(&set.lang);
-    xcyshell_px::rtl::set_digits(set.arabic_digits);
-    xcyshell_px::time::set_hour12(set.clock12);
-    xcyshell_px::gfx::set_vector_icons(set.vector_icons());
+    yarro_px::rtl::set_digits(set.arabic_digits);
+    yarro_px::time::set_hour12(set.clock12);
+    yarro_px::gfx::set_vector_icons(set.vector_icons());
     let iset = icon_set(&set.icon_theme);
     let mut icons = Icons::new(&iset);
     icons.set_style(set.theme().icon_ramp(), set.icon_pixel, set.icon_tint);
@@ -906,8 +906,8 @@ pub fn run() {
     // только есть экран; закрытие снимает метку)
     app.st.welcome_due = crate::config::state_dir().join("first-run").exists();
     // окна паролей, показ экрана и автоподключение — отдельная служба; второй экземпляр выйдет сам
-    if crate::proc::have("xcyshell-agents") {
-        App::spawn(&["xcyshell-agents".to_string()]);
+    if crate::proc::have("yarro-agents") {
+        App::spawn(&["yarro-agents".to_string()]);
     }
     crate::profile::refresh(None, tx.clone());
     audio::spawn(tx.clone());
@@ -941,8 +941,8 @@ pub fn run() {
     // how long the shell took from its first line to a loop that serves the screen; kept for the problem report and the soak script
     if let Some(t) = crate::STARTED.get() {
         let ms = t.elapsed().as_millis();
-        eprintln!("xcyshelld: ready in {ms} ms");
-        let d = xcyshell_px::paths::cache_dir().join("xcyshell");
+        eprintln!("yarrod: ready in {ms} ms");
+        let d = yarro_px::paths::cache_dir().join("yarro");
         let _ = std::fs::create_dir_all(&d);
         let _ = std::fs::write(d.join("startup-ms"), ms.to_string());
     }
@@ -982,7 +982,7 @@ pub fn run() {
     if crate::lock::was_locked() {
         app.lock_now();
     } else {
-        // метки нет или она от прошлого niri (шелл упал под замком, потом новый вход): xcyshell-agents не должен
+        // метки нет или она от прошлого niri (шелл упал под замком, потом новый вход): yarro-agents не должен
         // считать этот сеанс запертым
         crate::lock::flag(false);
     }
@@ -1002,7 +1002,7 @@ pub fn run() {
         use std::os::unix::process::CommandExt;
         let args: Vec<String> = std::env::args().skip(1).collect();
         drop(app);
-        let e = std::process::Command::new(xcyshell_px::paths::self_exe()).args(args).exec();
+        let e = std::process::Command::new(yarro_px::paths::self_exe()).args(args).exec();
         eprintln!("restart: {e}");
         std::process::exit(1);
     }
@@ -1194,7 +1194,7 @@ impl App {
         }
         for n in names {
             if self.find_on(&SKind::Wall, &n).is_none() && !self.skwd_draws(&n) {
-                let id = self.mk(SKind::Wall, &n, Layer::Background, "xcyshell-wall", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
+                let id = self.mk(SKind::Wall, &n, Layer::Background, "yarro-wall", Anchor::all(), (0, 0), (0, 0, 0, 0), -1, KeyboardInteractivity::None);
                 // мышь сквозь обои: щёлкать на них нечего, а вход и выход курсора перерисовывали
                 // бы всю картинку
                 if let Some(s) = self.surfs.get_mut(&id) {

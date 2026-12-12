@@ -1,6 +1,6 @@
-// xcyshell: written by xcyshelld from its copy at every start. xcyshell's niri look: input, layout,
-// animations, window rules, environment. ~/.config/xcyshell/niri/xcyshell.kdl includes it while settings →
-// system → niri → «xcyshell's niri look» is on (niriLook); your config.kdl is read after it and wins.
+// yarro: written by yarrod from its copy at every start. yarro's niri look: input, layout,
+// animations, window rules, environment. ~/.config/yarro/niri/yarro.kdl includes it while settings →
+// system → niri → «yarro's niri look» is on (niriLook); your config.kdl is read after it and wins.
 
 // ─── input ─────────────────────────────────────────────────────────────────
 input {
@@ -184,7 +184,7 @@ window-rule {
 
 // the wallpaper stays behind the overview (Mod+Tab), like a real desktop
 layer-rule {
-    match namespace="^xcyshell-wall$"
+    match namespace="^yarro-wall$"
     place-within-backdrop true
 }
 // notifications are hidden from screen capture by a rule in rules.kdl
@@ -213,7 +213,7 @@ environment {
 }
 
 cursor {
-    // the pixel cursor in the palette comes from cursor.kdl (xcyshelld recolor); this is the fallback
+    // the pixel cursor in the palette comes from cursor.kdl (yarrod recolor); this is the fallback
     xcursor-theme "Adwaita"
     xcursor-size 24
     hide-when-typing

@@ -10,7 +10,8 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-const PAIRS: [&str; 7] = ["README.md", "CHANGELOG.md", "SCOPE.md", "docs/CONFIG.md", "docs/SECURITY.md", "docs/PACKAGING.md", "docs/DEFAULTS.md"];
+// README.md and SCOPE.md are English-only since the fork (their .ru.md twins were dropped in 58eae74)
+const PAIRS: [&str; 5] = ["CHANGELOG.md", "docs/CONFIG.md", "docs/SECURITY.md", "docs/PACKAGING.md", "docs/DEFAULTS.md"];
 
 macro_rules! re {
     ($n:ident, $p:expr) => {
@@ -18,7 +19,7 @@ macro_rules! re {
     };
 }
 // заголовки-имена: одинаковы на обоих языках
-re!(SAME, r"^(\d+\.\d+\.\d+|[\w.]*[.\-][\w.\-]*|xcyshell|xcyshell|Nix)$");
+re!(SAME, r"^(\d+\.\d+\.\d+|[\w.]*[.\-][\w.\-]*|yarro|yarro|Nix)$");
 re!(CYR, "[а-яёА-ЯЁ]");
 re!(ITEM, r"^\s*([-*]|\d+\.) ");
 re!(HEADING, r"^(#{1,6}) (.*)");
@@ -457,7 +458,7 @@ pub fn run(args: &[String]) -> i32 {
     0
 }
 
-/// `xcyshell-dev changelog ВЕРСИЯ`: «Unreleased» («Не выпущено») становится выпуском в обоих файлах. Ничего не
+/// `yarro-dev changelog ВЕРСИЯ`: «Unreleased» («Не выпущено») становится выпуском в обоих файлах. Ничего не
 /// меняется, пока в обоих нет строк: заметки пишутся по ходу, на двух языках
 pub fn changelog(args: &[String]) -> i32 {
     let Some(ver) = args.first() else { return 2 };

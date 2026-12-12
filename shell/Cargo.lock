@@ -1678,102 +1678,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "163b33ed8786455e2fa5d72f554057ce3f3182425434f756cd39c99839d88e23"
 
 [[package]]
-name = "xcyshell-agents"
-version = "3.4.3"
-dependencies = [
- "async-channel",
- "blocking",
- "calloop",
- "calloop-wayland-source",
- "image",
- "libc",
- "serde",
- "serde_json",
- "smithay-client-toolkit",
- "wayland-client",
- "wayland-protocols",
- "xcyshell-px",
- "zbus",
-]
-
-[[package]]
-name = "xcyshell-dev"
-version = "3.4.3"
-dependencies = [
- "ab_glyph",
- "image",
- "regex",
- "serde_json",
-]
-
-[[package]]
-name = "xcyshell-game"
-version = "3.4.3"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "xcyshell-gpu",
- "xcyshell-px",
-]
-
-[[package]]
-name = "xcyshell-gpu"
-version = "3.4.3"
-dependencies = [
- "serde_json",
- "xcyshell-px",
-]
-
-[[package]]
-name = "xcyshell-px"
-version = "3.3.1"
-dependencies = [
- "ab_glyph",
- "accesskit",
- "accesskit_unix",
- "image",
- "jpeg-decoder",
- "libc",
- "proptest",
- "resvg",
- "serde",
- "serde_json",
- "unicode-bidi",
-]
-
-[[package]]
-name = "xcyshell-updates"
-version = "3.4.3"
-dependencies = [
- "serde",
- "serde_json",
- "zbus",
-]
-
-[[package]]
-name = "xcyshelld"
-version = "3.4.3"
-dependencies = [
- "blocking",
- "calloop",
- "calloop-wayland-source",
- "image",
- "libc",
- "miniz_oxide 0.8.9",
- "proptest",
- "serde",
- "serde_json",
- "smithay-client-toolkit",
- "wayland-client",
- "wayland-protocols",
- "xcyshell-gpu",
- "xcyshell-px",
- "xcyshell-updates",
- "zbus",
-]
-
-[[package]]
 name = "xkbcommon"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1798,6 +1702,102 @@ name = "xmlwriter"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
+
+[[package]]
+name = "yarro-agents"
+version = "3.4.3"
+dependencies = [
+ "async-channel",
+ "blocking",
+ "calloop",
+ "calloop-wayland-source",
+ "image",
+ "libc",
+ "serde",
+ "serde_json",
+ "smithay-client-toolkit",
+ "wayland-client",
+ "wayland-protocols",
+ "yarro-px",
+ "zbus",
+]
+
+[[package]]
+name = "yarro-dev"
+version = "3.4.3"
+dependencies = [
+ "ab_glyph",
+ "image",
+ "regex",
+ "serde_json",
+]
+
+[[package]]
+name = "yarro-game"
+version = "3.4.3"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "yarro-gpu",
+ "yarro-px",
+]
+
+[[package]]
+name = "yarro-gpu"
+version = "3.4.3"
+dependencies = [
+ "serde_json",
+ "yarro-px",
+]
+
+[[package]]
+name = "yarro-px"
+version = "3.3.1"
+dependencies = [
+ "ab_glyph",
+ "accesskit",
+ "accesskit_unix",
+ "image",
+ "jpeg-decoder",
+ "libc",
+ "proptest",
+ "resvg",
+ "serde",
+ "serde_json",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "yarro-updates"
+version = "3.4.3"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zbus",
+]
+
+[[package]]
+name = "yarrod"
+version = "3.4.3"
+dependencies = [
+ "blocking",
+ "calloop",
+ "calloop-wayland-source",
+ "image",
+ "libc",
+ "miniz_oxide 0.8.9",
+ "proptest",
+ "serde",
+ "serde_json",
+ "smithay-client-toolkit",
+ "wayland-client",
+ "wayland-protocols",
+ "yarro-gpu",
+ "yarro-px",
+ "yarro-updates",
+ "zbus",
+]
 
 [[package]]
 name = "zbus"

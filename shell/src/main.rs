@@ -1,11 +1,11 @@
-// XCYSHELL // шелл для niri на Rust: бар, лаунчер, буфер, питание, настройки, уведомления,
+// YARRO // шелл для niri на Rust: бар, лаунчер, буфер, питание, настройки, уведомления,
 // трей, всплывашки (календарь, звук, сеть, bluetooth, система), виджеты рабочего стола,
 // заголовки окон в режиме «стол», блокировка. Рисует сам, пикселями, в shm — без тулкитов.
 //
-//   xcyshelld                запустить (так зовёт niri)
-//   xcyshell <команда>            то же, что xcyshelld <команда>: справка — `xcyshell help` (cmd.rs)
+//   yarrod                запустить (так зовёт niri)
+//   yarro <команда>            то же, что yarrod <команда>: справка — `yarro help` (cmd.rs)
 
-pub use xcyshell_px::{font, gfx, icons, theme};
+pub use yarro_px::{font, gfx, icons, theme};
 
 mod a11y;
 mod initsys;
@@ -152,13 +152,13 @@ mod widgets;
 mod wizinst;
 mod wizpages;
 
-/// версия для надписи, которую видно на снимках: в прогонах со снимками (XCYSHELL_FROZEN_NOW — замороженные часы) постоянная, иначе каждый выпуск
+/// версия для надписи, которую видно на снимках: в прогонах со снимками (YARRO_FROZEN_NOW — замороженные часы) постоянная, иначе каждый выпуск
 /// менял бы картинку «о системе» и сравнение снимков падало бы на самом выпуске
 pub fn version_for_pictures() -> &'static str {
-    if std::env::var_os("XCYSHELL_FROZEN_NOW").is_some() { "x.y.z" } else { env!("CARGO_PKG_VERSION") }
+    if std::env::var_os("YARRO_FROZEN_NOW").is_some() { "x.y.z" } else { env!("CARGO_PKG_VERSION") }
 }
 
-/// переменные, которые прежний xcyshell положил в сеанс и которые ломают старые программы (SDL2 старых игр не понимает список
+/// переменные, которые прежний yarro положил в сеанс и которые ломают старые программы (SDL2 старых игр не понимает список
 /// драйверов «wayland,x11»): только если значение ровно наше прежнее, чужое не трогаем
 fn legacy_env_to_remove(get: impl Fn(&str) -> Option<String>) -> Vec<&'static str> {
     [("SDL_VIDEODRIVER", "wayland,x11")].into_iter().filter(|(k, v)| get(k).as_deref() == Some(*v)).map(|(k, _)| k).collect()
@@ -174,7 +174,7 @@ fn main() {
         // SAFETY: первая строка main, потоков ещё нет
         unsafe { std::env::remove_var(k) };
     }
-    xcyshell_px::paths::migrate_legacy();
+    yarro_px::paths::migrate_legacy();
     // sudo спрашивает пароль для установки модулей из первой настройки (wizinst.rs)
     if wizinst::askpass() {
         return;
@@ -188,9 +188,9 @@ fn main() {
         libc::mallopt(libc::M_ARENA_MAX, 2);
     }
     let args: Vec<String> = std::env::args().collect();
-    // `xcyshell` (ссылка на этот бинарь) без команды — справка; `xcyshelld` без команды — шелл
+    // `yarro` (ссылка на этот бинарь) без команды — справка; `yarrod` без команды — шелл
     let me = args.first().map(|a| a.rsplit('/').next().unwrap_or(a).to_string()).unwrap_or_default();
-    if args.len() == 1 && me != "xcyshell" && me != "xcyshell" {
+    if args.len() == 1 && me != "yarro" && me != "yarro" {
         crashlog::start(); // only the running shell: a command line that panics is not the desktop crashing
         app::run();
         return;

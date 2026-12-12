@@ -1,11 +1,11 @@
 // Доступность окон шелла: обход клавишей Tab с кольцом фокуса и дерево для экранного диктора.
-// Модель (роль, имя, значение, рамка) собирают помощники Ui (xcyshell_px::a11y); здесь — клавиши, нажатие выбранного и (за флагом `a11y`)
+// Модель (роль, имя, значение, рамка) собирают помощники Ui (yarro_px::a11y); здесь — клавиши, нажатие выбранного и (за флагом `a11y`)
 // отдача дерева через AccessKit по AT-SPI. Сейчас охвачено окно настроек: самое большое; остальное — по тому же образцу.
 
 use crate::app::{App, SKind};
 use crate::ui::Act;
-use xcyshell_px::a11y::{self, Role};
-use xcyshell_px::gfx::R;
+use yarro_px::a11y::{self, Role};
+use yarro_px::gfx::R;
 use smithay_client_toolkit::seat::keyboard::{KeyEvent, Keysym};
 
 /// собрана ли поддержка экранного диктора (cargo feature `a11y`)
@@ -69,7 +69,7 @@ impl App {
         let sw = crate::settings::SIDE_W;
         let body = crate::settings::body_rect(w, h, sw);
         // боковой список прокручивается своим колесом; в зеркальной раскладке он справа, и слева направо рамка считается отражённой
-        let lx = if xcyshell_px::i18n::rtl() { w - n.rect.right() } else { n.rect.x };
+        let lx = if yarro_px::i18n::rtl() { w - n.rect.right() } else { n.rect.x };
         if lx < body.x - 8 {
             return;
         }

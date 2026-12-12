@@ -1,18 +1,18 @@
 [package]
-name = "xcyshell-updates"
+name = "yarro-updates"
 version = "3.4.3"
 edition = "2021"
 description = "One model of every update (the desktop, apps, the system, firmware) and its PackageKit, Flatpak and fwupd readers (plan UPD)"
 license = "MIT"
-repository = "https://github.com/xcyOS/xcyshell"
+repository = "https://github.com/xcyOS/yarro"
 publish = false
 
 [lib]
-name = "xcyshell_updates"
+name = "yarro_updates"
 path = "src/lib.rs"
 
 [[bin]]
-name = "xcyshell-updates"
+name = "yarro-updates"
 path = "src/main.rs"
 
 [dependencies]

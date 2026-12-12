@@ -1,6 +1,6 @@
 // Знак дистрибутива для fastfetch: настоящий значок системы (LOGO= из os-release: fedora-logo-icon, archlinux-logo…),
-// сведённый до крупных пикселей и перекрашенный в палитру шелла — как и знак xcyshell, с тем же «пиксельным» видом.
-// Ничего не рисуется от руки и не качается: берётся то, что дистрибутив положил в систему; нет значка — знак xcyshell.
+// сведённый до крупных пикселей и перекрашенный в палитру шелла — как и знак yarro, с тем же «пиксельным» видом.
+// Ничего не рисуется от руки и не качается: берётся то, что дистрибутив положил в систему; нет значка — знак yarro.
 
 use crate::recolor_math::{rgb, P};
 use image::{ImageFormat, Rgba, RgbaImage};
@@ -45,7 +45,7 @@ pub fn find_icon(name: &str, roots: &[PathBuf]) -> Option<PathBuf> {
 pub fn load(path: &Path) -> Option<RgbaImage> {
     let data = std::fs::read(path).ok()?;
     if path.extension().is_some_and(|e| e == "svg") {
-        let img = xcyshell_px::icons::svg(&data, 256)?;
+        let img = yarro_px::icons::svg(&data, 256)?;
         let mut out = RgbaImage::new(img.w as u32, img.h as u32);
         for (i, px) in img.px.iter().enumerate() {
             // из предумноженного ARGB — в обычный RGBA
@@ -175,12 +175,12 @@ pub fn text(c: &Cells, p: &P) -> String {
     rows.join("\n") + "\n"
 }
 
-/// значок этой системы: найти и свести; None — значка нет (тогда знак xcyshell)
+/// значок этой системы: найти и свести; None — значка нет (тогда знак yarro)
 pub fn current(n: i32) -> Option<Cells> {
     let osr = std::fs::read_to_string("/etc/os-release").or_else(|_| std::fs::read_to_string("/usr/lib/os-release")).ok()?;
     let name = logo_name(&osr)?;
-    let mut roots: Vec<PathBuf> = xcyshell_px::paths::data_dirs();
-    roots.insert(0, xcyshell_px::paths::data_dir());
+    let mut roots: Vec<PathBuf> = yarro_px::paths::data_dirs();
+    roots.insert(0, yarro_px::paths::data_dir());
     let img = load(&find_icon(&name, &roots)?)?;
     let c = cells(&img, n);
     // значок, от которого осталась пара клеток, — не значок
@@ -230,7 +230,7 @@ mod tests {
 
     #[test]
     fn the_icon_is_found_by_size_and_a_vector_wins() {
-        let d = xcyshell_px::paths::private_tmp("distro-logo").unwrap();
+        let d = yarro_px::paths::private_tmp("distro-logo").unwrap();
         for s in ["48x48", "256x256"] {
             let dir = d.join(format!("icons/hicolor/{s}/apps"));
             std::fs::create_dir_all(&dir).unwrap();

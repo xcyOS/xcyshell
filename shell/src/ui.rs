@@ -1,10 +1,10 @@
-// Действия панелей шелла. Сам немедленный UI (кнопки, поля, зоны) — общий, в xcyshell-px:
+// Действия панелей шелла. Сам немедленный UI (кнопки, поля, зоны) — общий, в yarro-px:
 // им же рисуют файловый менеджер и диалоги.
 
-pub use xcyshell_px::ui::{Cur, Field, Tone};
+pub use yarro_px::ui::{Cur, Field, Tone};
 
-pub type Ui<'a, 'b> = xcyshell_px::ui::Ui<'a, 'b, Act>;
-pub type Zone = xcyshell_px::ui::Zone<Act>;
+pub type Ui<'a, 'b> = yarro_px::ui::Ui<'a, 'b, Act>;
+pub type Zone = yarro_px::ui::Zone<Act>;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Act {
@@ -277,7 +277,7 @@ impl Act {
     }
 }
 
-impl xcyshell_px::ui::Action for Act {
+impl yarro_px::ui::Action for Act {
     fn block() -> Self {
         Act::Block
     }

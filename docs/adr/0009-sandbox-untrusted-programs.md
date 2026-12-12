@@ -1,9 +1,9 @@
-# 0009 Programs xcyshell did not verify run sandboxed
+# 0009 Programs yarro did not verify run sandboxed
 Status: accepted (not built yet: planned with the game layer, P2, and script widgets, P7)
 Date: 2026-11-30
 
 ## Context
-Installers of games from unknown sites, script widgets and downloaded themes are code or data xcyshell did not write and cannot vouch for.
+Installers of games from unknown sites, script widgets and downloaded themes are code or data yarro did not write and cannot vouch for.
 The vision says nothing leaves the machine unasked and nothing is installed without the person's decision.
 
 ## Decision

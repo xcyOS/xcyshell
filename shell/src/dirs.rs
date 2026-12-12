@@ -1,23 +1,23 @@
-// Где xcyshell держит своё в домашней папке: всё в ~/.config/xcyshell, как у других шеллов.
-//   shell.json                     настройки шелла (до 3.0 — ~/.config/xcyshelld.json)
+// Где yarro держит своё в домашней папке: всё в ~/.config/yarro, как у других шеллов.
+//   shell.json                     настройки шелла (до 3.0 — ~/.config/yarrod.json)
 //   style.json, style.<модуль>.json   вид модулей; files.json, shot.json, agents.json — их настройки
 //   scripts/                       модули бара и виджеты из скриптов (до 3.0 — modules/)
 //   themes/, templates/            свои темы и шаблоны перекраски
-//   niri/                          часть xcyshell в конфиге niri (niricfg.rs)
+//   niri/                          часть yarro в конфиге niri (niricfg.rs)
 // `migrate` переносит файлы старых версий; зовётся при каждом запуске, без старых файлов — пара stat.
 
 use std::path::{Path, PathBuf};
-pub use xcyshell_px::paths::xcyshell_dir;
+pub use yarro_px::paths::yarro_dir;
 
 pub fn niri_dir() -> PathBuf {
-    xcyshell_dir().join("niri")
+    yarro_dir().join("niri")
 }
 
 pub fn scripts_dir() -> PathBuf {
-    xcyshell_dir().join("scripts")
+    yarro_dir().join("scripts")
 }
 
-/// файлы niri до 3.0 (рядом с config.kdl) → их имена в ~/.config/xcyshell/niri
+/// файлы niri до 3.0 (рядом с config.kdl) → их имена в ~/.config/yarro/niri
 // файлы niri, которые писала версия до 3.0 под прежним именем (yami): что куда переезжает
 pub const OLD_NIRI: [(&str, &str); 5] = [("yami-binds.kdl", "binds.kdl"), ("yami-fx.kdl", "rules.kdl"), ("yami-colors.kdl", "colors.kdl"), ("yami-cursor.kdl", "cursor.kdl"), ("yami-outputs.kdl", "outputs.kdl")];
 
@@ -31,14 +31,14 @@ fn mv(from: &Path, to: &Path) {
 }
 
 pub fn migrate() {
-    let cfg = xcyshell_px::paths::config_dir();
-    let y = xcyshell_dir();
+    let cfg = yarro_px::paths::config_dir();
+    let y = yarro_dir();
     mv(&cfg.join("yami-shell.json"), &y.join("shell.json"));
     mv(&y.join("modules"), &scripts_dir());
-    // сборка темы SDDM: экран входа — xcy-login с 2.6 (xcyshell-cursor не трогать: это рабочая папка
+    // сборка темы SDDM: экран входа — xcy-login с 2.6 (yarro-cursor не трогать: это рабочая папка
     // установщика, installer/login.sh)
-    let _ = std::fs::remove_dir_all(xcyshell_px::paths::cache_dir().join("xcyshell/sddm-xcyshell"));
-    let _ = std::fs::remove_dir_all(xcyshell_px::paths::cache_dir().join("xcyshell/sddm-yami"));
+    let _ = std::fs::remove_dir_all(yarro_px::paths::cache_dir().join("yarro/sddm-yarro"));
+    let _ = std::fs::remove_dir_all(yarro_px::paths::cache_dir().join("yarro/sddm-yami"));
     crate::niricfg::migrate_renamed(&cfg.join("niri"));
     let n = cfg.join("niri");
     if !OLD_NIRI.iter().any(|(o, _)| n.join(o).exists()) && !n.join("yami-local.kdl").exists() && !n.join(".yami").exists() {
@@ -51,7 +51,7 @@ pub fn migrate() {
         // новый уже был: старый не нужен, шелл перепишет новый сам
         let _ = std::fs::remove_file(n.join(old));
     }
-    crate::niricfg::write_xcyshell(&set);
+    crate::niricfg::write_yarro(&set);
     crate::niricfg::migrate_old_config(&n);
     let _ = std::fs::remove_file(n.join("yami-local.kdl"));
     let _ = std::fs::remove_file(n.join(".yami"));
@@ -61,8 +61,8 @@ pub fn migrate() {
 /// возвращение на новую версию найдёт всё на месте
 pub fn back_to_old() {
     // версии до переименования искали всё в ~/.config/yami: копия настроек туда
-    let cfg = xcyshell_px::paths::config_dir();
-    let (y, old) = (xcyshell_dir(), cfg.join("yami"));
+    let cfg = yarro_px::paths::config_dir();
+    let (y, old) = (yarro_dir(), cfg.join("yami"));
     let _ = std::fs::create_dir_all(&old);
     for f in ["shell.json", "files.json", "style.json", "agents.json", "shot.json"] {
         if y.join(f).exists() && !old.join(f).exists() {

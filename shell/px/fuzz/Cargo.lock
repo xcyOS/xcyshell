@@ -270,7 +270,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "xcyshell-px"
+name = "yarro-px"
 version = "3.3.0"
 dependencies = [
  "ab_glyph",
@@ -283,11 +283,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "xcyshell-px-fuzz"
+name = "yarro-px-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
- "xcyshell-px",
+ "yarro-px",
  "serde_json",
 ]
 

@@ -1,12 +1,12 @@
-// xcyshell-agents — службы рабочего стола одним фоновым процессом: окно пароля polkit и зашифрованных
+// yarro-agents — службы рабочего стола одним фоновым процессом: окно пароля polkit и зашифрованных
 // дисков, окно «что показать» и бэкенд показа экрана, автоподключение флешек и телефонов. Каждая
-// часть выключается отдельно (agents.json). От шелла xcyshell не зависит. Показ экрана нужен niri.
+// часть выключается отдельно (agents.json). От шелла yarro не зависит. Показ экрана нужен niri.
 //
-//   xcyshell-agents                         запустить (второй экземпляр сразу выходит)
-//   xcyshell-agents status                  что включено и кто сейчас делает работу
-//   xcyshell-agents enable|disable ЧАСТЬ    polkit screencast automount automount-open
-//   xcyshell-agents --reload                перечитать настройки и перейти на новый бинарь
-//   xcyshell-agents shot [-o ПАПКА]         окна в PNG без Wayland
+//   yarro-agents                         запустить (второй экземпляр сразу выходит)
+//   yarro-agents status                  что включено и кто сейчас делает работу
+//   yarro-agents enable|disable ЧАСТЬ    polkit screencast automount automount-open
+//   yarro-agents --reload                перечитать настройки и перейти на новый бинарь
+//   yarro-agents shot [-o ПАПКА]         окна в PNG без Wayland
 
 mod setup;
 mod app;
@@ -20,25 +20,25 @@ mod screen;
 mod screencast;
 
 use std::path::PathBuf;
-use xcyshell_px::{font, gfx, icons, look, paths};
+use yarro_px::{font, gfx, icons, look, paths};
 
-const HELP: &str = "xcyshell-agents                       run (a second instance exits)
-xcyshell-agents status                what is on, who does the job now
-xcyshell-agents enable|disable PART   polkit screencast automount automount-open
-xcyshell-agents --reload              reread the settings, move to a new binary
-xcyshell-agents install|uninstall|deps
-xcyshell-agents shot [-o DIR] [--lang en]
+const HELP: &str = "yarro-agents                       run (a second instance exits)
+yarro-agents status                what is on, who does the job now
+yarro-agents enable|disable PART   polkit screencast automount automount-open
+yarro-agents --reload              reread the settings, move to a new binary
+yarro-agents install|uninstall|deps
+yarro-agents shot [-o DIR] [--lang en]
 
-settings: ~/.config/xcyshell/agents.json, look: ~/.config/xcyshell/style.json and style.agents.json";
+settings: ~/.config/yarro/agents.json, look: ~/.config/yarro/style.json and style.agents.json";
 
 fn main() {
-    xcyshell_px::paths::migrate_legacy();
+    yarro_px::paths::migrate_legacy();
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if let Some(c) = xcyshell_px::install::dispatch(&setup::SPEC, &args) {
+    if let Some(c) = yarro_px::install::dispatch(&setup::SPEC, &args) {
         std::process::exit(c);
     }
     match args.first().map(String::as_str) {
-        Some("--version") => return println!("xcyshell-agents {}", env!("CARGO_PKG_VERSION")),
+        Some("--version") => return println!("yarro-agents {}", env!("CARGO_PKG_VERSION")),
         Some("-h") | Some("--help") => return println!("{HELP}"),
         Some("--reload") => std::process::exit(reload::signal()),
         Some("status") => std::process::exit(status()),
@@ -46,7 +46,7 @@ fn main() {
         Some(w @ ("enable" | "disable")) => std::process::exit(switch(w == "enable", args.get(1).map(String::as_str))),
         None => {}
         Some(other) => {
-            eprintln!("xcyshell-agents: unknown command: {other}\n{HELP}");
+            eprintln!("yarro-agents: unknown command: {other}\n{HELP}");
             std::process::exit(2);
         }
     }
@@ -61,7 +61,7 @@ fn main() {
 fn switch(on: bool, part: Option<&str>) -> i32 {
     let mut c = cfg::Cfg::load();
     let Some(slot) = part.and_then(|p| c.slot(p)) else {
-        eprintln!("xcyshell-agents: polkit, screencast, automount or automount-open");
+        eprintln!("yarro-agents: polkit, screencast, automount or automount-open");
         return 2;
     };
     *slot = on;
@@ -81,7 +81,7 @@ fn status() -> i32 {
     let c = cfg::Cfg::load();
     let line = |name: &str, on: bool, who: String| println!("{name:<12} {:<4} {who}", if on { "on" } else { "off" });
     let running = reload::running_pid();
-    let me = if running.is_some() { "xcyshell-agents is running" } else { "xcyshell-agents is not running" };
+    let me = if running.is_some() { "yarro-agents is running" } else { "yarro-agents is not running" };
     line("polkit", c.polkit, me.into());
     let portal = zbus::blocking::Connection::session().ok().and_then(|b| owner(&b, screencast::NAME));
     line("screencast", c.screencast, portal.map_or("no portal backend on the bus".to_string(), |o| format!("portal backend {o}")));
@@ -108,7 +108,7 @@ fn shot(args: &[String]) -> i32 {
         look.lang = lang.clone();
     }
     i18n::set(&look.lang);
-    i18n::audit(!matches!(xcyshell_px::i18n::normalize(&lang), "" | "ru"));
+    i18n::audit(!matches!(yarro_px::i18n::normalize(&lang), "" | "ru"));
     let _ = std::fs::create_dir_all(&out);
     let mut fonts = font::Fonts::with(look.font("agents"));
     let mut ic = icons::Icons::new("");
@@ -118,7 +118,7 @@ fn shot(args: &[String]) -> i32 {
     for name in ["auth", "pick"] {
         let (w, h) = if name == "auth" { polkit::SIZE } else { screen::size(&pick) };
         let mut buf = vec![0u32; (w * h) as usize];
-        let mut ui = xcyshell_px::ui::Ui { cv: gfx::Canvas::new(&mut buf, w, h), f: &mut fonts, ic: &mut ic, t: look.theme, zones: vec![], ptr: None, down: false, anim: false, blink: false, tr: i18n::tr };
+        let mut ui = yarro_px::ui::Ui { cv: gfx::Canvas::new(&mut buf, w, h), f: &mut fonts, ic: &mut ic, t: look.theme, zones: vec![], ptr: None, down: false, anim: false, blink: false, tr: i18n::tr };
         if name == "auth" {
             polkit::draw(&mut ui, &reqs, w, h);
         } else {

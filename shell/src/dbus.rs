@@ -195,7 +195,7 @@ impl Notif {
         ["actions", "body", "body-markup", "icon-static", "persistence", "inline-reply"].iter().map(|s| s.to_string()).collect()
     }
     fn get_server_information(&self) -> (String, String, String, String) {
-        ("xcyshelld".into(), "XCYSHELL".into(), env!("CARGO_PKG_VERSION").into(), "1.2".into())
+        ("yarrod".into(), "YARRO".into(), env!("CARGO_PKG_VERSION").into(), "1.2".into())
     }
 }
 
@@ -736,7 +736,7 @@ mod bus_tests {
             assert!(caps.iter().any(|x| x == need), "capability {need} missing in {caps:?}");
         }
         let (name, _vendor, _ver, spec): (String, String, String, String) = call(&c, "GetServerInformation", &()).body().deserialize().unwrap();
-        assert_eq!((name.as_str(), spec.as_str()), ("xcyshelld", "1.2"));
+        assert_eq!((name.as_str(), spec.as_str()), ("yarrod", "1.2"));
         let hints: HashMap<&str, zbus::zvariant::Value> = HashMap::new();
         let notify = |app: &str, replaces: u32, summary: &str, body: &str, actions: Vec<&str>, hints: &HashMap<&str, zbus::zvariant::Value>, timeout: i32| -> u32 {
             call(&c, "Notify", &(app, replaces, "", summary, body, actions, hints, timeout)).body().deserialize().unwrap()

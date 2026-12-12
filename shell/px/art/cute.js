@@ -1,4 +1,4 @@
-// xcyshell's mark from the cute jellyfish picture the user supplied («Cute Neon Jellyfish in Space.png»): the jellyfish is cut out
+// yarro's mark from the cute jellyfish picture the user supplied («Cute Neon Jellyfish in Space.png»): the jellyfish is cut out
 // (cute-cut.png), quantized to a flat palette at full size, then reduced per size with the most common colour in each cell,
 // so the eyes and the smile survive. node cute.js → cute-16/32/64.png, cute-sheet.png, cute-anim.gif
 const P = require(process.env.HOME + "/.claude/skills/codixel/core/pixel.js");

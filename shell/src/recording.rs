@@ -1,10 +1,10 @@
 // Запись экрана, которую начал `xcy-shot record` (его wf-recorder): шелл только смотрит, идёт ли она, показывает красную точку в баре
-// (privacy.rs) и останавливает запись при блокировке. Состояние — файл $XDG_RUNTIME_DIR/xcyshell-record.pid «pid путь»; проверка — раз в тик.
+// (privacy.rs) и останавливает запись при блокировке. Состояние — файл $XDG_RUNTIME_DIR/yarro-record.pid «pid путь»; проверка — раз в тик.
 
 use std::path::PathBuf;
 
 fn state_file() -> PathBuf {
-    PathBuf::from(std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| "/tmp".into())).join("xcyshell-record.pid")
+    PathBuf::from(std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| "/tmp".into())).join("yarro-record.pid")
 }
 
 /// файл идущей записи, если она идёт (процесс жив)

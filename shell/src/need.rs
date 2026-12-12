@@ -1,8 +1,8 @@
 // Пакеты, которых не хватает выбранным частям установки (ночной свет, текст со скриншота,
 // GameMode…). Установщик (installer/packages.sh, do_need_pkgs) пишет
-// ~/.local/state/xcyshell/packages-needed: «pm pacman» и «pkgs a b c» — только то, что есть в
+// ~/.local/state/yarro/packages-needed: «pm pacman» и «pkgs a b c» — только то, что есть в
 // репозиториях и не стоит; «login ПУТЬ» — экран входа (install-system.sh модуля xcy-login, из которого
-// шло обновление): нового нет или он старее сборки. Обновление идёт без sudo и само их не поставит: `xcyshell update need`
+// шло обновление): нового нет или он старее сборки. Обновление идёт без sudo и само их не поставит: `yarro update need`
 // печатает одну команду, `--run` выполняет её здесь же, вкладка «обновления» открывает её в
 // терминале (пароль sudo спрашивает там). Команду собирает шелл по своей таблице: из файла
 // берутся только имена пакетов, и только безопасные.
@@ -89,7 +89,7 @@ impl Need {
         }
         parts.join(" && ")
     }
-    /// что не поставлено, одной строкой — xcyshell doctor и `xcyshell update need`
+    /// что не поставлено, одной строкой — yarro doctor и `yarro update need`
     pub fn what(&self) -> String {
         self.items().join("  ·  ")
     }
@@ -100,7 +100,7 @@ impl Need {
             v.push(crate::tf!("не хватает пакетов: {}", "missing packages: {}", "pacotes ausentes: {}", self.pkgs.join(" ")));
         }
         if self.login.is_some() {
-            v.push(if std::path::Path::new("/usr/share/sddm/themes/xcyshell").exists() {
+            v.push(if std::path::Path::new("/usr/share/sddm/themes/yarro").exists() {
                 crate::tf!("новый экран входа вместо SDDM (SDDM выключится, не удалится)", "the new login screen instead of SDDM (SDDM is turned off, not removed)", "a nova tela de login no lugar do SDDM (o SDDM é desativado, não removido)")
             } else {
                 crate::tf!("экран входа обновился", "the login screen changed", "a tela de login mudou")
@@ -135,7 +135,7 @@ impl crate::app::App {
     }
 }
 
-/// `xcyshell update need [--print | --run]`
+/// `yarro update need [--print | --run]`
 pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
     let Some(n) = load() else {
         if !args.contains(&"--print") {
@@ -163,7 +163,7 @@ pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
     }
     y.section(&crate::tf!("не поставлено", "not installed", "não instalado"));
     println!("   {}", n.what());
-    println!("\n   {}  {}", y.bold(&n.line()), y.dim(&crate::tf!("(или: xcyshell update need --run)", "(or: xcyshell update need --run)", "(ou: xcyshell update need --run)")));
+    println!("\n   {}  {}", y.bold(&n.line()), y.dim(&crate::tf!("(или: yarro update need --run)", "(or: yarro update need --run)", "(ou: yarro update need --run)")));
     println!();
     0
 }
@@ -179,7 +179,7 @@ mod tests {
     }
     #[test]
     fn login_line() {
-        let d = std::env::temp_dir().join(format!("xcyshell-need-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("yarro-need-{}", std::process::id()));
         let _ = std::fs::create_dir_all(d.join("xcy-login"));
         let g = d.join("xcy-login/install-system.sh");
         let _ = std::fs::write(&g, "#!/bin/sh\n");

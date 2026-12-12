@@ -29,8 +29,8 @@ pub struct Icons {
 }
 
 pub fn icon_roots() -> Vec<PathBuf> {
-    // pictures (XCYSHELL_FROZEN_NOW) must not depend on the icons installed on the machine they are made on
-    if std::env::var_os("XCYSHELL_FROZEN_NOW").is_some() {
+    // pictures (YARRO_FROZEN_NOW) must not depend on the icons installed on the machine they are made on
+    if std::env::var_os("YARRO_FROZEN_NOW").is_some() {
         return vec![];
     }
     let h = crate::paths::home();
@@ -126,7 +126,7 @@ impl Icons {
                 queue.push("hicolor".into());
             }
         }
-        if std::env::var_os("XCYSHELL_FROZEN_NOW").is_none() {
+        if std::env::var_os("YARRO_FROZEN_NOW").is_none() {
             ic.dirs.push(ThemeDir { path: "/usr/share/pixmaps".into(), size: 48, scalable: false, theme: u16::MAX });
         }
         ic
@@ -491,13 +491,13 @@ pub fn decode(data: &[u8], max_alloc: u64) -> Option<image::DynamicImage> {
 
 /// кеш миниатюр: не открытые 120 дней уходят, и всего не больше 512 МБ (раз в сутки, из нити)
 pub fn thumbs_tidy() {
-    crate::paths::tidy(&crate::paths::cache_dir().join("xcyshell/thumbs"), 120, 512 << 20);
+    crate::paths::tidy(&crate::paths::cache_dir().join("yarro/thumbs"), 120, 512 << 20);
 }
 
-/// где лежит миниатюра (~/.cache/xcyshell/thumbs): ключ — путь, время изменения и размер
+/// где лежит миниатюра (~/.cache/yarro/thumbs): ключ — путь, время изменения и размер
 pub fn thumb_path(path: &Path, mtime: i64, size: i32) -> PathBuf {
     let h = crate::fnv(crate::FNV0, format!("{}|{}|{}", path.display(), mtime, size).as_bytes());
-    crate::paths::cache_dir().join("xcyshell/thumbs").join(format!("{h:016x}.png"))
+    crate::paths::cache_dir().join("yarro/thumbs").join(format!("{h:016x}.png"))
 }
 
 /// миниатюра картинки, не больше size по большей стороне. Кеш общий у xcy-files и выбора обоев:

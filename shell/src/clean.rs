@@ -1,6 +1,6 @@
-// `xcyshell clean`: кеш сборки — исходники neri-niri и target шелла. Это гигабайты, которые нужны
-// только следующей сборке: установленные бинарники и форк им не нужны, `xcyshell update` соберёт заново.
-// Размер показывает и `xcyshell doctor`.
+// `yarro clean`: кеш сборки — исходники neri-niri и target шелла. Это гигабайты, которые нужны
+// только следующей сборке: установленные бинарники и форк им не нужны, `yarro update` соберёт заново.
+// Размер показывает и `yarro doctor`.
 
 use crate::cmd::Sty;
 use std::os::unix::fs::MetadataExt;
@@ -9,8 +9,8 @@ use std::process::Command;
 
 /// что считается кешем сборки: (подпись, путь, это дерево neri-niri)
 fn targets() -> Vec<(String, PathBuf, bool)> {
-    let base = xcyshell_px::paths::cache_dir().join("xcyshell");
-    let src = xcyshell_px::paths::env_os("NERI_NIRI_SRC").map(PathBuf::from).unwrap_or_else(|| base.join("niri-src"));
+    let base = yarro_px::paths::cache_dir().join("yarro");
+    let src = yarro_px::paths::env_os("NERI_NIRI_SRC").map(PathBuf::from).unwrap_or_else(|| base.join("niri-src"));
     vec![(crate::tf!("исходники neri-niri", "neri-niri sources", "código-fonte do neri-niri"), src, true), (crate::tf!("сборка шелла", "shell build", "compilação do shell"), base.join("target"), false)]
 }
 
@@ -42,26 +42,26 @@ pub fn total() -> u64 {
     targets().iter().filter(|t| t.1.exists()).map(|t| size(&t.1)).sum()
 }
 
-/// папка исходников форка: в ней только neri-niri и xcyshell-smithay. NERI_NIRI_SRC, указавший по ошибке
+/// папка исходников форка: в ней только neri-niri и yarro-smithay. NERI_NIRI_SRC, указавший по ошибке
 /// на дом или другую папку, не удаляется целиком
 fn niri_src(p: &Path) -> bool {
     let Ok(rd) = std::fs::read_dir(p) else { return false };
     let names: Vec<_> = rd.flatten().map(|e| e.file_name()).collect();
-    names.iter().all(|n| n == "neri-niri" || n == "xcyshell-smithay")
+    names.iter().all(|n| n == "neri-niri" || n == "yarro-smithay")
 }
 
-/// дерево neri-niri с работой над патчами: правки или коммиты не из серии (их делает не xcyshell@localhost)
+/// дерево neri-niri с работой над патчами: правки или коммиты не из серии (их делает не yarro@localhost)
 fn dev_tree(src: &Path) -> bool {
     let git = |d: &Path, a: &[&str]| Command::new("git").arg("-C").arg(d).args(a).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
-    ["neri-niri", "xcyshell-smithay"].iter().map(|n| src.join(n)).filter(|d| d.join(".git").exists()).any(|d| {
-        !git(&d, &["status", "--porcelain"]).trim().is_empty() || git(&d, &["log", "--format=%ce", "HEAD", "--not", "--remotes"]).lines().any(|l| l != "xcyshell@localhost")
+    ["neri-niri", "yarro-smithay"].iter().map(|n| src.join(n)).filter(|d| d.join(".git").exists()).any(|d| {
+        !git(&d, &["status", "--porcelain"]).trim().is_empty() || git(&d, &["log", "--format=%ce", "HEAD", "--not", "--remotes"]).lines().any(|l| l != "yarro@localhost")
     })
 }
 
 pub fn run(y: &Sty, a: &[&str]) -> i32 {
     let (dry, force) = (a.contains(&"--dry-run") || a.contains(&"-n"), a.contains(&"--force"));
     if let Some(bad) = a.iter().find(|x| !["--dry-run", "-n", "--force"].contains(x)) {
-        eprintln!(" {} {}", y.bad("✕"), crate::tf!("не понял: {} (xcyshell clean [--dry-run] [--force])", "unknown option: {} (xcyshell clean [--dry-run] [--force])", "opção desconhecida: {} (xcyshell clean [--dry-run] [--force])", bad));
+        eprintln!(" {} {}", y.bad("✕"), crate::tf!("не понял: {} (yarro clean [--dry-run] [--force])", "unknown option: {} (yarro clean [--dry-run] [--force])", "opção desconhecida: {} (yarro clean [--dry-run] [--force])", bad));
         return 2;
     }
     // обновление собирает прямо в этих папках

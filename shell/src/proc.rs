@@ -5,10 +5,10 @@
 use crate::app::App;
 
 /// curl к чужому сайту (погода, тексты песен, тема по ссылке): только https, и после
-/// переадресаций; потолок времени и размера; имя xcyshell в User-Agent. Флаги -f, -G, -L, -o — у вызова
+/// переадресаций; потолок времени и размера; имя yarro в User-Agent. Флаги -f, -G, -L, -o — у вызова
 pub fn curl(secs: u32, max: u64) -> std::process::Command {
     let mut c = std::process::Command::new("curl");
-    let ua = concat!("xcyshell/", env!("CARGO_PKG_VERSION"), " (https://github.com/xcyOS/xcyshell)");
+    let ua = concat!("yarro/", env!("CARGO_PKG_VERSION"), " (https://github.com/xcyOS/yarro)");
     c.args(["-q", "-s", "--proto", "=https", "--proto-redir", "=https", "-A", ua, "--max-time", &secs.to_string(), "--max-filesize", &max.to_string()]);
     c
 }
@@ -25,7 +25,7 @@ pub fn curl_get(secs: u32, max: u64, url: &str, q: &[(&str, String)]) -> std::pr
 
 /// долгий процесс нити шелла (playerctl -F, pactl subscribe, parec) уходит вместе с ней: при
 /// падении шелла и при перезапуске (exec в том же pid уничтожает нити, их дети получают сигнал).
-/// Без этого каждый `xcyshell restart` и каждое обновление оставляли по живой копии каждого из них
+/// Без этого каждый `yarro restart` и каждое обновление оставляли по живой копии каждого из них
 pub fn owned(cmd: &mut std::process::Command) -> &mut std::process::Command {
     use std::os::unix::process::CommandExt;
     // SAFETY: между fork и exec только prctl
@@ -43,12 +43,12 @@ pub fn owned(cmd: &mut std::process::Command) -> &mut std::process::Command {
 /// исполняемый файл bin в PATH или в ~/.local/bin (туда ставит установщик): xcy-files, xcy-view и
 /// xcy-play ставятся по выбору, шелл без них открывает чужими программами
 pub fn have(bin: &str) -> bool {
-    // pictures (XCYSHELL_FROZEN_NOW) must not depend on the programs installed on the machine they are made on
-    if std::env::var_os("XCYSHELL_FROZEN_NOW").is_some() {
+    // pictures (YARRO_FROZEN_NOW) must not depend on the programs installed on the machine they are made on
+    if std::env::var_os("YARRO_FROZEN_NOW").is_some() {
         return false;
     }
     use std::os::unix::fs::PermissionsExt;
-    let local = xcyshell_px::paths::home().join(".local/bin");
+    let local = yarro_px::paths::home().join(".local/bin");
     let path = std::env::var_os("PATH").unwrap_or_default();
     std::env::split_paths(&path).chain(std::iter::once(local)).any(|d| d.join(bin).metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0))
 }
@@ -101,7 +101,7 @@ pub(crate) fn reap_inherited() {
     v.retain(|&p| unsafe { libc::waitpid(p, std::ptr::null_mut(), libc::WNOHANG) } == 0);
 }
 
-/// `xcyshelld recolor`, тихо и с пониженным приоритетом: на слабой машине перекраска (обои, курсор,
+/// `yarrod recolor`, тихо и с пониженным приоритетом: на слабой машине перекраска (обои, курсор,
 /// темы программ) не должна отнимать процессор у стола
 /// перекраски идут по одной: два recolor разом пишут одни файлы, и старая палитра могла лечь
 /// последней (#33: cava оставалась на прошлых обоях). Каждый читает palette.json, когда дошла очередь
@@ -114,7 +114,7 @@ pub fn recolor_run(args: &[&std::ffi::OsStr]) -> bool {
 }
 
 pub fn recolor() -> std::process::Command {
-    let mut c = std::process::Command::new(xcyshell_px::paths::self_exe());
+    let mut c = std::process::Command::new(yarro_px::paths::self_exe());
     c.arg("recolor").stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
     gentle(&mut c);
     c

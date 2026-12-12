@@ -1,8 +1,8 @@
 {
-  "format": "xcyshell-bundle",
+  "format": "yarro-bundle",
   "version": 1,
   "kind": "theme",
-  "xcyshell": "3.0.0",
+  "yarro": "3.0.0",
   "name": "High contrast",
   "keepWallpaper": true,
   "settings": {

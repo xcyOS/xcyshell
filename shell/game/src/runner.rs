@@ -1,4 +1,4 @@
-// The Proton runner a Windows program needs: found in the folders Steam and xcyshell use, or fetched once, with the person's go-ahead, from the
+// The Proton runner a Windows program needs: found in the folders Steam and yarro use, or fetched once, with the person's go-ahead, from the
 // Proton-GE releases (GloriousEggroll/proton-ge-custom). The download is checked against the .sha512sum file of the same release; that
 // catches a broken or cut download. It does not prove who made the file (the release has no signature), and the message says so.
 
@@ -41,11 +41,11 @@ fn curl(url: &str, out: &Path) -> Result<(), String> {
         return Err(format!("refusing to download {url}: not an https address"));
     }
     // JUSTIFICATION: out is an absolute cache path and url was checked to start with https:// above
-    let st = Command::new("curl").args(["-fsSL", "--retry", "3", "--connect-timeout", "20", "-A", "xcyshell-game", "-C", "-", "-o"]).arg(out).arg(url).stdin(Stdio::null()).status().map_err(|e| format!("curl: {e}"))?;
+    let st = Command::new("curl").args(["-fsSL", "--retry", "3", "--connect-timeout", "20", "-A", "yarro-game", "-C", "-", "-o"]).arg(out).arg(url).stdin(Stdio::null()).status().map_err(|e| format!("curl: {e}"))?;
     st.success().then_some(()).ok_or_else(|| format!("the download of {url} failed"))
 }
 
-/// fetch the newest Proton-GE into `runners` (a folder of xcyshell's own); returns the runner folder. Resumes a half download. Err: a sentence.
+/// fetch the newest Proton-GE into `runners` (a folder of yarro's own); returns the runner folder. Resumes a half download. Err: a sentence.
 pub fn prepare(runners: &Path, tmp: &Path) -> Result<PathBuf, String> {
     std::fs::create_dir_all(runners).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(tmp).map_err(|e| e.to_string())?;
@@ -56,7 +56,7 @@ pub fn prepare(runners: &Path, tmp: &Path) -> Result<PathBuf, String> {
     if dest.join("proton").exists() {
         return Ok(dest);
     }
-    eprintln!("xcyshell-game: {tag}, {} MB, from github.com/GloriousEggroll/proton-ge-custom", size / 1_000_000);
+    eprintln!("yarro-game: {tag}, {} MB, from github.com/GloriousEggroll/proton-ge-custom", size / 1_000_000);
     let sum = tmp.join(format!("{name}.sha512sum"));
     curl(&sum_url, &sum)?;
     let want = checksum_for(&std::fs::read_to_string(&sum).map_err(|e| e.to_string())?, &name).ok_or("the checksum file does not name the archive")?;
@@ -68,7 +68,7 @@ pub fn prepare(runners: &Path, tmp: &Path) -> Result<PathBuf, String> {
         let _ = std::fs::remove_file(&tar);
         return Err(format!("the download does not match its checksum (got {}…, wanted {}…): removed, nothing was installed", &got.chars().take(12).collect::<String>(), &want[..12]));
     }
-    eprintln!("xcyshell-game: the checksum matches (it shows the file is whole; the release carries no signature, so it does not show who made it)");
+    eprintln!("yarro-game: the checksum matches (it shows the file is whole; the release carries no signature, so it does not show who made it)");
     // unpack beside the final name, then rename: a half-unpacked runner is never taken for a whole one
     let part = runners.join(format!(".{tag}.part"));
     let _ = std::fs::remove_dir_all(&part);

@@ -22,8 +22,8 @@ pub fn find() -> Option<(String, u32)> {
 /// есть ли у машины подсветка клавиатуры, которой можно управлять (один раз за запуск)
 pub fn present() -> bool {
     static P: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    // XCYSHELL_NO_KBD: вложенный niri для замеров и снимки состояния делят сеанс с настоящим: их простой не должен гасить настоящую подсветку
-    *P.get_or_init(|| std::env::var_os("XCYSHELL_NO_KBD").is_none() && find().is_some())
+    // YARRO_NO_KBD: вложенный niri для замеров и снимки состояния делят сеанс с настоящим: их простой не должен гасить настоящую подсветку
+    *P.get_or_init(|| std::env::var_os("YARRO_NO_KBD").is_none() && find().is_some())
 }
 
 fn level(name: &str) -> u32 {

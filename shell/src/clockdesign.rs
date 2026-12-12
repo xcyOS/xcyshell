@@ -131,7 +131,7 @@ pub(crate) fn washi(ui: &mut Ui, w: &Widget, r: R, c: C) {
     let d = (r.h - 2 * pad).min(r.w / 2);
     let (cx, cy) = if w.date { (pad + d / 2, r.h / 2) } else { (r.w / 2, r.h / 2) };
     enso(ui, cx, cy, d, if large { 9 } else if small { 6 } else { 7 }, c);
-    // время внутри круга: один шрифт с датой (пиксельный японский DotGothic16 — те же клетки, что и у xcyshell)
+    // время внутри круга: один шрифт с датой (пиксельный японский DotGothic16 — те же клетки, что и у yarro)
     let face = font::jp(if large { 48 } else if small { 32 } else { 32 });
     let hm = format!("{}:{:02}", crate::clock::hour_text(&tm), tm.min);
     let tw = ui.f.width(face, &hm);
@@ -323,7 +323,7 @@ pub(crate) fn editorial(ui: &mut Ui, w: &Widget, r: R, c: C) {
     if w.date {
         rule(ui, y, false);
         y += 6;
-        let s = xcyshell_px::i18n::long_date(crate::i18n::tr(RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(RU_MON[(tm.mon - 1) as usize]));
+        let s = yarro_px::i18n::long_date(crate::i18n::tr(RU_DAY_FULL[tm.wday as usize]), tm.day as u32, (tm.mon - 1) as usize, crate::i18n::tr(RU_MON[(tm.mon - 1) as usize]));
         let s = ui.f.elide(PX, &s, r.w - 2 * pad - if w.seconds { 40 } else { 0 });
         ui.text(PX, pad, y, &s, t.text_dim);
     }

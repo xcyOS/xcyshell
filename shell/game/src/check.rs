@@ -1,5 +1,5 @@
 // "Why will this game not start?": the steps a start goes through, each checked on its own, and the first one that fails named. This is what
-// `xcyshell-game check ID` and `xcyshell doctor games` show; the same checks run before a start so that the notification can say the step.
+// `yarro-game check ID` and `yarro doctor games` show; the same checks run before a start so that the notification can say the step.
 
 use crate::registry::{Game, Kind};
 use std::path::Path;
@@ -16,7 +16,7 @@ pub struct Step {
 pub struct Machine<'a> {
     pub home: &'a Path,
     pub on_path: &'a dyn Fn(&str) -> bool,
-    pub rt: &'a xcyshell_gpu::Report,
+    pub rt: &'a yarro_gpu::Report,
     /// is there a display for programs that want X (DISPLAY set)
     pub x_display: bool,
     /// the 32-bit Vulkan loader is installed
@@ -34,7 +34,7 @@ pub fn check(g: &Game, m: &Machine) -> Vec<Step> {
     match g.kind {
         Kind::Steam => {
             v.push(step("steam", (m.on_path)("steam"), "Steam must be installed (sudo dnf install steam)"));
-            v.push(step("game", g.appid.is_some(), "a Steam game has a number: xcyshell-game scan"));
+            v.push(step("game", g.appid.is_some(), "a Steam game has a number: yarro-game scan"));
         }
         Kind::Native | Kind::Windows => {
             let exe = g.exe.as_deref();
@@ -49,24 +49,24 @@ pub fn check(g: &Game, m: &Machine) -> Vec<Step> {
             } else {
                 v.push(step("umu-launcher", (m.on_path)("umu-run"), "sudo dnf install umu-launcher"));
                 let runner = crate::launch::find_runner(m.home, &g.runner);
-                v.push(step("runner", runner.is_some(), if g.runner.is_empty() { "no Proton runner: xcyshell-game prepare".to_string() } else { format!("runner {} is not there: xcyshell-game prepare, or change the setting", g.runner) }));
+                v.push(step("runner", runner.is_some(), if g.runner.is_empty() { "no Proton runner: yarro-game prepare".to_string() } else { format!("runner {} is not there: yarro-game prepare, or change the setting", g.runner) }));
                 v.push(step("32-bit Vulkan", m.lib32_vulkan, "many Windows games need it: sudo dnf install vulkan-loader.i686 mesa-vulkan-drivers.i686"));
             }
             v.push(step("display", m.x_display, "no X display: xwayland-satellite must be running (it starts with niri)"));
         }
     }
     // the card the game was told to use
-    let choice = xcyshell_gpu::Choice::parse(&g.gpu);
-    if choice == xcyshell_gpu::Choice::Discrete {
-        let verdict = xcyshell_gpu::verdict(m.rt, None);
-        let env = xcyshell_gpu::launch_env(m.rt, &verdict, choice, None);
-        let ok = !matches!(env.why, xcyshell_gpu::Why::DiscreteUnavailable(_));
-        v.push(step("dedicated card", ok, "it was asked for and is not available (off in the BIOS or no driver): the game runs on the other card; xcyshell doctor games says why"));
+    let choice = yarro_gpu::Choice::parse(&g.gpu);
+    if choice == yarro_gpu::Choice::Discrete {
+        let verdict = yarro_gpu::verdict(m.rt, None);
+        let env = yarro_gpu::launch_env(m.rt, &verdict, choice, None);
+        let ok = !matches!(env.why, yarro_gpu::Why::DiscreteUnavailable(_));
+        v.push(step("dedicated card", ok, "it was asked for and is not available (off in the BIOS or no driver): the game runs on the other card; yarro doctor games says why"));
     }
     // how the last start ended (not what an old log says: a failure that a retry cured is gone)
     if let Some(l) = m.last {
         let ok = l.code == Some(0);
-        let detail = l.findings.first().map(|id| crate::rules::text(id, "en").to_string()).filter(|t| !t.is_empty()).unwrap_or_else(|| "it ended with an error and the log shows no cause: xcyshell-game diagnose".into());
+        let detail = l.findings.first().map(|id| crate::rules::text(id, "en").to_string()).filter(|t| !t.is_empty()).unwrap_or_else(|| "it ended with an error and the log shows no cause: yarro-game diagnose".into());
         v.push(step("last start", ok, detail));
     }
     v
@@ -81,28 +81,28 @@ pub fn first_failure(steps: &[Step]) -> Option<&Step> {
 mod tests {
     use super::*;
 
-    fn m<'a>(home: &'a Path, on: &'a dyn Fn(&str) -> bool, rt: &'a xcyshell_gpu::Report, last: Option<&'a crate::launch::Last>) -> Machine<'a> {
+    fn m<'a>(home: &'a Path, on: &'a dyn Fn(&str) -> bool, rt: &'a yarro_gpu::Report, last: Option<&'a crate::launch::Last>) -> Machine<'a> {
         Machine { home, on_path: on, rt, x_display: true, lib32_vulkan: true, last }
     }
     fn tmp(t: &str) -> std::path::PathBuf {
-        xcyshell_px::paths::private_tmp(t).unwrap()
+        yarro_px::paths::private_tmp(t).unwrap()
     }
 
     #[test]
     fn a_windows_game_on_a_bare_machine_fails_at_the_first_missing_step_in_order() {
-        let h = tmp("xcyshell-check-bare");
+        let h = tmp("yarro-check-bare");
         let exe = h.join("g.exe");
         std::fs::write(&exe, "").unwrap();
         let mut g = Game::new("G", Kind::Windows);
         g.exe = Some(exe);
-        let rt = xcyshell_gpu::Report::default();
+        let rt = yarro_gpu::Report::default();
         let none = |_: &str| false;
         let steps = check(&g, &m(&h, &none, &rt, None));
         assert_eq!(first_failure(&steps).unwrap().name, "umu-launcher");
         let have = |_: &str| true;
         let steps = check(&g, &m(&h, &have, &rt, None));
         assert_eq!(first_failure(&steps).unwrap().name, "runner", "umu is there, the runner is not");
-        let rd = h.join(".local/share/xcyshell/runners/GE-Proton10-4");
+        let rd = h.join(".local/share/yarro/runners/GE-Proton10-4");
         std::fs::create_dir_all(&rd).unwrap();
         std::fs::write(rd.join("proton"), "").unwrap();
         assert!(first_failure(&check(&g, &m(&h, &have, &rt, None))).is_none(), "everything is there");
@@ -117,8 +117,8 @@ mod tests {
 
     #[test]
     fn a_missing_program_a_missing_permission_and_a_known_log_line_are_named() {
-        let h = tmp("xcyshell-check-prog");
-        let rt = xcyshell_gpu::Report::default();
+        let h = tmp("yarro-check-prog");
+        let rt = yarro_gpu::Report::default();
         let have = |_: &str| true;
         let mut g = Game::new("N", Kind::Native);
         assert_eq!(first_failure(&check(&g, &m(&h, &have, &rt, None))).unwrap().name, "program");
@@ -145,8 +145,8 @@ mod tests {
 
     #[test]
     fn steam_games_need_steam_and_a_number() {
-        let h = tmp("xcyshell-check-steam");
-        let rt = xcyshell_gpu::Report::default();
+        let h = tmp("yarro-check-steam");
+        let rt = yarro_gpu::Report::default();
         let mut g = Game::new("P", Kind::Steam);
         let none = |_: &str| false;
         assert_eq!(first_failure(&check(&g, &m(&h, &none, &rt, None))).unwrap().name, "steam");

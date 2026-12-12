@@ -1,5 +1,5 @@
 // Настройки: группы вкладок слева, содержимое справа. Всё применяется сразу и пишется в
-// ~/.config/xcyshell/shell.json (его можно править и руками — шелл подхватит).
+// ~/.config/yarro/shell.json (его можно править и руками — шелл подхватит).
 //
 // Вкладка — строка в GROUPS: ключ, имя, значок, слова для поиска и функция рисования (каждая в
 // своём модуле). Содержимое листается колесом: сколько его, узнаём по зонам, которые вкладка
@@ -120,15 +120,15 @@ pub fn desc(id: &str) -> &'static str {
         "keys" => "клавиши: что делает каждое сочетание, свои сочетания",
         "shots" => "скриншоты и запись экрана: куда сохраняются, звук, частота кадров",
         "games" => "игры: что включается на время игры",
-        "system" => "сеанс: вернуть программы при входе, части xcyshell в конфиге niri, быстрые действия",
+        "system" => "сеанс: вернуть программы при входе, части yarro в конфиге niri, быстрые действия",
         "startup" => "что запускается при входе: включить или выключить",
         "login" => "экран входа: вид, пользователи, numlock, менеджер входа",
         "mouse" => "скорость и ускорение указателя, тачпад: касание и прокрутка",
         "bt" => "bluetooth: устройства, сопряжение, заряд",
         "agents" => "службы: окна паролей, трей, порталы, диски, погода",
-        "updates" => "обновления xcyshell и системы, проверка подписей, откат",
+        "updates" => "обновления yarro и системы, проверка подписей, откат",
         "diag" => "здоровье рабочего стола: память, версии, нехватка программ, журнал решений",
-        "about" => "о xcyshell: версия, авторы, модули",
+        "about" => "о yarro: версия, авторы, модули",
         _ => "",
     }
 }
@@ -212,7 +212,7 @@ pub fn draw(ui: &mut Ui, st: &State, w: i32, h: i32) {
     let t = ui.t;
     let fr = R::new(0, 0, w - 6, h - 6);
     ui.frame(fr, false);
-    let sub = crate::tf!("xcyshell {} · {:.0} МБ", "xcyshell {} · {:.0} MB", "xcyshell {} · {:.0} MB", xcyshell_px::brand::VERSION, st.rss);
+    let sub = crate::tf!("yarro {} · {:.0} МБ", "yarro {} · {:.0} MB", "yarro {} · {:.0} MB", yarro_px::brand::VERSION, st.rss);
     ui.header(R::new(1, 1, fr.w - 2, 30), "gear", "настройки", &sub);
     // за заголовок окно двигается (крестик зарегистрирован позже — он сверху)
     ui.zone(R::new(1, 1, fr.w - 2, 30), Act::MDrag, Cur::Default);
@@ -424,7 +424,7 @@ impl App {
             "system" => self.st.niri_link = crate::niricfg::status(),
             "wall" => self.st.skwd_here = crate::skwd::installed(),
             "updates" => {
-                // новая страница: что ждёт (xcyshell-updates) и, как раньше, выпуски самого xcyshell
+                // новая страница: что ждёт (yarro-updates) и, как раньше, выпуски самого yarro
                 let tx = self.tx.clone();
                 crate::updpage::start(&mut self.st, tx.clone(), false);
                 crate::sysupd::start(&mut self.st, tx, false);
@@ -471,7 +471,7 @@ impl App {
                     let n = crate::setindex::search(&q).len().min(40);
                     if n > 0 {
                         let cur = crate::setindex::selected(&self.st, &q, n);
-                        let next = xcyshell_px::list::step(cur, n, e.keysym == Keysym::Down);
+                        let next = yarro_px::list::step(cur, n, e.keysym == Keysym::Down);
                         self.st.search_sel = (q, next);
                         // the list follows the selection down and up
                         let view = body_rect(SIZE.0, SIZE.1, SIDE_W).h;

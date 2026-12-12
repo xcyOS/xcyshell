@@ -1,7 +1,7 @@
 # Validation matrix
 
 What has been checked, how, and what could not be. Last updated 2026-12-01 (passport) and 2026-11-20 (the scenario tables) on one machine: a laptop with one internal
-display (1920×1080 @ 144 Hz), Fedora 45, niri 26.04-xcyshell.6, integrated graphics only. Nothing here is a claim about
+display (1920×1080 @ 144 Hz), Fedora 45, niri 26.04-yarro.6, integrated graphics only. Nothing here is a claim about
 hardware that was not available.
 
 **Status words.** *Tested here*: done by hand or by script on this machine, result recorded. *Unit-tested*: a test in
@@ -10,13 +10,13 @@ are given.
 
 ## Machine passport
 
-One row per machine, one dated cell per area. A cell says what was checked and when, or **not tested**; blank rows are the machines xcyshell has
+One row per machine, one dated cell per area. A cell says what was checked and when, or **not tested**; blank rows are the machines yarro has
 not been on yet, and a session on such a machine fills its row (the first three rows of the phase plan's validation sessions are
 marked 🔑 there). Nothing in a blank cell is a claim.
 
 | Machine | Graphics | Screens | Scale | Suspend | Lid | Audio | Bluetooth | Battery | Install | Update | Uninstall |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| ASUS TUF Gaming F15 FX507VV, Intel i7-13620H, 15 GB, Fedora 45, niri 26.04-xcyshell.6 | Intel UHD (Raptor Lake-P) used; the NVIDIA card is switched off by the firmware, the owner's choice for battery (2026-11-30); `xcyshell doctor games` explains it | one internal 1920×1080 @ 144 Hz, VRR supported (2026-12-01) | 1.0 only | not tested | not tested | PipeWire + WirePlumber active, volume and mute events seen by the shell (2026-12-01) | controller present and powered; pairing flows unit-tested only | read and shown, charging seen (2026-11-30); charge-limit write explained when refused (unit-tested) | dry run in the gate; `tools/deploy.sh` onto the live session (2026-12-01) | check against GitHub works (2026-11-30); apply from a signed release not run on this machine since 3.3.0 was published | not tested |
+| ASUS TUF Gaming F15 FX507VV, Intel i7-13620H, 15 GB, Fedora 45, niri 26.04-yarro.6 | Intel UHD (Raptor Lake-P) used; the NVIDIA card is switched off by the firmware, the owner's choice for battery (2026-11-30); `yarro doctor games` explains it | one internal 1920×1080 @ 144 Hz, VRR supported (2026-12-01) | 1.0 only | not tested | not tested | PipeWire + WirePlumber active, volume and mute events seen by the shell (2026-12-01) | controller present and powered; pairing flows unit-tested only | read and shown, charging seen (2026-11-30); charge-limit write explained when refused (unit-tested) | dry run in the gate; `tools/deploy.sh` onto the live session (2026-12-01) | check against GitHub works (2026-11-30); apply from a signed release not run on this machine since 3.3.0 was published | not tested |
 | An AMD laptop or desktop | | | | | | | | | | | |
 | A virtual machine per distribution (Fedora, Debian/Ubuntu, Arch, openSUSE) | | | | | | | | | | | |
 | A machine with an external monitor (VRR, HDMI TV) | | | | | | | | | | | |
@@ -34,7 +34,7 @@ is not part of this table yet.
 | Shell killed (`kill -9`), settings kept and the exit recorded | Tested here (2026-12-01) | `tools/resilience.sh`: the real start loop in a nested niri | back in 1.0 s, `shell.json` the same bytes, status 137 written to `shell-exits.log` |
 | Three kills in a row | Tested here (2026-12-01) | the same script | the next start is in safe mode (`safe-mode` marker) |
 | Leaks over time | Tested here (2026-12-01, 1 minute) | `tools/soak.sh`: 21 rounds of panels in a nested session | PSS 18651 → 18969 kB, threads 19 → 20, files 26 → 29: inside the limits; the day-long run is for the nightly |
-| Agents killed (`kill -9`) | Tested here | killed `xcyshell-agents`, waited 90 s | **failed**: never restarted until the shell restarted. Fixed: the shell checks the service's lock every 20 s and starts it again. Re-tested: back after 18 s. Unit-tested lock logic. |
+| Agents killed (`kill -9`) | Tested here | killed `yarro-agents`, waited 90 s | **failed**: never restarted until the shell restarted. Fixed: the shell checks the service's lock every 20 s and starts it again. Re-tested: back after 18 s. Unit-tested lock logic. |
 | Coffee (caffeine) across a shell restart | Tested here | switched on, restarted the shell, checked the logind lock and the state file | kept; unit-tested encode/decode and deadlines |
 | Compositor crash and recovery | Not tested | would end the session | manual: `pkill -x niri` from a TTY and check the login screen returns |
 | Failed application launch | Not tested | | manual: launch a `.desktop` whose `Exec` is missing from the launcher and the dock, shell must stay up |
@@ -49,18 +49,18 @@ is not part of this table yet.
 | Unsigned tag | Unit-tested with real keys | same | `unsigned` |
 | Tag changed after signing | Unit-tested with real keys | rewrote the tag message, re-hashed | does not verify as good |
 | No keys known | Unit-tested | | `nokeys` |
-| Install despite a failed signature | Built, not tried by hand | log line format unit-tested; the UI says whether the signature is bad or missing; the terminal asks to type INSTALL | decision is appended to `~/.local/state/xcyshell/update-overrides.log` |
+| Install despite a failed signature | Built, not tried by hand | log line format unit-tested; the UI says whether the signature is bad or missing; the terminal asks to type INSTALL | decision is appended to `~/.local/state/yarro/update-overrides.log` |
 | Published release downloads | Tested here | downloaded `SHA256SUMS` and its signature from the public 3.2.0 release, verified against `keys/allowed_signers` | signature OK; assets listed: archive, six `.deb`, loose binaries |
-| Install from the downloaded archive on a clean machine | **Tested in a VM** (2026-12-09) | `tools/vm.sh` (Fedora 45 Cloud, no git, no desktop), the documented one-liner with `--yes` | first run failed (git bootstrap needed a terminal: fixed); then rc=0 from the 3.3.1 release binaries, niri config validates, `xcyshell doctor` clean apart from no running shell over ssh; first graphical login: bar, dock, clock widget and the first-run setup appear (picture taken with grim in the VM) |
-| Failed download, corrupted package, interrupted install | Not tested | | manual: disconnect the network during `xcyshell update apply`; the previous version must stay usable |
-| Rollback | **Tested in a VM** (2026-12-09) | 3.4.1 installed from its release, updated to 3.4.2 through the updater, `xcyshell update rollback` | back at 3.4.1, the shell running, the install record updated. Automatic go-back when the new shell does not start: logic unit-tested (`must_go_back`), the live path not provoked (no deliberately broken release made) |
+| Install from the downloaded archive on a clean machine | **Tested in a VM** (2026-12-09) | `tools/vm.sh` (Fedora 45 Cloud, no git, no desktop), the documented one-liner with `--yes` | first run failed (git bootstrap needed a terminal: fixed); then rc=0 from the 3.3.1 release binaries, niri config validates, `yarro doctor` clean apart from no running shell over ssh; first graphical login: bar, dock, clock widget and the first-run setup appear (picture taken with grim in the VM) |
+| Failed download, corrupted package, interrupted install | Not tested | | manual: disconnect the network during `yarro update apply`; the previous version must stay usable |
+| Rollback | **Tested in a VM** (2026-12-09) | 3.4.1 installed from its release, updated to 3.4.2 through the updater, `yarro update rollback` | back at 3.4.1, the shell running, the install record updated. Automatic go-back when the new shell does not start: logic unit-tested (`must_go_back`), the live path not provoked (no deliberately broken release made) |
 | Tampered release archive | **Tested in a VM** (2026-12-09) | one byte of the archive flipped, `install.sh --prebuilt` | «the ready binaries do not match their checksum … nothing was installed» |
-| Update of a real 3.3.1 install to xcyshell through the updater | **Tested in a VM** (2026-12-09), then on the owner's machine | `xcyshell update apply` from the published release; settings, bar position, wallpaper path, install record, login screen (greetd) moved | found and fixed on the way: the installer's own folder moved while it ran (3.4.0 → 3.4.1), the still-running old shell resetting its settings (3.4.1), the greetd files and the saved original login config (3.4.2) |
+| Update of a real 3.3.1 install to yarro through the updater | **Tested in a VM** (2026-12-09), then on the owner's machine | `yarro update apply` from the published release; settings, bar position, wallpaper path, install record, login screen (greetd) moved | found and fixed on the way: the installer's own folder moved while it ran (3.4.0 → 3.4.1), the still-running old shell resetting its settings (3.4.1), the greetd files and the saved original login config (3.4.2) |
 | `.rpm` and Arch packages | **Tested** (2026-12-09) | `.rpm` installed/verified/removed on Fedora 45 (VM); Arch package installed and `pacman -Qk` in an Arch container | `.deb` installed earlier only as files; not run on Debian |
 | GitHub problem reports | Unit-tested on sample data | | not run against the real repository |
-| Fedora "install the held ones too" | Not tested | would change system packages | manual in a VM: `xcyshell-fedora-update --apply --include-held` |
-| System updates at restart (PackageKit offline, `xcyshell-updates`) | **Tested in a VM** (2026-12-09) | `tools/vm.sh`: Fedora 45 Cloud 45-1.4 image (btrfs root, kernel 7.2.11), PackageKit 1.4.1; `check` → `prepare` → `schedule --yes` → restart; run as root over ssh (no desktop session, so the polkit rule for the active session is not covered) | 165 updates incl. kernel and 45 security fixes listed; all downloaded; installed at the restart; kernel 7.3.8 after; `last` says «worked · 165 packages»; next check «up to date» |
-| Snapshot before scheduling (snapper) | **Tested in a VM** (2026-12-09) | same VM, `snapper create-config /`, ALLOW_USERS | one «important» snapshot «xcyshell: before the system update»; two bugs found and fixed there: `prepare` without an earlier check downloaded nothing (now asks itself), `schedule` with nothing downloaded left an orphan snapshot (now refuses first) |
+| Fedora "install the held ones too" | Not tested | would change system packages | manual in a VM: `yarro-fedora-update --apply --include-held` |
+| System updates at restart (PackageKit offline, `yarro-updates`) | **Tested in a VM** (2026-12-09) | `tools/vm.sh`: Fedora 45 Cloud 45-1.4 image (btrfs root, kernel 7.2.11), PackageKit 1.4.1; `check` → `prepare` → `schedule --yes` → restart; run as root over ssh (no desktop session, so the polkit rule for the active session is not covered) | 165 updates incl. kernel and 45 security fixes listed; all downloaded; installed at the restart; kernel 7.3.8 after; `last` says «worked · 165 packages»; next check «up to date» |
+| Snapshot before scheduling (snapper) | **Tested in a VM** (2026-12-09) | same VM, `snapper create-config /`, ALLOW_USERS | one «important» snapshot «yarro: before the system update»; two bugs found and fixed there: `prepare` without an earlier check downloaded nothing (now asks itself), `schedule` with nothing downloaded left an orphan snapshot (now refuses first) |
 | Restart-time update from a desktop session with windows open | **Tested in a VM** (2026-12-09) | `tools/vm.sh desktop` (virgl GPU, autologin into niri-session, fresh install from the release); as the desktop user through niri (no root, no password: polkit allows the active session), two kitty windows open, restart from the session | 166 packages incl. a new kernel installed at the restart; the desktop came back by itself with the shell; `last` «worked · 166 packages». niri was not in this batch, so «a niri update never closes windows» is still open |
 
 ## Files
@@ -136,12 +136,12 @@ is not part of this table yet.
 | Migration from the old name | Tested here | settings, themes and the niri include line carried over; the old commands and launchers removed afterwards |
 | Installer dry runs | Tested here | part of `tools/check.sh` |
 | Fresh install on an empty home | Not tested | manual in a VM |
-| Uninstall and leftover detection | Not tested | dangerous on the host. Manual in a VM: `./install.sh --uninstall`, then `find ~ -name '*xcyshell*'` |
+| Uninstall and leftover detection | Not tested | dangerous on the host. Manual in a VM: `./install.sh --uninstall`, then `find ~ -name '*yarro*'` |
 | Login screen (greetd, xcy-login) | Installed, not seen running | takes over at the next boot; the start script falls back to the text login if the pixel one fails |
 
 ## Bar popups (S2, 2026-12-09)
 
-Each popup has pictures (`xcyshelld shot popup:…`, in the golden set and in all eight languages by the fit check) and the states below.
+Each popup has pictures (`yarrod shot popup:…`, in the golden set and in all eight languages by the fit check) and the states below.
 
 | Popup | States with a picture | Failure says why | Notes |
 |---|---|---|---|
@@ -161,7 +161,7 @@ Not tried: popups on a second monitor, and with a screen reader reading them (th
 
 ## Keyboard audit by surface (KB, 2026-12-09)
 
-Text fields everywhere (shell, Files, the login screen) use one editing code, `xcyshell_px::ui::Field::key`: Ctrl+A/C/X/V, Ctrl+Z/Y, word delete and word moves, Ctrl+U; shortcuts by key position, so they work in the Russian and Arabic layouts; a password field is secret (no copy or cut).
+Text fields everywhere (shell, Files, the login screen) use one editing code, `yarro_px::ui::Field::key`: Ctrl+A/C/X/V, Ctrl+Z/Y, word delete and word moves, Ctrl+U; shortcuts by key position, so they work in the Russian and Arabic layouts; a password field is secret (no copy or cut).
 
 | Surface | Keys | Status | Open |
 |---|---|---|---|
@@ -183,16 +183,16 @@ Text fields everywhere (shell, Files, the login screen) use one editing code, `x
 
 | # | Level | Finding | State |
 |---|---|---|---|
-| 1 | P1 | `xcyshell-agents` was not restarted when it died | fixed and re-tested |
+| 1 | P1 | `yarro-agents` was not restarted when it died | fixed and re-tested |
 | 2 | P1 | Open-ended caffeine was forgotten at every shell restart | fixed and tested |
 | 3 | P1 | After the rename, a config marked `// YAMI` was treated as the user's own, so fastfetch kept an old short config | fixed |
-| 4 | P1 | The rename damaged credit lines (the upstream was called "xcyshell") in the READMEs and in every language | fixed |
+| 4 | P1 | The rename damaged credit lines (the upstream was called "yarro") in the READMEs and in every language | fixed |
 | 5 | P2 | Break-glass install left no record and did not say whether the signature was bad or missing | fixed (log, wording, typed confirmation) |
 | 6 | P2 | The test suite writes into the real state folder (for example the update keys file) | fixed 2026-11-22: `tools/test.sh` runs the tests in a throwaway home and checks the real update-keys file did not change; the gate uses it |
-| 7 | P2 | The window title shows "xcyshell 0.1.0" while the release is 3.2.0 | open: two numbering schemes |
+| 7 | P2 | The window title shows "yarro 0.1.0" while the release is 3.2.0 | open: two numbering schemes |
 | 8 | P2 | No screen-reader support: the interface is drawn by hand and exposes nothing to assistive tools | open, large |
 | 9 | P2 | Arabic is about 40% translated and layouts are not mirrored | open |
-| 10 | P2 | README pictures were Yami's author's desktop | fixed: `tools/readme-shots-offline.sh` renders xcyshell's own from the real drawing code |
+| 10 | P2 | README pictures were Yami's author's desktop | fixed: `tools/readme-shots-offline.sh` renders yarro's own from the real drawing code |
 | 11 | P2 | Opening the launcher re-read every `.desktop` file; animated surfaces redrew at the display's full rate (144 Hz) | fixed: cached by folder time, capped near 70 fps; 88 to 50 ms CPU per open/close, measured |
 | 12 | P2 | No comparison of rendered pictures | fixed: `tools/golden.sh` in the gate, 134 pictures |
 | 13 | note | Files has an editable path, filter and search already; an old audit note said they did not | corrected in `xcy-files/AUDIT.md` |
@@ -200,16 +200,16 @@ Text fields everywhere (shell, Files, the login screen) use one editing code, `x
 | 15 | P2 | Files lacked batch rename, a type filter, archive contents, pause and a storage view | added with tests |
 | 16 | P2 | The idle budget measured the live desktop, so it failed or passed for reasons unrelated to the code (a bigger wallpaper, more widgets, a build running) | fixed 2026-11-22: `tools/budget.sh` measures a fresh shell in a nested niri with a throwaway home (fixtures `minimal` and `realistic`); `--live` reports the live shell without failing |
 | 17 | P3 | `tools/golden.sh --update` could record pictures from a stale binary | fixed 2026-11-22: `--update` rebuilds first; a comparison warns when the sources are newer than the binary |
-| 18 | P2 | On battery xcyshell changes nothing by default (the two profile rules are empty); no visible power report | open: roadmap Phase 1 |
-| 19 | P1 | Battery draw (ASUS TUF FX507VV, 2026-11-22): the CPU package is ≈ 35% of the battery draw; the keyboard backlight alone is ≈ 1.5 W (≈ 14%), the 144 Hz panel ≈ 0.6 W, powertop's platform tunables ≈ 0.5 W (each measured as paired runs, reverted afterwards); the shell's own CPU use is not a main cause (0.3% CPU, 12 wakeups/s) | open: xcyshell has no policy for any of them yet (roadmap Phase 1) |
+| 18 | P2 | On battery yarro changes nothing by default (the two profile rules are empty); no visible power report | open: roadmap Phase 1 |
+| 19 | P1 | Battery draw (ASUS TUF FX507VV, 2026-11-22): the CPU package is ≈ 35% of the battery draw; the keyboard backlight alone is ≈ 1.5 W (≈ 14%), the 144 Hz panel ≈ 0.6 W, powertop's platform tunables ≈ 0.5 W (each measured as paired runs, reverted afterwards); the shell's own CPU use is not a main cause (0.3% CPU, 12 wakeups/s) | open: yarro has no policy for any of them yet (roadmap Phase 1) |
 
 ### End-to-end checks (tools/e2e.sh)
 
-Run against the real shell in a nested niri with a throwaway home (test input only with `XCYSHELL_TEST_IPC=1`). Results of the first run: panels 7/7, shortcut tiles 9/9 (do-not-disturb flips and flips back, coffee writes its state file), layouts 10/10 after fixing the save folder, gallery 1/1, split bar 5/5, island 6/6 after fixing the closing redraw (the pill stayed at full width until it vanished). Not covered: the keyboard backlight (needs the real LED), fractional placement after a resolution change, a live colour picture of the bar on the real desktop.
+Run against the real shell in a nested niri with a throwaway home (test input only with `YARRO_TEST_IPC=1`). Results of the first run: panels 7/7, shortcut tiles 9/9 (do-not-disturb flips and flips back, coffee writes its state file), layouts 10/10 after fixing the save folder, gallery 1/1, split bar 5/5, island 6/6 after fixing the closing redraw (the pill stayed at full width until it vanished). Not covered: the keyboard backlight (needs the real LED), fractional placement after a resolution change, a live colour picture of the bar on the real desktop.
 
 ## Install and uninstall proof (T3b, home folder part) — 2026-12-01
 Run in a throwaway `HOME` (`env -i`, `--no-sudo`, built from source, Fedora host) inside a private PID namespace (`unshare -Urpf --mount-proc`, with
-`XCYSHELL_AS_ROOT=1` because the namespace's user looks like root), file list taken before and after. The namespace matters: the uninstaller quits the
+`YARRO_AS_ROOT=1` because the namespace's user looks like root), file list taken before and after. The namespace matters: the uninstaller quits the
 running shell and kills the agents by name, and a first run without it took down the author's live desktop (restarted at once; a lesson for the
 test, not a flaw of the installer). Both steps exit 0 and the uninstall asks for no password (`--no-sudo` is honoured now; before it ran `sudo`
 for the NVIDIA profile file even then).
@@ -218,12 +218,12 @@ for the NVIDIA profile file even then).
 |---|---|
 | empty home | 5 entries |
 | after `./install.sh --yes --no-sudo` | 2819 (about 2,500 of them build and font caches) |
-| after `./install.sh --uninstall` | the entries below, nothing else of xcyshell's |
+| after `./install.sh --uninstall` | the entries below, nothing else of yarro's |
 
-Left on purpose after the uninstall: `~/.config/xcyshell/shell.json` (your settings), the config snapshot in `~/.local/state/xcyshell/config-snapshots`,
-`~/Pictures/Screenshots` (your pictures), `~/.cache/xcyshell/install.log` (the evidence), the `counted` marker (so a later install is not counted
-twice) and a few empty parent directories. Caches of other programs (fontconfig, the package manager) are not xcyshell's.
-Fixed by this proof: the starting `config.kdl` the installer wrote (comment only, no backup to restore) and the empty directories xcyshell made are
+Left on purpose after the uninstall: `~/.config/yarro/shell.json` (your settings), the config snapshot in `~/.local/state/yarro/config-snapshots`,
+`~/Pictures/Screenshots` (your pictures), `~/.cache/yarro/install.log` (the evidence), the `counted` marker (so a later install is not counted
+twice) and a few empty parent directories. Caches of other programs (fontconfig, the package manager) are not yarro's.
+Fixed by this proof: the starting `config.kdl` the installer wrote (comment only, no backup to restore) and the empty directories yarro made are
 removed now, and `wallpaper.png`, `niri-off` and `missing-packages` no longer outlive the uninstall.
 
 Not covered, needs a root shell or a VM: the login screen (`xcy-login`, removed with the `sudo` line the uninstaller prints; do not run it on a
@@ -232,8 +232,8 @@ machine whose login screen you use), system packages, a full-system image diff. 
 ## Clean-system install and uninstall (T3b, container) — 2026-12-01
 `tools/clean-install.sh` runs the installer in a fresh Fedora container (podman, an ordinary user with sudo, packages and the build from source),
 lists every file of the system before, after the install and after the uninstall. Result of the run: install exit 0, uninstall exit 0.
-- The uninstall leaves nothing of xcyshell's outside the home folder: one file under `/usr/local` (`share/applications/mimeinfo.cache`, a cache the desktop-file tools regenerate), no unit, no login screen file.
-- In the home folder only `~/.config/xcyshell/shell.json` and one config snapshot remain (kept on purpose, see above).
+- The uninstall leaves nothing of yarro's outside the home folder: one file under `/usr/local` (`share/applications/mimeinfo.cache`, a cache the desktop-file tools regenerate), no unit, no login screen file.
+- In the home folder only `~/.config/yarro/shell.json` and one config snapshot remain (kept on purpose, see above).
 - The packages the installer asked the package manager for (niri and its dependencies, the build tools) stay installed: they belong to the
   package manager, and the uninstall says so rather than removing software other programs may need.
 This is a container, not a machine: a boot, the login manager and a real GPU are not part of it. A run on a virtual machine with a graphical

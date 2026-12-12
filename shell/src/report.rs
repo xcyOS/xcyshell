@@ -1,5 +1,5 @@
-// `xcyshell report`: всё, что нужно для issue, одним архивом. Версии, дистрибутив, видеокарта, что
-// говорят `xcyshell doctor` и `xcyshell status`, журнал шелла и niri за эту загрузку, конфиги шелла и niri.
+// `yarro report`: всё, что нужно для issue, одним архивом. Версии, дистрибутив, видеокарта, что
+// говорят `yarro doctor` и `yarro status`, журнал шелла и niri за эту загрузку, конфиги шелла и niri.
 // Секреты не попадают: строки, похожие на пароли и токены, вычищаются, домашний путь, имя
 // пользователя и хоста заменяются. Ничего никуда не отправляется: человек сам смотрит архив и
 // прикладывает его.
@@ -88,18 +88,18 @@ pub fn run(y: &Sty, args: &[&str]) -> i32 {
         Some(i) => match args.get(i + 1) {
             Some(p) => PathBuf::from(p),
             None => {
-                eprintln!(" {} xcyshell report [-o FILE.tar.gz]", y.bad("✕"));
+                eprintln!(" {} yarro report [-o FILE.tar.gz]", y.bad("✕"));
                 return 2;
             }
         },
-        None => std::env::current_dir().unwrap_or_else(|_| home.clone()).join(format!("xcyshell-report-{stamp}.tar.gz")),
+        None => std::env::current_dir().unwrap_or_else(|_| home.clone()).join(format!("yarro-report-{stamp}.tar.gz")),
     };
     // свой каталог 0700: предсказуемое имя в /tmp дало бы чужим подложить ссылки
-    let Ok(dir) = xcyshell_px::paths::private_tmp("xcyshell-report") else {
+    let Ok(dir) = yarro_px::paths::private_tmp("yarro-report") else {
         eprintln!(" {} {}", y.bad("✕"), crate::tf!("не могу создать временный каталог", "cannot create a temporary folder", "não foi possível criar uma pasta temporária"));
         return 1;
     };
-    let base = dir.join("xcyshell-report");
+    let base = dir.join("yarro-report");
     if std::fs::create_dir_all(base.join("config")).is_err() {
         eprintln!(" {} {}", y.bad("✕"), crate::tf!("не могу создать {}", "cannot create {}", "não foi possível criar {}", dir.display()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -111,11 +111,11 @@ pub fn run(y: &Sty, args: &[&str]) -> i32 {
     let put = |name: &str, text: &str| {
         let _ = std::fs::write(base.join(name), scrub(text, &h, &user, &host, name.starts_with("journal")));
     };
-    let me = std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "xcyshelld".into());
+    let me = std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "yarrod".into());
 
     let mut sys = String::new();
-    sys += &format!("xcyshelld {}\n", env!("CARGO_PKG_VERSION"));
-    if let Ok(ms) = std::fs::read_to_string(xcyshell_px::paths::cache_dir().join("xcyshell/startup-ms")) {
+    sys += &format!("yarrod {}\n", env!("CARGO_PKG_VERSION"));
+    if let Ok(ms) = std::fs::read_to_string(yarro_px::paths::cache_dir().join("yarro/startup-ms")) {
         sys += &format!("last start: ready in {} ms\n", ms.trim());
     }
     sys += &out("niri", &["--version"]);
@@ -134,18 +134,18 @@ pub fn run(y: &Sty, args: &[&str]) -> i32 {
     put("update.txt", &out(&me, &["update", "status"]));
     // только эта загрузка: шелл — по имени процесса, niri — по юниту
     if crate::initsys::init() == crate::initsys::Init::Systemd {
-        put("journal-shell.txt", &out("journalctl", &["--user", "-b", "--no-pager", "-o", "short-iso", "-n", "3000", "_COMM=xcyshelld"]));
+        put("journal-shell.txt", &out("journalctl", &["--user", "-b", "--no-pager", "-o", "short-iso", "-n", "3000", "_COMM=yarrod"]));
         put("journal-niri.txt", &out("journalctl", &["--user", "-b", "--no-pager", "-o", "short-iso", "-n", "3000", "-u", "niri"]));
     } else {
         // runit (xcyOS, Void): no journal. Turnstile's user services and, when socklog runs and the user may read it,
-        // the system log's xcyshell and compositor lines
+        // the system log's yarro and compositor lines
         put("runit-user-services.txt", &out("sh", &["-c", "sv status \"$HOME\"/.config/service/* 2>&1 || echo 'no user services'"]));
-        put("socklog.txt", &out("sh", &["-c", "grep -hE 'xcyshell|xcywm|niri' /var/log/socklog/everything/current 2>/dev/null | tail -n 3000 || echo 'socklog not readable'"]));
+        put("socklog.txt", &out("sh", &["-c", "grep -hE 'yarro|syndr|niri' /var/log/socklog/everything/current 2>/dev/null | tail -n 3000 || echo 'socklog not readable'"]));
     }
     let cfg = crate::config::config_dir();
-    // свои настройки xcyshell (~/.config/xcyshell/*.json), конфиг niri и часть xcyshell в нём
+    // свои настройки yarro (~/.config/yarro/*.json), конфиг niri и часть yarro в нём
     let mut files: Vec<PathBuf> = vec![];
-    for (dir, ext) in [(cfg.join("xcyshell"), "json"), (cfg.join("niri"), "kdl"), (crate::dirs::niri_dir(), "kdl")] {
+    for (dir, ext) in [(cfg.join("yarro"), "json"), (cfg.join("niri"), "kdl"), (crate::dirs::niri_dir(), "kdl")] {
         if let Ok(rd) = std::fs::read_dir(dir) {
             files.extend(rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == ext)));
         }
@@ -156,7 +156,7 @@ pub fn run(y: &Sty, args: &[&str]) -> i32 {
             let _ = std::fs::write(base.join("config").join(name), scrub(&t, &h, &user, &host, false));
         }
     }
-    let ok = Command::new("tar").arg("-czf").arg(&target).arg("-C").arg(&dir).arg("xcyshell-report").status().map(|s| s.success()).unwrap_or(false);
+    let ok = Command::new("tar").arg("-czf").arg(&target).arg("-C").arg(&dir).arg("yarro-report").status().map(|s| s.success()).unwrap_or(false);
     let _ = std::fs::remove_dir_all(&dir);
     if !ok {
         eprintln!(" {} {}", y.bad("✕"), crate::tf!("tar не смог записать {}", "tar could not write {}", "tar não conseguiu gravar {}", target.display()));
@@ -200,9 +200,9 @@ mod tests {
         assert!(!s.contains("/home/ann"));
         assert!(s.contains("~/Pictures"));
         assert!(s.contains("spawn \"kitty\""));
-        let j = "2026-11-04T14:29 annpc xcyshelld[1]: polkit auth ok\n2026-11-04T14:30 annpc nm[2]: psk token=abc\n";
+        let j = "2026-11-04T14:29 annpc yarrod[1]: polkit auth ok\n2026-11-04T14:30 annpc nm[2]: psk token=abc\n";
         let s = super::scrub(j, "/home/ann", "ann", "annpc", true);
-        assert!(s.contains("<host> xcyshelld[1]: polkit auth ok"));
+        assert!(s.contains("<host> yarrod[1]: polkit auth ok"));
         assert!(!s.contains("abc"));
         let j = super::private_keys(r#"{"nightGeo":"55.7, 37.6","weatherCity":"Tver","servers":["smb://nas"],"devsHidden":["uuid:1234-ABCD"],"lang":"ru"}"#);
         assert!(!j.contains("55.7") && !j.contains("Tver") && !j.contains("nas") && !j.contains("1234-ABCD") && j.contains("\"ru\""));

@@ -1,9 +1,9 @@
-xcyshell
+yarro
 Copyright (c) 2026 Trendorin and the Yami contributors
 Copyright (c) 2026 the Neri contributors (Hamza Akram)
 Copyright (c) 2026 the xcyOS Project (changes for xcyOS)
 
-xcyshell is the desktop shell of xcyOS (https://github.com/xcyOS).
+yarro is the desktop shell of xcyOS (https://github.com/xcyOS).
 It is a fork of Neri, which is a fork of Yami:
 
     Neri  https://github.com/HamzaAkramv15/neri   (fork point: v3.4.3+)
@@ -13,14 +13,18 @@ The fork keeps the full git history of both, so every upstream commit
 keeps its author. Upstream is tracked as the `upstream` remote (Neri)
 and `yami` (Yami) and merged in on a regular rhythm.
 
-xcyshell is free software under the MIT License, the same terms as Neri
+yarro is free software under the MIT License, the same terms as Neri
 and Yami. See LICENSE; its copyright lines must stay in every copy.
 
 What changed for xcyOS (summary; the git log has the details):
-* names: neri -> xcyshell, neri-shell -> xcyshelld (the running shell),
+* names: neri -> yarro, neri-shell -> yarrod (the running shell),
   the modules -> xcy-files, -view, -play, -shot, -greet; config in
-  ~/.config/xcyshell. The legacy yami/nemo migration code is kept.
-* built package-managed by default: xbps updates xcyshell, the built-in
+  ~/.config/yarro. The legacy yami/nemo migration code is kept.
+* renamed again on 2026-12-12: xcyshell -> yarro, xcyshelld -> yarrod,
+  xcyshell-px -> yarro-px. Old ~/.config, state, cache and data
+  folders are merged into the yarro ones on first start, and the niri
+  include line is rewritten, by the same migration code.
+* built package-managed by default: xbps updates yarro, the built-in
   signed updater is off and keys/allowed_signers is empty.
 * removed: the curl installer, the distro packaging, the Nix flake and
   modules, the GitHub workflows (xcyOS uses no GitHub Actions minutes)

@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=xcyshell
-Comment=The xcyshell shell, for a session whose niri config does not start it yet
-Exec=xcyshelld autostart
-OnlyShowIn=niri;
-NoDisplay=true

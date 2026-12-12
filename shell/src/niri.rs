@@ -69,7 +69,7 @@ pub struct Niri {
     pub kb_idx: usize,
     pub overview: bool,
     /// neri-niri: понимает наши правила (allow-tearing)
-    pub xcyshell: bool,
+    pub yarro: bool,
     /// форк умеет `show-only-in` (шторка для трансляций): уровень ≥ 4
     pub cast_only: bool,
     /// уровень форка (0 — сток): от него зависит, какие правила niri поймёт
@@ -91,12 +91,12 @@ pub enum Ev {
     Changed,
 }
 
-/// наш ли это форк и какой: уровень из версии «26.04-xcyshell.N (rev)», N — сколько патчей в серии,
+/// наш ли это форк и какой: уровень из версии «26.04-yarro.N (rev)», N — сколько патчей в серии,
 /// 0 — сток. Это запущенный niri (после сборки до перезахода работает ещё старый бинарь)
 pub fn fork_level() -> u32 {
     let v = request(&json!("Version")).and_then(|v| v["Ok"]["Version"].as_str().map(str::to_string)).unwrap_or_default();
     // до переименования форк называл себя «26.04-yami.N»: уже собранный niri узнаём по обоим именам
-    let Some(i) = v.find("xcyshell").or_else(|| v.find("yami")) else { return 0 };
+    let Some(i) = v.find("yarro").or_else(|| v.find("yami")) else { return 0 };
     // до уровней в версии: allow-tearing и realtime, три патча
     v[i + 4..].strip_prefix('.').and_then(|r| r.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()).unwrap_or(3)
 }
@@ -247,7 +247,7 @@ impl Niri {
         let mut n = Niri { tx: Some(tx), ..Default::default() };
         n.stacking = std::fs::read_to_string(crate::config::state_dir().join("stacking")).map(|s| s.trim() == "1").unwrap_or(false);
         let lvl = fork_level();
-        n.xcyshell = lvl > 0;
+        n.yarro = lvl > 0;
         n.cast_only = lvl >= 4;
         n.level = lvl;
         n
@@ -552,7 +552,7 @@ fn ours(pid: u32) -> bool {
             return p == me;
         }
         let comm = std::fs::read_to_string(format!("/proc/{p}/comm")).unwrap_or_default();
-        if matches!(comm.trim(), "xcyshelld" | "xcy-shot") {
+        if matches!(comm.trim(), "yarrod" | "xcy-shot") {
             return true;
         }
         let stat = std::fs::read_to_string(format!("/proc/{p}/stat")).unwrap_or_default();

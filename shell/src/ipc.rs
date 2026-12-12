@@ -1,4 +1,4 @@
-// Команды шеллу: `xcyshelld msg launcher` → сокет $XDG_RUNTIME_DIR/xcyshelld.sock.
+// Команды шеллу: `yarrod msg launcher` → сокет $XDG_RUNTIME_DIR/yarrod.sock.
 // Ими пользуются бинды niri. Второй экземпляр шелла сюда же и упирается — и выходит.
 // Безопасность: сокет 0600, говорим только с процессами своего пользователя (SO_PEERCRED),
 // строка не длиннее 4 КБ и ждём её не дольше 2 с — зависший клиент не заткнёт шелл.
@@ -14,11 +14,11 @@ use std::path::PathBuf;
 
 pub fn path() -> PathBuf {
     let dir = std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| format!("/run/user/{}", unsafe { libc::getuid() }));
-    PathBuf::from(dir).join("xcyshelld.sock")
+    PathBuf::from(dir).join("yarrod.sock")
 }
 
 /// команда шеллу; true — шелл её принял (ответил). Ответа ждём не дольше 5 с: зависший шелл
-/// не должен вешать установщик и `xcyshell update`
+/// не должен вешать установщик и `yarro update`
 pub fn send(cmd: &str) -> bool {
     match UnixStream::connect(path()) {
         Ok(mut s) => {
@@ -37,7 +37,7 @@ pub fn send(cmd: &str) -> bool {
 pub fn serve(tx: Sender<Msg>) {
     let p = path();
     if UnixStream::connect(&p).is_ok() {
-        eprintln!("{}", crate::tf!("xcyshelld уже запущен", "xcyshelld is already running", "xcyshelld já está em execução"));
+        eprintln!("{}", crate::tf!("yarrod уже запущен", "yarrod is already running", "yarrod já está em execução"));
         std::process::exit(0);
     }
     let _ = std::fs::remove_file(&p);
@@ -138,7 +138,7 @@ impl crate::app::App {
             // «жив ли шелл» для install.sh и deploy.sh: ответ сокета, ничего не делает
             "ping" => {}
             "restart" => self.restart = true,
-            // тестовый вход (testdrive.rs): работает только с XCYSHELL_TEST_IPC=1
+            // тестовый вход (testdrive.rs): работает только с YARRO_TEST_IPC=1
             c if c.starts_with("t:") => self.test_cmd(&c[2..]),
             c if self.update_ipc(c) => {}
             // медиаклавиши и бар: команда показанному плееру; player — другой плеер (#24)
@@ -154,7 +154,7 @@ impl crate::app::App {
                     return;
                 }
                 if !crate::proc::have("xcy-shot") {
-                    self.toast_note("скриншоты не установлены", "модуль xcy-shot ставится из первой настройки: xcyshell setup");
+                    self.toast_note("скриншоты не установлены", "модуль xcy-shot ставится из первой настройки: yarro setup");
                     return;
                 }
                 self.close_all();
@@ -184,7 +184,7 @@ impl crate::app::App {
         }
     }
 
-    /// настройки на вкладке (`xcyshell open settings:keys`, карточка обновления)
+    /// настройки на вкладке (`yarro open settings:keys`, карточка обновления)
     pub fn open_settings_tab(&mut self, tab: &str) {
         let Some(t) = crate::settings::find(tab).map(|x| x.id) else { return };
         self.st.stab = t;

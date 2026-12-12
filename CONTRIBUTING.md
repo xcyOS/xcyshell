@@ -1,11 +1,11 @@
-# Contributing to xcyshell
+# Contributing to yarro
 
-Thank you. xcyshell is a desktop made by a small team, and it stays small by being careful: read [docs/handbook.md](docs/handbook.md) first
+Thank you. yarro is a desktop made by a small team, and it stays small by being careful: read [docs/handbook.md](docs/handbook.md) first
 (where things go and why), then [docs/adr/](docs/adr/README.md) (decisions that are already made).
 
 ## xcyOS rules
 
-- xcyshell is a fork of [Neri](https://github.com/HamzaAkramv15/neri) (itself a fork of [Yami](https://github.com/Trendorin/yami)). Keep changes merge-friendly with upstream and keep pure renames out of feature commits.
+- yarro is a fork of [Neri](https://github.com/HamzaAkramv15/neri) (itself a fork of [Yami](https://github.com/Trendorin/yami)). Keep changes merge-friendly with upstream and keep pure renames out of feature commits.
 - No GitHub Actions: run `tools/check.sh` locally before pushing.
 - Every bug fixed also gets a spectra-rs rule or a test that catches it.
 
@@ -32,4 +32,4 @@ Please do not report vulnerabilities in public issues: use the private report de
 
 ## Licence
 
-By contributing you agree that your work is under the project's licence (see `LICENSE`). xcyshell is a fork of Yami (MIT); the fork notice stays.
+By contributing you agree that your work is under the project's licence (see `LICENSE`). yarro is a fork of Yami (MIT); the fork notice stays.

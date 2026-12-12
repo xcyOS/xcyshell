@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Real screenshots of a running xcyshell session for the README (.github/assets): the plain desktop
+# Real screenshots of a running yarro session for the README (.github/assets): the plain desktop
 # (clean.png), the desktop with the launcher, settings tabs, xcy-files on a demo folder (闇 as in fastfetch on each palette's
 # wallpaper), xcy-view on one of them, the screenshot overlay (`xcy-shot shot --frame`: the same drawing code
 # with a selection and marks, over a real frame of the screen), the login screen (`xcy-login shot
@@ -9,7 +9,7 @@
 # devices under plain names (audioNames), drives hidden in xcy-files, the network widget shown as
 # a temperature graph (it names the interface: a VPN's, a Wi-Fi card's), no old update log in
 # the updates tab, a plain bar (no tray, night light or Bluetooth: they show your programs and
-# devices) and the apps listed in ~/.config/xcyshell/shots-hide (desktop ids, one per line; a local
+# devices) and the apps listed in ~/.config/yarro/shots-hide (desktop ids, one per line; a local
 # file, never in the repository) hidden from the launcher; it puts the workspace, language,
 # do-not-disturb, wallpaper, names, widgets, bar, the weather city (an empty field in the pictures), the log
 # and those apps back after.
@@ -32,49 +32,49 @@ f="$(niri msg --json focused-window 2>/dev/null || true)"
 if grep -qiE '"app_id":"(steam_app_[0-9]+|gamescope|[^"]*\.exe)"' <<<"$f" || grep -q '"is_fullscreen":true' <<<"$f"; then
   die "$(t "в фокусе игра или окно на весь экран — не снимаю" "a game or a fullscreen window has focus: not shooting")"
 fi
-# README целиком в «пепле» (шапка рисуется xcyshell-dev readme-art '#a8a29c'): в другой палитре не снимаем
-acc="$(xcyshell config get accent | tr -d '"')"
-pal="$(xcyshell config get palette | tr -d '"')"
+# README целиком в «пепле» (шапка рисуется yarro-dev readme-art '#a8a29c'): в другой палитре не снимаем
+acc="$(yarro config get accent | tr -d '"')"
+pal="$(yarro config get palette | tr -d '"')"
 if [[ $pal != ash || ( -n $acc && ${acc,,} != "#a8a29c" ) ]]; then
   die "$(t "README снимается в палитре «пепел» (сейчас: $pal ${acc:-}) — переключи её в настройках" "README shots use the ash palette (now: $pal ${acc:-}): switch to it in settings")"
 fi
-DEV="$ROOT/shell/target/release/xcyshell-dev"
-[[ -x $DEV ]] || cargo build --release --locked -p xcyshell-dev --manifest-path "$ROOT/shell/Cargo.toml" || exit 1
+DEV="$ROOT/shell/target/release/yarro-dev"
+[[ -x $DEV ]] || cargo build --release --locked -p yarro-dev --manifest-path "$ROOT/shell/Cargo.toml" || exit 1
 dev() { "$DEV" shots "$@"; }
 out="$(niri msg --json focused-output | dev out-name)"
 size="$(niri msg --json focused-output | dev out-size)"
-GREET="$ROOT/../xcyshell-modules/xcy-login/target/release/xcy-login"
+GREET="$ROOT/../yarro-modules/xcy-login/target/release/xcy-login"
 [[ -x $GREET ]] || die "$(t "нет $GREET — собери модуль xcy-login" "no $GREET: build the xcy-login module")"
 back="$(niri msg --json workspaces | dev ws-focused)"
 empty="$(niri msg --json workspaces | dev ws-empty "$out")"
-lang0="$(xcyshell config get lang)"
-dnd0="$(xcyshell config get dnd)"
-names0="$(xcyshell config get audioNames)"
-wall0="$(xcyshell config get wallpaper)"
+lang0="$(yarro config get lang)"
+dnd0="$(yarro config get dnd)"
+names0="$(yarro config get audioNames)"
+wall0="$(yarro config get wallpaper)"
 # the weather city is where you live: an empty field on the services tab
-city0="$(xcyshell config get weatherCity)"
-widgets0="$(xcyshell config get widgets)"
-bar0=("$(xcyshell config get barLeft)" "$(xcyshell config get barCenter)" "$(xcyshell config get barRight)")
+city0="$(yarro config get weatherCity)"
+widgets0="$(yarro config get widgets)"
+bar0=("$(yarro config get barLeft)" "$(yarro config get barCenter)" "$(yarro config get barRight)")
 apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-hide_list="${XDG_CONFIG_HOME:-$HOME/.config}/xcyshell/shots-hide"
+hide_list="${XDG_CONFIG_HOME:-$HOME/.config}/yarro/shots-hide"
 hidden=()
-ulog="${XDG_CACHE_HOME:-$HOME/.cache}/xcyshell/update.log"
+ulog="${XDG_CACHE_HOME:-$HOME/.cache}/yarro/update.log"
 pids=()
 # демо-папка с коротким путём для строки адреса; удаляется, только если её создали мы
-demo="${TMPDIR:-/tmp}/xcyshell"
+demo="${TMPDIR:-/tmp}/yarro"
 [[ -e $demo ]] && die "$(t "$demo уже есть — убери его" "$demo exists: remove it first")"
 made=0
 restore() {
   for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done
-  xcyshell config set lang "$lang0" >/dev/null
-  xcyshell config set dnd "$dnd0" >/dev/null
-  xcyshell config set audioNames "$names0" >/dev/null
-  xcyshell config set wallpaper "$wall0" >/dev/null
-  xcyshell config set weatherCity "$city0" >/dev/null
-  xcyshell config set widgets "$widgets0" >/dev/null
-  xcyshell config set barLeft "${bar0[0]}" >/dev/null
-  xcyshell config set barCenter "${bar0[1]}" >/dev/null
-  xcyshell config set barRight "${bar0[2]}" >/dev/null
+  yarro config set lang "$lang0" >/dev/null
+  yarro config set dnd "$dnd0" >/dev/null
+  yarro config set audioNames "$names0" >/dev/null
+  yarro config set wallpaper "$wall0" >/dev/null
+  yarro config set weatherCity "$city0" >/dev/null
+  yarro config set widgets "$widgets0" >/dev/null
+  yarro config set barLeft "${bar0[0]}" >/dev/null
+  yarro config set barCenter "${bar0[1]}" >/dev/null
+  yarro config set barRight "${bar0[2]}" >/dev/null
   for a in "${hidden[@]}"; do rm -f -- "$apps_dir/$a.desktop"; done
   [[ -f $TMP/update.log ]] && mv -f "$TMP/update.log" "$ulog"
   niri msg action focus-workspace "$back" >/dev/null 2>&1 || true
@@ -91,12 +91,12 @@ dev demo "$demo"
 
 cfg="$TMP/cfg"
 mkdir -p "$cfg"
-mkdir -p "$cfg/xcyshell"
-for f in xcyshell/shell.json xcyshell/files.json xcyshell/style.json user-dirs.dirs; do
+mkdir -p "$cfg/yarro"
+for f in yarro/shell.json yarro/files.json yarro/style.json user-dirs.dirs; do
   [[ -f ${XDG_CONFIG_HOME:-$HOME/.config}/$f ]] && cp "${XDG_CONFIG_HOME:-$HOME/.config}/$f" "$cfg/$f"
 done
 # диски и флешки — не в кадр
-dev files-no-devices "$cfg/xcyshell/files.json"
+dev files-no-devices "$cfg/yarro/files.json"
 # звуковые устройства — простыми именами вместо моделей: микрофон и наушники
 names() { # lang
   pactl -f json list sinks 2>/dev/null | dev audio-names "$1"
@@ -116,15 +116,15 @@ crop() { # name w h
 full() { dev rgb "$TMP/$1.png" "$2"; }
 
 say "$(t "пустой рабочий стол $empty, не беспокоить, пиксельные обои" "empty workspace $empty, do not disturb, the pixel wallpaper")"
-xcyshell config set dnd true >/dev/null
-xcyshell config set wallpaper '""' >/dev/null
+yarro config set dnd true >/dev/null
+yarro config set wallpaper '""' >/dev/null
 # the network widget names the interface: a temperature graph in its place, same spot and size
-xcyshell config set widgets "$(dev widgets-no-net "$widgets0")" >/dev/null
-xcyshell config set weatherCity '""' >/dev/null
+yarro config set widgets "$(dev widgets-no-net "$widgets0")" >/dev/null
+yarro config set weatherCity '""' >/dev/null
 # a plain bar: what the README is about, nothing of this machine
-xcyshell config set barLeft '["launcher", "sep", "workspaces"]' >/dev/null
-xcyshell config set barCenter '["tasks"]' >/dev/null
-xcyshell config set barRight '["kb", "sep", "cpu", "ram", "temp", "sep", "vol", "clock", "sep", "settings", "power"]' >/dev/null
+yarro config set barLeft '["launcher", "sep", "workspaces"]' >/dev/null
+yarro config set barCenter '["tasks"]' >/dev/null
+yarro config set barRight '["kb", "sep", "cpu", "ram", "temp", "sep", "vol", "clock", "sep", "settings", "power"]' >/dev/null
 # apps of yours kept out of the launcher: a user .desktop with Hidden=true overrides the system one
 # (only where you have no file of your own under that name; removed again in restore)
 if [[ -r $hide_list ]]; then
@@ -140,8 +140,8 @@ fi
 niri msg action focus-workspace "$empty"
 for lang in en ru; do
   say "$(t "язык" "language"): $lang"
-  xcyshell config set lang "$lang" >/dev/null
-  xcyshell config set audioNames "$(names "$lang")" >/dev/null
+  yarro config set lang "$lang" >/dev/null
+  yarro config set audioNames "$(names "$lang")" >/dev/null
   sleep 2
   # чистый стол — один на оба README
   if [[ $lang == en ]]; then
@@ -151,20 +151,20 @@ for lang in en ru; do
   # экран входа: его код рисования, размер экрана, вид из того, что выложил шелл
   "$GREET" shot --lang "$lang" --size "$size" -o "$TMP/greet" >/dev/null
   full greet/greet-pass "$OUT/login-$lang.png"
-  xcyshell msg launcher
+  yarro msg launcher
   shoot "desktop"
-  xcyshell msg launcher
+  yarro msg launcher
   full desktop "$OUT/desktop-$lang.png"
   for tab in color updates agents keys; do
-    xcyshell msg "settings $tab"
+    yarro msg "settings $tab"
     shoot "settings-$tab"
     crop "settings-$tab" 780 572 "$OUT/settings-$tab-$lang.png"
   done
-  xcyshell msg settings
-  xcyshell msg "popup sound"
+  yarro msg settings
+  yarro msg "popup sound"
   shoot "sound" 1
   dev crop-top-right "$TMP/sound.png" 560 300 "$OUT/popup-sound-$lang.png"
-  xcyshell msg "popup sound"
+  yarro msg "popup sound"
   # свой XDG_CONFIG_HOME: вид и папки XDG те же, а закладок GTK нет
   XDG_CONFIG_HOME="$cfg" xcy-files "$demo" >/dev/null 2>&1 &
   pids+=($!)

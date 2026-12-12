@@ -1,25 +1,25 @@
 // Готовые шаблоны (#31): цвета палитры для программ, которых recolor сам не знает. Файлы лежат в
 // config/templates и вшиты в бинарь — сеть не нужна, чужой код не скачивается. «Добавить» кладёт копию
-// в ~/.config/xcyshell/templates; дальше это обычный твой шаблон: переключатель, правка руками, перезапись.
+// в ~/.config/yarro/templates; дальше это обычный твой шаблон: переключатель, правка руками, перезапись.
 // Шаблон пишет только свой файл рядом с конфигом программы; подключить его — одна строка в её
-// конфиге (`hint`), её xcyshell не трогает.
+// конфиге (`hint`), её yarro не трогает.
 
 /// (имя файла шаблона, программа, что вписать в её конфиг, текст)
 pub const ALL: &[(&str, &str, &str, &str)] = &[
-    ("ghostty", "Ghostty", "theme = xcyshell", include_str!("../../config/templates/ghostty")),
-    ("alacritty", "Alacritty", "import = [\"~/.config/alacritty/xcyshell.toml\"]", include_str!("../../config/templates/alacritty")),
-    ("wezterm", "WezTerm", "config.color_scheme = \"xcyshell\"", include_str!("../../config/templates/wezterm")),
-    ("helix", "Helix", "theme = \"xcyshell\"", include_str!("../../config/templates/helix")),
-    ("neovim", "Neovim", ":colorscheme xcyshell", include_str!("../../config/templates/neovim")),
-    ("zathura", "zathura", "include xcyshell", include_str!("../../config/templates/zathura")),
-    ("tmux", "tmux", "source-file ~/.config/tmux/xcyshell.conf", include_str!("../../config/templates/tmux")),
-    ("fuzzel", "fuzzel", "include=~/.config/fuzzel/xcyshell.ini", include_str!("../../config/templates/fuzzel")),
-    ("vesktop", "Vesktop", "themes → xcyshell.theme.css", include_str!("../../config/templates/vesktop")),
-    ("equibop", "Equibop", "themes → xcyshell.theme.css", include_str!("../../config/templates/equibop")),
+    ("ghostty", "Ghostty", "theme = yarro", include_str!("../../config/templates/ghostty")),
+    ("alacritty", "Alacritty", "import = [\"~/.config/alacritty/yarro.toml\"]", include_str!("../../config/templates/alacritty")),
+    ("wezterm", "WezTerm", "config.color_scheme = \"yarro\"", include_str!("../../config/templates/wezterm")),
+    ("helix", "Helix", "theme = \"yarro\"", include_str!("../../config/templates/helix")),
+    ("neovim", "Neovim", ":colorscheme yarro", include_str!("../../config/templates/neovim")),
+    ("zathura", "zathura", "include yarro", include_str!("../../config/templates/zathura")),
+    ("tmux", "tmux", "source-file ~/.config/tmux/yarro.conf", include_str!("../../config/templates/tmux")),
+    ("fuzzel", "fuzzel", "include=~/.config/fuzzel/yarro.ini", include_str!("../../config/templates/fuzzel")),
+    ("vesktop", "Vesktop", "themes → yarro.theme.css", include_str!("../../config/templates/vesktop")),
+    ("equibop", "Equibop", "themes → yarro.theme.css", include_str!("../../config/templates/equibop")),
 ];
 
 pub fn dir() -> std::path::PathBuf {
-    crate::config::config_dir().join("xcyshell/templates")
+    crate::config::config_dir().join("yarro/templates")
 }
 
 /// положить копию; своего файла с тем же именем не трогает
@@ -41,7 +41,7 @@ mod tests {
         let known = ["accent", "bg", "border", "bright", "codeBg", "deep", "dim", "glow", "ok", "onAccent", "panel", "selection", "surface", "surfaceHi", "text", "textDim", "textFaint", "textHi", "warn"];
         for (file, _, hint, body) in super::ALL {
             assert!(!hint.is_empty(), "{file}");
-            let out = body.lines().find_map(|l| l.split_once("xcyshell-output:").or_else(|| l.split_once("yami-output:")).map(|(_, r)| r.trim())).unwrap_or("");
+            let out = body.lines().find_map(|l| l.split_once("yarro-output:").or_else(|| l.split_once("yami-output:")).map(|(_, r)| r.trim())).unwrap_or("");
             assert!(out.starts_with("~/.config/"), "{file}: {out}");
             let mut rest = *body;
             while let Some(i) = rest.find("{{") {

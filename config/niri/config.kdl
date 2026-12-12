@@ -1,11 +1,11 @@
-// niri's config: yours. xcyshell adds itself with the one include line below: its niri look, keys,
-// window rules, colours and screens, written by the shell into ~/.config/xcyshell/niri (each part can be
-// switched off in xcyshell's settings → system → niri). What you write after that line wins.
+// niri's config: yours. yarro adds itself with the one include line below: its niri look, keys,
+// window rules, colours and screens, written by the shell into ~/.config/yarro/niri (each part can be
+// switched off in yarro's settings → system → niri). What you write after that line wins.
 // The niri wiki: https://yalter.github.io/niri/Configuration:-Introduction
 
-// xcyshell: its niri look, keys, window rules, colours and screens (~/.config/xcyshell/niri).
-// What you write below wins. `xcyshell niri disconnect` takes these lines out.
-include optional=true "~/.config/xcyshell/niri/xcyshell.kdl"
+// yarro: its niri look, keys, window rules, colours and screens (~/.config/yarro/niri).
+// What you write below wins. `yarro niri disconnect` takes these lines out.
+include optional=true "~/.config/yarro/niri/yarro.kdl"
 
 // ─── your settings ─────────────────────────────────────────────────────────
 // for example:

@@ -1,9 +1,9 @@
-// Часть xcyshell в конфиге niri. Конфиг niri — твой: xcyshell его не переписывает, а подключается одной
-// строкой include в начале (`xcyshell niri connect`, первая настройка, установщик), так что всё, что
-// написано в нём ниже, главнее. Своего конфига нет или это стартовый конфиг самого niri — xcyshell
-// кладёт свой стартовый (прежний — в копию рядом). Сама часть — файлы в ~/.config/xcyshell/niri:
-//   xcyshell.kdl      его включает config.kdl: запуск шелла и те части ниже, что включены в настройках
-//   base.kdl      вид niri от xcyshell: ввод, раскладка окон, анимации, правила, окружение (niriLook)
+// Часть yarro в конфиге niri. Конфиг niri — твой: yarro его не переписывает, а подключается одной
+// строкой include в начале (`yarro niri connect`, первая настройка, установщик), так что всё, что
+// написано в нём ниже, главнее. Своего конфига нет или это стартовый конфиг самого niri — yarro
+// кладёт свой стартовый (прежний — в копию рядом). Сама часть — файлы в ~/.config/yarro/niri:
+//   yarro.kdl      его включает config.kdl: запуск шелла и те части ниже, что включены в настройках
+//   base.kdl      вид niri от yarro: ввод, раскладка окон, анимации, правила, окружение (niriLook)
 //   colors.kdl cursor.kdl   цвета палитры и курсор, их пишет recolor (niriColors)
 //   rules.kdl     размытие, игры, плавающие окна: Settings::fx_kdl (niriRules)
 //   binds.kdl     клавиши и раскладки: keys.rs (niriKeys)
@@ -38,15 +38,15 @@ fn part_on(s: &Settings, part: &str) -> bool {
 pub fn config_path() -> PathBuf {
     match std::env::var_os("NIRI_CONFIG") {
         Some(p) if !p.is_empty() => PathBuf::from(p),
-        _ => xcyshell_px::paths::config_dir().join("niri/config.kdl"),
+        _ => yarro_px::paths::config_dir().join("niri/config.kdl"),
     }
 }
 
-/// версия niri из `niri --version` («niri 26.04-xcyshell.6 (…)», «niri 25.11 (…)»): (26, 4)
+/// версия niri из `niri --version` («niri 26.04-yarro.6 (…)», «niri 25.11 (…)»): (26, 4)
 pub fn version() -> Option<(u32, u32)> {
     static V: OnceLock<Option<(u32, u32)>> = OnceLock::new();
     *V.get_or_init(|| {
-        if std::env::var_os("XCYSHELL_FROZEN_NOW").is_some() {
+        if std::env::var_os("YARRO_FROZEN_NOW").is_some() {
             return None; // pictures do not depend on the installed niri
         }
         let o = std::process::Command::new("niri").arg("--version").output().ok()?;
@@ -78,7 +78,7 @@ fn include(path: &str) -> String {
     }
 }
 
-/// путь от папки from до файла to («../xcyshell/niri/xcyshell.kdl»)
+/// путь от папки from до файла to («../yarro/niri/yarro.kdl»)
 fn relative(from: &Path, to: &Path) -> String {
     let (a, b): (Vec<_>, Vec<_>) = (from.components().collect(), to.components().collect());
     let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
@@ -95,11 +95,11 @@ fn relative(from: &Path, to: &Path) -> String {
     p.display().to_string()
 }
 
-/// строка include части xcyshell для config.kdl
+/// строка include части yarro для config.kdl
 fn our_include(cfg: &Path) -> String {
-    let target = niri_dir().join("xcyshell.kdl");
+    let target = niri_dir().join("yarro.kdl");
     if modern() {
-        let p = match target.strip_prefix(xcyshell_px::paths::home()) {
+        let p = match target.strip_prefix(yarro_px::paths::home()) {
             Ok(r) => format!("~/{}", r.display()),
             Err(_) => target.display().to_string(),
         };
@@ -113,14 +113,14 @@ fn our_include(cfg: &Path) -> String {
     }
 }
 
-const BLOCK_HEAD: &str = "// xcyshell: its niri look, keys, window rules, colours and screens (~/.config/xcyshell/niri).\n// What you write below wins. `xcyshell niri disconnect` takes these lines out.\n";
+const BLOCK_HEAD: &str = "// yarro: its niri look, keys, window rules, colours and screens (~/.config/yarro/niri).\n// What you write below wins. `yarro niri disconnect` takes these lines out.\n";
 
 fn is_our_include(l: &str) -> bool {
     let t = l.trim_start();
-    t.starts_with("include") && t.contains("xcyshell/niri/xcyshell.kdl")
+    t.starts_with("include") && t.contains("yarro/niri/yarro.kdl")
 }
 
-/// xcyshell подключён: в конфиге есть include его xcyshell.kdl
+/// yarro подключён: в конфиге есть include его yarro.kdl
 pub fn connected(text: &str) -> bool {
     text.lines().any(is_our_include)
 }
@@ -167,17 +167,17 @@ fn real_config(cfg: &Path) -> Result<PathBuf, String> {
     }
     let real = std::fs::canonicalize(cfg).unwrap_or_else(|_| cfg.to_path_buf());
     if real.starts_with("/nix/store") {
-        return Err(crate::tf!("{} собран Nix: добавь в него сам строку\n  {}", "{} is built by Nix: add this line to it yourself\n  {}", "{} é gerado pelo Nix: adicione esta linha você mesmo\n  {}", xcyshell_px::paths::pretty(cfg), our_include(cfg)));
+        return Err(crate::tf!("{} собран Nix: добавь в него сам строку\n  {}", "{} is built by Nix: add this line to it yourself\n  {}", "{} é gerado pelo Nix: adicione esta linha você mesmo\n  {}", yarro_px::paths::pretty(cfg), our_include(cfg)));
     }
     Ok(real)
 }
 
-/// метка «xcyshell убрали из конфига niri нарочно»: обновление не подключит его обратно
+/// метка «yarro убрали из конфига niri нарочно»: обновление не подключит его обратно
 fn off_mark() -> PathBuf {
     crate::config::state_dir().join("niri-off")
 }
 
-/// программы, которые спорят с xcyshell, если конфиг niri их запускает: вид спора — для подписи
+/// программы, которые спорят с yarro, если конфиг niri их запускает: вид спора — для подписи
 const OTHERS: &[(&str, &str)] = &[
     ("waybar", "bar"),
     ("ironbar", "bar"),
@@ -233,47 +233,47 @@ pub fn others() -> Vec<Other> {
     v
 }
 
-/// закомментировать запуск чужой программы (копия файла — рядом); вернуть — убрать «// xcyshell: »
+/// закомментировать запуск чужой программы (копия файла — рядом); вернуть — убрать «// yarro: »
 pub fn comment_out(o: &Other) -> Result<String, String> {
     let cfg = real_config(&config_path())?;
     let text = std::fs::read_to_string(&cfg).map_err(|e| e.to_string())?;
     if !text.lines().any(|l| l == o.line) {
         return Err(crate::tf!("строки с {} в конфиге уже нет", "the {} line is no longer in the config", "a linha do {} já não está na configuração", o.prog));
     }
-    let new: Vec<String> = text.lines().map(|l| if l == o.line { format!("// xcyshell: {l}") } else { l.to_string() }).collect();
+    let new: Vec<String> = text.lines().map(|l| if l == o.line { format!("// yarro: {l}") } else { l.to_string() }).collect();
     let saved = backup(&cfg, &text)?;
     crate::config::write_atomic(&cfg, &(new.join("\n") + "\n")).map_err(|e| e.to_string())?;
     if let Err(e) = validate(&cfg) {
         let _ = crate::config::write_atomic(&cfg, &text);
         return Err(e);
     }
-    Ok(crate::tf!("{} больше не запускается со входом (копия: {})", "{} no longer starts at login (a copy: {})", "{} não inicia mais com o login (cópia: {})", o.prog, xcyshell_px::paths::pretty(&saved)))
+    Ok(crate::tf!("{} больше не запускается со входом (копия: {})", "{} no longer starts at login (a copy: {})", "{} não inicia mais com o login (cópia: {})", o.prog, yarro_px::paths::pretty(&saved)))
 }
 
-/// конфиг, который xcyshell до 3.0 писал целиком (его перезаписывало каждое обновление)
-fn old_xcyshell(text: &str) -> bool {
-    (text.contains("XCYSHELL // niri") && text.contains("\"xcyshell-binds.kdl\"")) || (text.contains("YAMI // niri") && text.contains("\"yami-binds.kdl\""))
+/// конфиг, который yarro до 3.0 писал целиком (его перезаписывало каждое обновление)
+fn old_yarro(text: &str) -> bool {
+    (text.contains("YARRO // niri") && text.contains("\"yarro-binds.kdl\"")) || (text.contains("YAMI // niri") && text.contains("\"yami-binds.kdl\""))
 }
 
-/// the line of xcyshell.kdl that starts the shell. The default is a loop: the shell is started again when it ends with an error (a clean exit
+/// the line of yarro.kdl that starts the shell. The default is a loop: the shell is started again when it ends with an error (a clean exit
 /// stays quit), at most ten times, and every exit status is written to `shell-exits.log` (time and status; 137 is a kill) so there is a reason
-/// on record. With `session_units` on, systemd starts it as a service instead (`xcyshell session enable`): the environment the shell needs is handed
+/// on record. With `session_units` on, systemd starts it as a service instead (`yarro session enable`): the environment the shell needs is handed
 /// over first, because a service started from the user manager would not have niri's.
 pub fn shell_start_line(set: &Settings) -> String {
     // only where systemd is the init: on runit (xcyOS, Void) a leftover setting must not leave the session without a shell
     if set.session_units && crate::initsys::init() == crate::initsys::Init::Systemd {
-        return "spawn-sh-at-startup \"systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DISPLAY; systemctl --user start xcyshell-session.target\"".into();
+        return "spawn-sh-at-startup \"systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DISPLAY; systemctl --user start yarro-session.target\"".into();
     }
-    "spawn-sh-at-startup \"n=0; until xcyshelld; do rc=$?; [ -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ] || break; mkdir -p $HOME/.local/state/xcyshell; echo $(date +%s) $rc >> $HOME/.local/state/xcyshell/shell-exits.log; n=$((n+1)); [ $n -ge 10 ] && break; sleep 1; done\"".into()
+    "spawn-sh-at-startup \"n=0; until yarrod; do rc=$?; [ -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ] || break; mkdir -p $HOME/.local/state/yarro; echo $(date +%s) $rc >> $HOME/.local/state/yarro/shell-exits.log; n=$((n+1)); [ $n -ge 10 ] && break; sleep 1; done\"".into()
 }
 
-/// часть xcyshell: base.kdl из своей копии и xcyshell.kdl по настройкам. Пишется, только если другая:
+/// часть yarro: base.kdl из своей копии и yarro.kdl по настройкам. Пишется, только если другая:
 /// каждая запись — перечитывание конфига niri
 /// мышь и тачпад из настроек: по умолчанию ровно то, что раньше стояло в base.kdl (плоская мышь, касание, прокрутка как на телефоне)
 pub fn input_kdl(s: &Settings) -> String {
     let speed = |v: f32| format!("{:.1}", v.clamp(-1.0, 1.0));
     let profile = |adaptive: bool| if adaptive { "adaptive" } else { "flat" };
-    let mut t = String::from("// xcyshell: written by xcyshelld from settings → devices → mouse and touchpad, do not edit.\ninput {\n");
+    let mut t = String::from("// yarro: written by yarrod from settings → devices → mouse and touchpad, do not edit.\ninput {\n");
     t.push_str(&format!("    mouse {{\n        accel-profile \"{}\"\n        accel-speed {}\n    }}\n", profile(s.mouse_accel), speed(s.mouse_speed)));
     t.push_str(&format!("    touchpad {{\n        accel-profile \"{}\"\n        accel-speed {}\n", profile(s.touchpad_accel), speed(s.touchpad_speed)));
     if s.touchpad_tap {
@@ -286,15 +286,15 @@ pub fn input_kdl(s: &Settings) -> String {
     t
 }
 
-pub fn write_xcyshell(set: &Settings) {
+pub fn write_yarro(set: &Settings) {
     let d = niri_dir();
     let _ = std::fs::create_dir_all(&d);
     put(&d.join("base.kdl"), BASE);
     put(&d.join("input.kdl"), &input_kdl(set));
     let mut t = String::from(
-        "// xcyshell: written by xcyshelld at every start and when its settings change, do not edit.\n\
+        "// yarro: written by yarrod at every start and when its settings change, do not edit.\n\
          // Your niri config.kdl includes this file; what you write there after the include wins.\n\
-         // The parts are switched in xcyshell's settings → system → niri.\n",
+         // The parts are switched in yarro's settings → system → niri.\n",
     );
     for p in PARTS {
         if part_on(set, p) {
@@ -308,13 +308,13 @@ pub fn write_xcyshell(set: &Settings) {
     // password managers mark what they copy (x-kde-passwordManagerHint): such text never goes into the history
     t.push_str("spawn-sh-at-startup \"wl-paste --type text --watch sh -c 'wl-paste --list-types | grep -qx x-kde-passwordManagerHint && exit 0; exec cliphist store'\"\n");
     t.push_str("spawn-sh-at-startup \"wl-paste --type image --watch cliphist store\"\n");
-    put(&d.join("xcyshell.kdl"), &t);
+    put(&d.join("yarro.kdl"), &t);
     // старый niri: include без optional — файл должен быть, хоть и пустой
     if !modern() {
         for p in PARTS {
             let f = d.join(p);
             if !f.exists() {
-                let _ = crate::config::write_atomic(&f, "// xcyshell: empty for now, the shell writes it\n");
+                let _ = crate::config::write_atomic(&f, "// yarro: empty for now, the shell writes it\n");
             }
         }
     }
@@ -326,17 +326,17 @@ fn put(p: &Path, text: &str) {
     }
 }
 
-/// стартовый конфиг: свой, со строкой include под этот niri; от xcyshell до 3.0 остаётся user.kdl
+/// стартовый конфиг: свой, со строкой include под этот niri; от yarro до 3.0 остаётся user.kdl
 fn start_config(cfg: &Path, old: Option<&str>) -> String {
     let line = our_include(cfg);
     let mut t: String = START.lines().map(|l| if is_our_include(l) { line.clone() } else { l.to_string() }).collect::<Vec<_>>().join("\n") + "\n";
-    if old.is_some_and(old_xcyshell) && cfg.with_file_name("user.kdl").exists() {
-        t.push_str(&format!("\n// your tweaks from before xcyshell 3.0\n{}\n", include("user.kdl")));
+    if old.is_some_and(old_yarro) && cfg.with_file_name("user.kdl").exists() {
+        t.push_str(&format!("\n// your tweaks from before yarro 3.0\n{}\n", include("user.kdl")));
     }
     t
 }
 
-/// свой конфиг: строки xcyshell — после шапки из комментариев, всё остальное ниже и главнее
+/// свой конфиг: строки yarro — после шапки из комментариев, всё остальное ниже и главнее
 fn insert_block(text: &str, cfg: &Path) -> String {
     let lines: Vec<&str> = text.lines().collect();
     let at = lines.iter().position(|l| !(l.trim().is_empty() || l.trim_start().starts_with("//"))).unwrap_or(lines.len());
@@ -352,10 +352,10 @@ fn insert_block(text: &str, cfg: &Path) -> String {
     out
 }
 
-/// копия рядом с конфигом: config.kdl.bak-xcyshell-ГГГГММДД-ЧЧММСС
+/// копия рядом с конфигом: config.kdl.bak-yarro-ГГГГММДД-ЧЧММСС
 fn backup(cfg: &Path, text: &str) -> Result<PathBuf, String> {
-    let t = xcyshell_px::time::local_now();
-    let name = format!("{}.bak-xcyshell-{:04}{:02}{:02}-{:02}{:02}{:02}", cfg.file_name().and_then(|n| n.to_str()).unwrap_or("config.kdl"), t.year, t.mon, t.day, t.hour, t.min, t.sec);
+    let t = yarro_px::time::local_now();
+    let name = format!("{}.bak-yarro-{:04}{:02}{:02}-{:02}{:02}{:02}", cfg.file_name().and_then(|n| n.to_str()).unwrap_or("config.kdl"), t.year, t.mon, t.day, t.hour, t.min, t.sec);
     let mut p = cfg.with_file_name(&name);
     let mut n = 2;
     while p.exists() {
@@ -379,7 +379,7 @@ fn validate(cfg: &Path) -> Result<(), String> {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Mode {
-    /// своего конфига нет, стартовый niri или старый xcyshell — свой стартовый; иначе строка в начало
+    /// своего конфига нет, стартовый niri или старый yarro — свой стартовый; иначе строка в начало
     Auto,
     /// свой стартовый конфиг в любом случае (прежний — в копию)
     Replace,
@@ -402,29 +402,29 @@ pub fn status() -> Status {
     Status { exists: text.is_some(), connected: text.as_deref().is_some_and(connected), niri_default: text.as_deref().is_some_and(niri_default), path }
 }
 
-/// подключить xcyshell к конфигу niri; Ok — что сделано (для человека)
+/// подключить yarro к конфигу niri; Ok — что сделано (для человека)
 pub fn connect(mode: Mode) -> Result<String, String> {
     if too_old() {
         let (a, b) = version().unwrap_or_default();
-        return Err(crate::tf!("niri {}.{:02} не умеет include: нужен niri 25.11 или новее", "niri {}.{:02} has no include: xcyshell needs niri 25.11 or newer", "o niri {}.{:02} não tem include: o xcyshell precisa do niri 25.11 ou mais novo", a, b));
+        return Err(crate::tf!("niri {}.{:02} не умеет include: нужен niri 25.11 или новее", "niri {}.{:02} has no include: yarro needs niri 25.11 or newer", "o niri {}.{:02} não tem include: o yarro precisa do niri 25.11 ou mais novo", a, b));
     }
     crate::dirs::migrate();
-    write_xcyshell(&Settings::load());
+    write_yarro(&Settings::load());
     let cfg = real_config(&config_path())?;
     let old = std::fs::read_to_string(&cfg).ok();
     // заменить просили явно — заменяем; иначе подключённый конфиг трогать незачем
     if mode != Mode::Replace && old.as_deref().is_some_and(connected) {
         let _ = std::fs::remove_file(off_mark());
-        return Ok(crate::tf!("xcyshell уже подключён к {}", "xcyshell is already in {}", "o xcyshell já está em {}", xcyshell_px::paths::pretty(&cfg)));
+        return Ok(crate::tf!("yarro уже подключён к {}", "yarro is already in {}", "o yarro já está em {}", yarro_px::paths::pretty(&cfg)));
     }
     let fresh = match (&old, mode) {
         (None, _) | (Some(_), Mode::Replace) => true,
-        (Some(t), Mode::Auto) => niri_default(t) || old_xcyshell(t),
+        (Some(t), Mode::Auto) => niri_default(t) || old_yarro(t),
         (Some(_), Mode::Insert) => false,
     };
     let text = if fresh { start_config(&cfg, old.as_deref()) } else { insert_block(old.as_deref().unwrap_or(""), &cfg) };
     let saved = match old.as_deref() {
-        Some(t) if !old_xcyshell(t) => Some(backup(&cfg, t)?),
+        Some(t) if !old_yarro(t) => Some(backup(&cfg, t)?),
         _ => None,
     };
     if let Some(d) = cfg.parent() {
@@ -443,19 +443,19 @@ pub fn connect(mode: Mode) -> Result<String, String> {
         return Err(crate::tf!("niri не принял конфиг, всё как было:\n{}", "niri rejected the config, nothing changed:\n{}", "o niri recusou a configuração, nada mudou:\n{}", e));
     }
     let _ = std::fs::remove_file(off_mark());
-    let what = if fresh { crate::tf!("стартовый конфиг xcyshell: {}", "xcyshell's starting config: {}", "configuração inicial do xcyshell: {}", xcyshell_px::paths::pretty(&cfg)) } else { crate::tf!("одна строка xcyshell в начале {}", "one xcyshell line at the top of {}", "uma linha do xcyshell no início de {}", xcyshell_px::paths::pretty(&cfg)) };
+    let what = if fresh { crate::tf!("стартовый конфиг yarro: {}", "yarro's starting config: {}", "configuração inicial do yarro: {}", yarro_px::paths::pretty(&cfg)) } else { crate::tf!("одна строка yarro в начале {}", "one yarro line at the top of {}", "uma linha do yarro no início de {}", yarro_px::paths::pretty(&cfg)) };
     Ok(match saved {
-        Some(b) => format!("{what} ({} {})", crate::tf!("прежний —", "the previous one is", "o anterior está em"), xcyshell_px::paths::pretty(&b)),
+        Some(b) => format!("{what} ({} {})", crate::tf!("прежний —", "the previous one is", "o anterior está em"), yarro_px::paths::pretty(&b)),
         None => what,
     })
 }
 
-/// убрать строки xcyshell из конфига niri (его вид, клавиши и правила уходят со следующим перечитыванием)
+/// убрать строки yarro из конфига niri (его вид, клавиши и правила уходят со следующим перечитыванием)
 pub fn disconnect() -> Result<String, String> {
     let cfg = real_config(&config_path())?;
     let Ok(text) = std::fs::read_to_string(&cfg) else { return Ok(crate::tf!("конфига niri нет", "no niri config", "sem configuração do niri")) };
     if !connected(&text) {
-        return Ok(crate::tf!("xcyshell и так не подключён", "xcyshell is not connected", "o xcyshell não está conectado"));
+        return Ok(crate::tf!("yarro и так не подключён", "yarro is not connected", "o yarro não está conectado"));
     }
     let lines: Vec<&str> = text.lines().collect();
     let mut drop = vec![false; lines.len()];
@@ -483,21 +483,21 @@ pub fn disconnect() -> Result<String, String> {
     })?;
     let _ = std::fs::create_dir_all(crate::config::state_dir());
     let _ = std::fs::write(off_mark(), "");
-    Ok(crate::tf!("строки xcyshell убраны из {}", "xcyshell's lines are out of {}", "as linhas do xcyshell saíram de {}", xcyshell_px::paths::pretty(&cfg)))
+    Ok(crate::tf!("строки yarro убраны из {}", "yarro's lines are out of {}", "as linhas do yarro saíram de {}", yarro_px::paths::pretty(&cfg)))
 }
 
-/// после переименований (yami → nemo → xcyshell): include в config.kdl ведёт на ~/.config/xcyshell/niri/xcyshell.kdl, а не на
+/// после переименований (yami → nemo → прежнее имя xcyOS → yarro): include в config.kdl ведёт на ~/.config/yarro/niri/yarro.kdl, а не на
 /// прежний файл, который уехал вместе с папкой настроек. Правятся строка include и комментарии шапки; без этого
-/// `connect` добавил бы второй блок (найдено в ВМ при обновлении 3.3.1 → xcyshell)
+/// `connect` добавил бы второй блок (найдено в ВМ при обновлении 3.3.1 → yarro)
 // прежние имена собраны по кускам: инструмент переименования (tools/rebrand.py) не должен их трогать
-pub const OLD_NAMES: [&str; 2] = ["yami", concat!("ne", "mo")];
+pub const OLD_NAMES: [&str; 3] = ["yami", concat!("ne", "mo"), concat!("xcy", "shell")];
 
 pub fn migrate_renamed(niri: &Path) {
     let Ok(cfg) = real_config(&niri.join("config.kdl")) else { return };
     let Ok(text) = std::fs::read_to_string(&cfg) else { return };
     let Some(fixed) = renamed_text(&text) else { return };
     // новая часть уже на месте: niri перечитывает config.kdl сразу после записи
-    write_xcyshell(&Settings::load());
+    write_yarro(&Settings::load());
     let _ = crate::config::write_atomic(&cfg, &fixed);
     for o in OLD_NAMES {
         let _ = std::fs::remove_file(niri_dir().join(format!("{o}.kdl")));
@@ -517,12 +517,12 @@ pub fn renamed_text(text: &str) -> Option<String> {
         if let Some(o) = old_inc(l) {
             // уже есть новая строка (например, второй блок от прежнего обновления): старая просто уходит
             if !ours {
-                out.push(l.replace(&format!("{o}/niri/{o}.kdl"), "xcyshell/niri/xcyshell.kdl"));
+                out.push(l.replace(&format!("{o}/niri/{o}.kdl"), "yarro/niri/yarro.kdl"));
             }
         } else if t.starts_with("//") {
             let mut l = l.to_string();
             for o in OLD_NAMES {
-                l = l.replace(&format!("~/.config/{o}/niri"), "~/.config/xcyshell/niri").replace(&format!("`{o} niri"), "`xcyshell niri").replace(&format!("// {o}:"), "// xcyshell:").replace(&format!("yours. {o} adds"), "yours. xcyshell adds").replace(&format!("in {o}'s settings"), "in xcyshell's settings");
+                l = l.replace(&format!("~/.config/{o}/niri"), "~/.config/yarro/niri").replace(&format!("`{o} niri"), "`yarro niri").replace(&format!("// {o}:"), "// yarro:").replace(&format!("yours. {o} adds"), "yours. yarro adds").replace(&format!("in {o}'s settings"), "in yarro's settings");
             }
             out.push(l);
         } else {
@@ -548,15 +548,15 @@ pub fn renamed_text(text: &str) -> Option<String> {
     Some(out.join("\n") + "\n")
 }
 
-/// конфиг до 3.0, который xcyshell писал целиком: теперь стартовый, со строкой include; свой config.kdl,
+/// конфиг до 3.0, который yarro писал целиком: теперь стартовый, со строкой include; свой config.kdl,
 /// где кто-то включал наши старые файлы, — эти include заменяет одна строка
 pub fn migrate_old_config(niri: &Path) {
     let Ok(cfg) = real_config(&niri.join("config.kdl")) else { return };
     let Ok(text) = std::fs::read_to_string(&cfg) else { return };
-    let new = if old_xcyshell(&text) {
+    let new = if old_yarro(&text) {
         start_config(&cfg, Some(&text))
     } else {
-        let olds: Vec<String> = crate::dirs::OLD_NIRI.iter().map(|(o, _)| format!("\"{o}\"")).chain(["\"xcyshell-local.kdl\"".to_string()]).collect();
+        let olds: Vec<String> = crate::dirs::OLD_NIRI.iter().map(|(o, _)| format!("\"{o}\"")).chain(["\"yarro-local.kdl\"".to_string()]).collect();
         if !text.lines().any(|l| l.trim_start().starts_with("include") && olds.iter().any(|o| l.contains(o.as_str()))) {
             return;
         }
@@ -573,11 +573,11 @@ pub fn migrate_old_config(niri: &Path) {
     }
 }
 
-/// всё, что шелл пишет сам при старте, — для установщика и терминала (`xcyshell niri write`)
+/// всё, что шелл пишет сам при старте, — для установщика и терминала (`yarro niri write`)
 pub fn write_all() {
     crate::dirs::migrate();
     let set = Settings::load();
-    write_xcyshell(&set);
+    write_yarro(&set);
     crate::keys::write(&set);
     let lvl = crate::niri::config_level(crate::niri::fork_level());
     let p = niri_dir().join("rules.kdl");
@@ -590,15 +590,15 @@ pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
             let s = status();
             let v = version().map(|(a, b)| format!("{a}.{b:02}")).unwrap_or_else(|| "?".into());
             println!("{} {}", y.dim("niri"), v);
-            println!("{} {}", y.dim(&crate::tf!("конфиг", "config", "configuração")), xcyshell_px::paths::pretty(&s.path));
+            println!("{} {}", y.dim(&crate::tf!("конфиг", "config", "configuração")), yarro_px::paths::pretty(&s.path));
             let state = if !s.exists {
-                crate::tf!("нет: `xcyshell niri connect` положит стартовый", "missing: `xcyshell niri connect` writes a starting one", "ausente: `xcyshell niri connect` cria uma inicial")
+                crate::tf!("нет: `yarro niri connect` положит стартовый", "missing: `yarro niri connect` writes a starting one", "ausente: `yarro niri connect` cria uma inicial")
             } else if s.connected {
-                crate::tf!("xcyshell подключён", "xcyshell is connected", "o xcyshell está conectado")
+                crate::tf!("yarro подключён", "yarro is connected", "o yarro está conectado")
             } else if s.niri_default {
-                crate::tf!("стартовый конфиг niri, xcyshell не подключён: `xcyshell niri connect`", "niri's starting config, xcyshell not connected: `xcyshell niri connect`", "configuração inicial do niri, o xcyshell não está conectado: `xcyshell niri connect`")
+                crate::tf!("стартовый конфиг niri, yarro не подключён: `yarro niri connect`", "niri's starting config, yarro not connected: `yarro niri connect`", "configuração inicial do niri, o yarro não está conectado: `yarro niri connect`")
             } else {
-                crate::tf!("твой конфиг, xcyshell не подключён: `xcyshell niri connect` добавит одну строку", "your config, xcyshell not connected: `xcyshell niri connect` adds one line", "sua configuração, o xcyshell não está conectado: `xcyshell niri connect` adiciona uma linha")
+                crate::tf!("твой конфиг, yarro не подключён: `yarro niri connect` добавит одну строку", "your config, yarro not connected: `yarro niri connect` adds one line", "sua configuração, o yarro não está conectado: `yarro niri connect` adiciona uma linha")
             };
             println!("{} {}", y.dim(&crate::tf!("состояние", "state", "estado")), state);
             let set = Settings::load();
@@ -612,9 +612,9 @@ pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
             0
         }
         "connect" => {
-            // обновление и починка (`--update`): если xcyshell убрали из конфига нарочно, так и остаётся
+            // обновление и починка (`--update`): если yarro убрали из конфига нарочно, так и остаётся
             if args.contains(&"--unless-off") && off_mark().exists() {
-                println!("{}", crate::tf!("xcyshell убран из конфига niri, оставляю так (xcyshell niri connect вернёт)", "xcyshell was taken out of niri's config, leaving it so (xcyshell niri connect brings it back)", "o xcyshell foi removido da configuração do niri, deixando assim (xcyshell niri connect o traz de volta)"));
+                println!("{}", crate::tf!("yarro убран из конфига niri, оставляю так (yarro niri connect вернёт)", "yarro was taken out of niri's config, leaving it so (yarro niri connect brings it back)", "o yarro foi removido da configuração do niri, deixando assim (yarro niri connect o traz de volta)"));
                 return 0;
             }
             let mode = if args.contains(&"--replace") {
@@ -634,14 +634,14 @@ pub fn cli(y: &crate::cmd::Sty, args: &[&str]) -> i32 {
             let cfg = config_path();
             if status().connected {
                 if let Err(e) = validate(&cfg) {
-                    eprintln!("{} {}\n{e}", y.bad("✗"), crate::tf!("niri не принимает часть xcyshell", "niri rejects xcyshell's part", "o niri recusa a parte do xcyshell"));
+                    eprintln!("{} {}\n{e}", y.bad("✗"), crate::tf!("niri не принимает часть yarro", "niri rejects yarro's part", "o niri recusa a parte do yarro"));
                     return 1;
                 }
             }
             0
         }
         _ => {
-            eprintln!("xcyshell niri status | connect [--replace|--insert|--unless-off] | disconnect | write");
+            eprintln!("yarro niri status | connect [--replace|--insert|--unless-off] | disconnect | write");
             2
         }
     }
@@ -693,14 +693,14 @@ mod tests {
 
     #[test]
     fn versions_and_paths() {
-        assert_eq!(parse_version("niri 26.04-xcyshell.6 (78cbb03a)"), Some((26, 4)));
+        assert_eq!(parse_version("niri 26.04-yarro.6 (78cbb03a)"), Some((26, 4)));
         assert_eq!(parse_version("niri 25.11 (abc)"), Some((25, 11)));
-        assert_eq!(relative(Path::new("/h/.config/niri"), Path::new("/h/.config/xcyshell/niri/xcyshell.kdl")), "../xcyshell/niri/xcyshell.kdl");
+        assert_eq!(relative(Path::new("/h/.config/niri"), Path::new("/h/.config/yarro/niri/yarro.kdl")), "../yarro/niri/yarro.kdl");
     }
 
     #[test]
     fn a_text_inside_a_binary_is_found_whole() {
-        let d = xcyshell_px::paths::private_tmp("xcyshell-test-niri").unwrap();
+        let d = yarro_px::paths::private_tmp("yarro-test-niri").unwrap();
         let f = d.join("niri");
         std::fs::write(&f, b"\x7fELF\0\0// config\nbinds {}\n\0\0tail").unwrap();
         assert!(file_contains(&f, b"// config\nbinds {}\n"));
@@ -734,26 +734,37 @@ mod tests {
 mod rename_tests {
     use super::*;
 
-    /// найдено в ВМ: обновление 3.3.1 → xcyshell оставляло старую строку include и добавляло второй блок
+    /// найдено в ВМ: обновление 3.3.1 → yarro оставляло старую строку include и добавляло второй блок
     #[test]
     fn the_old_include_becomes_ours_once() {
         let o = concat!("ne", "mo");
         let old = format!("// niri's config: yours. {o} adds itself with the one include line below\n\n// {o}: its niri look, keys, window rules, colours and screens (~/.config/{o}/niri).\n// What you write below wins. `{o} niri disconnect` takes these lines out.\ninclude optional=true \"~/.config/{o}/niri/{o}.kdl\"\n\ninput {{ }}\n");
         let t = renamed_text(&old).expect("the old include is found");
-        assert_eq!(t.matches("xcyshell/niri/xcyshell.kdl").count(), 1, "{t}");
+        assert_eq!(t.matches("yarro/niri/yarro.kdl").count(), 1, "{t}");
         assert!(!t.contains(&format!("{o}/niri")), "{t}");
-        assert!(t.starts_with(BLOCK_HEAD.lines().next().map(|_| "// niri's config: yours. xcyshell adds").unwrap()), "{t}");
+        assert!(t.starts_with(BLOCK_HEAD.lines().next().map(|_| "// niri's config: yours. yarro adds").unwrap()), "{t}");
         assert!(t.contains("input { }"), "the person's lines stay");
         assert!(connected(&t));
+        assert_eq!(renamed_text(&t), None, "nothing to do the second time");
+    }
+
+    /// переименование в xcyOS (2026-12-12): старая строка include ведёт в прежнюю папку шелла
+    #[test]
+    fn the_xcyos_include_becomes_ours_once() {
+        let o = concat!("xcy", "shell");
+        let old = format!("// {o}: its niri look, keys, window rules, colours and screens (~/.config/{o}/niri).\n// What you write below wins. `{o} niri disconnect` takes these lines out.\ninclude optional=true \"~/.config/{o}/niri/{o}.kdl\"\n\ninput {{ }}\n");
+        let t = renamed_text(&old).expect("the old include is found");
+        assert_eq!(t.matches("yarro/niri/yarro.kdl").count(), 1, "{t}");
+        assert!(!t.contains(o), "{t}");
         assert_eq!(renamed_text(&t), None, "nothing to do the second time");
     }
 
     #[test]
     fn a_doubled_block_is_folded_into_one() {
         let o = concat!("ne", "mo");
-        let doubled = format!("{BLOCK_HEAD}\n{BLOCK_HEAD}include optional=true \"~/.config/{o}/niri/{o}.kdl\"\n\ninclude optional=true \"~/.config/xcyshell/niri/xcyshell.kdl\"\n");
+        let doubled = format!("{BLOCK_HEAD}\n{BLOCK_HEAD}include optional=true \"~/.config/{o}/niri/{o}.kdl\"\n\ninclude optional=true \"~/.config/yarro/niri/yarro.kdl\"\n");
         let t = renamed_text(&doubled).unwrap();
-        assert_eq!(t.matches("xcyshell/niri/xcyshell.kdl").count(), 1, "{t}");
+        assert_eq!(t.matches("yarro/niri/yarro.kdl").count(), 1, "{t}");
         assert_eq!(t.matches(BLOCK_HEAD.lines().next().unwrap()).count(), 1, "{t}");
     }
 }

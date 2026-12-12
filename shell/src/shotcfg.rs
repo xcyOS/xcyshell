@@ -1,4 +1,4 @@
-// Настройки скриншотов: файл ~/.config/xcyshell/shot.json принадлежит xcy-shot, вкладка шелла правит его же.
+// Настройки скриншотов: файл ~/.config/yarro/shot.json принадлежит xcy-shot, вкладка шелла правит его же.
 // До 2.8 они лежали в настройках шелла: при первой загрузке переезжают оттуда.
 
 use serde::{Deserialize, Serialize};
@@ -29,12 +29,12 @@ pub struct ShotCfg {
 
 impl Default for ShotCfg {
     fn default() -> ShotCfg {
-        ShotCfg { dir: String::new(), copy: true, save: true, loupe: true, notify: true, delay: 3, confirm: "space".into(), prefix: "xcyshell".into(), record_audio: "off".into(), record_dir: String::new(), record_fps: 0, mtime: None }
+        ShotCfg { dir: String::new(), copy: true, save: true, loupe: true, notify: true, delay: 3, confirm: "space".into(), prefix: "yarro".into(), record_audio: "off".into(), record_dir: String::new(), record_fps: 0, mtime: None }
     }
 }
 
 fn path() -> PathBuf {
-    crate::config::config_dir().join("xcyshell/shot.json")
+    crate::config::config_dir().join("yarro/shot.json")
 }
 
 fn mtime() -> Option<std::time::SystemTime> {
@@ -45,7 +45,7 @@ impl ShotCfg {
     pub fn load() -> ShotCfg {
         // файл есть — он главный: негодный ключ берётся по умолчанию, остальное остаётся, файл не переписывается
         if let Ok(t) = std::fs::read_to_string(path()) {
-            let mut c: ShotCfg = xcyshell_px::paths::lenient_json(&t);
+            let mut c: ShotCfg = yarro_px::paths::lenient_json(&t);
             c.mtime = mtime();
             return c;
         }
@@ -91,16 +91,16 @@ impl ShotCfg {
         if d.is_empty() {
             crate::config::home().join("Videos")
         } else {
-            xcyshell_px::paths::expand(d)
+            yarro_px::paths::expand(d)
         }
     }
 
     pub fn folder(&self) -> PathBuf {
         let d = self.dir.trim();
         if d.is_empty() {
-            xcyshell_px::paths::pictures().join("Screenshots")
+            yarro_px::paths::pictures().join("Screenshots")
         } else {
-            xcyshell_px::paths::expand(d)
+            yarro_px::paths::expand(d)
         }
     }
 }
